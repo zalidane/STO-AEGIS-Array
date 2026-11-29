@@ -140,4 +140,4 @@ After this deploys, paste these URLs into the provider consoles. Google requires
 - Google Cloud Console → OAuth consent screen → App domain: Privacy policy, and Terms of service if you fill that field.
 - Discord Developer Portal → the application → Privacy Policy URL and Terms of Service URL.
 
-The pages are a plain-language draft. Replace the `[privacy contact email]` placeholder in `VueUI/src/logic/legal.ts` if you want a real email on the privacy page. Discord and the GitHub repo are already listed as contact paths. No new Railway variable is required for either page.
+The pages are a plain-language draft. Discord and the GitHub repo are the contact paths on the privacy page. No new Railway variable is required for either page.

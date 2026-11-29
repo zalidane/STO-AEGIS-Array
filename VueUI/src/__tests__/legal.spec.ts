@@ -3,7 +3,6 @@ import { DISCLAIMER } from "@/logic/attribution";
 import { DISCORD_URL, GITHUB_URL } from "@/logic/about";
 import {
   LEGAL_UPDATED_LABEL,
-  PRIVACY_CONTACT_EMAIL_PLACEHOLDER,
   PRIVACY_SECTIONS,
   PRIVACY_TITLE,
   TERMS_SECTIONS,
@@ -47,7 +46,8 @@ describe("privacy policy", () => {
     expect(text).toMatch(/share link/);
     expect(text).toContain(DISCORD_URL);
     expect(text).toContain(GITHUB_URL);
-    expect(text).toContain(PRIVACY_CONTACT_EMAIL_PLACEHOLDER);
+    expect(text).not.toMatch(/privacy contact email/);
+    expect(text).not.toMatch(/dedicated email/i);
     expect(text).not.toMatch(/user account/i);
     const last = PRIVACY_SECTIONS[PRIVACY_SECTIONS.length - 1];
     expect(last?.links.map((link) => link.href)).toContain("/terms");

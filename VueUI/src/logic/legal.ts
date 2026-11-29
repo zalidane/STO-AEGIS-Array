@@ -4,12 +4,6 @@ import { DISCLAIMER } from "@/logic/attribution";
 /** Shown on the privacy and terms pages. Antonio can change this when he revises the draft. */
 export const LEGAL_UPDATED_LABEL = "November 29, 2026";
 
-/**
- * No public email is stored in the repo. Discord and GitHub are real contact
- * paths. Replace this placeholder if you add an email.
- */
-export const PRIVACY_CONTACT_EMAIL_PLACEHOLDER = "[privacy contact email]";
-
 export type LegalLink = {
   label: string;
   href: string;
@@ -115,7 +109,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     title: "Deleting data and how to reach the operator",
     paragraphs: [
       "Sign out ends the session in this browser and leaves the saved collection in place. While you are signed in, Delete sign-in removes the site user. The database then removes the linked Discord or Google identity, the sessions, and the saved collection. The collection in this browser stays until you clear site data for this host.",
-      `To ask about this data, or about something Delete sign-in does not remove (such as a shared build), use the Discord linked from the footer (${DISCORD_URL}) or open a GitHub issue on ${GITHUB_URL}. There is no dedicated email in the project yet. Until that is filled in, the placeholder is ${PRIVACY_CONTACT_EMAIL_PLACEHOLDER}.`,
+      `To ask about this data, or about something Delete sign-in does not remove (such as a shared build), use the Discord linked from the footer (${DISCORD_URL}) or open a GitHub issue on ${GITHUB_URL}.`,
       `Last updated ${LEGAL_UPDATED_LABEL}.`,
     ],
     links: [
