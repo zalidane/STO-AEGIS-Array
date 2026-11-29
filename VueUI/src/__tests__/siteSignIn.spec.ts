@@ -159,7 +159,7 @@ describe("SiteSignIn", () => {
     expect(window.localStorage.getItem(COLLECTION_STORAGE_KEY)).toBe("collection-bytes");
   });
 
-  it("shows Discord and Google choices, then the site user's name and Sign out", async () => {
+  it("opens Sign in into a dialog of providers and legal links, then shows the site user", async () => {
     const calls: { url: string; init?: RequestInit }[] = [];
     vi.stubGlobal(
       "fetch",
@@ -171,6 +171,7 @@ describe("SiteSignIn", () => {
             providers: [
               { id: "discord", label: "Discord" },
               { id: "google", label: "Google" },
+              { id: "epic", label: "Epic" },
             ],
             csrfToken: "csrf-token-value-0001",
           });
@@ -187,13 +188,38 @@ describe("SiteSignIn", () => {
     );
 
     const wrapper = await mountSignIn(fetch, "/?signin=failed");
-    expect(wrapper.text()).toContain("Sign-in didn't complete.");
-    expect(wrapper.text()).toContain("Sign in");
-    expect(wrapper.text()).toContain("Discord");
-    expect(wrapper.text()).toContain("Google");
+    const bar = wrapper.get("[data-testid='site-sign-in']");
+    expect(bar.text()).toContain("Sign-in didn't complete.");
+    expect(bar.text()).toContain("Sign in");
+    expect(bar.text()).not.toContain("Discord");
+    expect(bar.text()).not.toContain("Google");
+    expect(bar.text()).not.toContain("Privacy");
+    expect(bar.text()).not.toContain("Terms");
+    expect(bar.find("a").exists()).toBe(false);
+    expect(bar.find("[data-testid^='site-provider-']").exists()).toBe(false);
     expect(wrapper.text().toLowerCase()).not.toContain("account");
+    expect(document.body.querySelector("[data-testid='site-sign-in-dialog']")).toBeNull();
 
-    await wrapper.get("[data-testid='site-provider-discord']").trigger("click");
+    await wrapper.get("[data-testid='site-sign-in-open']").trigger("click");
+    await flushPromises();
+    const dialog = document.body.querySelector("[data-testid='site-sign-in-dialog']");
+    expect(dialog).not.toBeNull();
+    expect(dialog?.textContent).toContain("Discord");
+    expect(dialog?.textContent).toContain("Google");
+    expect(dialog?.textContent).toContain("Epic");
+    expect(dialog?.textContent?.toLowerCase()).not.toContain("account");
+    expect(bar.find("[data-testid='site-provider-discord']").exists()).toBe(false);
+
+    const privacy = dialog?.querySelector("[data-testid='site-sign-in-privacy']");
+    expect(privacy?.getAttribute("href")).toBe("/privacy");
+    expect(privacy?.getAttribute("target")).toBe("_blank");
+    expect(privacy?.getAttribute("rel")).toBe("noopener noreferrer");
+    const terms = dialog?.querySelector("[data-testid='site-sign-in-terms']");
+    expect(terms?.getAttribute("href")).toBe("/terms");
+    expect(terms?.getAttribute("target")).toBe("_blank");
+    expect(terms?.getAttribute("rel")).toBe("noopener noreferrer");
+
+    (document.body.querySelector("[data-testid='site-provider-discord']") as HTMLButtonElement).click();
     await flushPromises();
     expect(goToAuthorizationUrl).toHaveBeenCalledWith(
       "https://discord.com/oauth2/authorize?x=1",
@@ -225,10 +251,15 @@ describe("SiteSignIn", () => {
       }),
     );
     const signedIn = await mountSignIn(fetch);
-    expect(signedIn.get("[data-testid='site-user-name']").text()).toBe("Ada");
-    expect(signedIn.text()).toContain("Sign out");
-    expect(signedIn.text()).toContain("Delete sign-in");
-    expect(signedIn.text()).not.toContain("Sign in");
+    const signedInBar = signedIn.get("[data-testid='site-sign-in']");
+    expect(signedInBar.get("[data-testid='site-user-name']").text()).toBe("Ada");
+    expect(signedInBar.text()).toContain("Sign out");
+    expect(signedInBar.text()).toContain("Delete sign-in");
+    expect(signedInBar.text()).not.toContain("Sign in");
+    expect(signedInBar.text()).not.toContain("Privacy");
+    expect(signedInBar.text()).not.toContain("Terms");
+    expect(signedInBar.find("a").exists()).toBe(false);
+    expect(signedIn.find("[data-testid='site-sign-in-dialog']").exists()).toBe(false);
   });
 
   it("deletes the site sign-in only after confirmation", async () => {

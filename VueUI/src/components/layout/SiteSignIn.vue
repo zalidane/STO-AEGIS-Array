@@ -26,6 +26,7 @@ const state = ref<SiteSignInState>({
 const failed = ref(false);
 const busy = ref(false);
 const confirmDelete = ref(false);
+const signInOpen = ref(false);
 
 const visible = computed(
   () => state.value.available && shouldShowSiteSignIn(state.value),
@@ -146,25 +147,84 @@ async function deleteSignIn() {
     </template>
 
     <template v-else>
-      <span class="site-sign-in__label">Sign in</span>
       <v-btn
-        v-for="provider in state.providers"
-        :key="provider.id"
         variant="text"
         size="small"
         :disabled="busy"
-        :data-testid="`site-provider-${provider.id}`"
-        @click="signIn(provider.id)"
+        data-testid="site-sign-in-open"
+        aria-haspopup="dialog"
+        :aria-expanded="signInOpen"
+        @click="signInOpen = true"
       >
-        {{ provider.label }}
+        Sign in
       </v-btn>
     </template>
-
-    <span class="site-sign-in__legal">
-      <RouterLink to="/privacy">Privacy</RouterLink>
-      <RouterLink to="/terms">Terms</RouterLink>
-    </span>
   </div>
+
+  <v-dialog
+    v-if="signInOpen"
+    :model-value="true"
+    max-width="420"
+    scrollable
+    aria-labelledby="site-sign-in-title"
+    @update:model-value="signInOpen = $event"
+  >
+    <v-card data-testid="site-sign-in-dialog">
+      <v-card-title id="site-sign-in-title">Sign in</v-card-title>
+      <v-card-text>
+        <p
+          v-if="failed"
+          class="site-sign-in-dialog__status"
+          role="status"
+          data-testid="site-sign-in-dialog-status"
+        >
+          Sign-in didn't complete.
+        </p>
+        <div class="site-sign-in-dialog__providers">
+          <v-btn
+            v-for="provider in state.providers"
+            :key="provider.id"
+            class="site-sign-in-dialog__provider"
+            variant="outlined"
+            color="primary"
+            block
+            :disabled="busy"
+            :data-testid="`site-provider-${provider.id}`"
+            @click="signIn(provider.id)"
+          >
+            {{ provider.label }}
+          </v-btn>
+        </div>
+        <p class="site-sign-in-dialog__legal">
+          <a
+            href="/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="site-sign-in-privacy"
+            >Privacy</a
+          >
+          <span class="site-sign-in-dialog__sep" aria-hidden="true">·</span>
+          <a
+            href="/terms"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="site-sign-in-terms"
+            >Terms</a
+          >
+        </p>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          variant="text"
+          data-testid="site-sign-in-close"
+          @click="signInOpen = false"
+        >
+          Close
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 
   <v-dialog v-if="confirmDelete" :model-value="true" max-width="480" persistent>
     <v-card data-testid="site-delete-dialog">
@@ -207,26 +267,59 @@ async function deleteSignIn() {
 }
 
 .site-sign-in__name,
-.site-sign-in__status,
-.site-sign-in__label {
+.site-sign-in__status {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.875rem;
 }
 
-.site-sign-in__status {
+.site-sign-in__status,
+.site-sign-in-dialog__status {
   color: #ffb74d;
 }
 
-.site-sign-in__legal {
+.site-sign-in-dialog__status {
+  margin-bottom: 0.75rem;
+}
+
+.site-sign-in-dialog__providers {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.site-sign-in-dialog__providers :deep(.v-btn) {
+  height: auto;
+  min-height: 36px;
+}
+
+.site-sign-in-dialog__providers :deep(.v-btn__content) {
+  white-space: normal;
+  text-align: center;
+  padding-block: 8px;
+}
+
+.site-sign-in-dialog__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
+  margin-top: 1rem;
+  margin-bottom: 0;
   font-size: 0.75rem;
 }
 
-.site-sign-in__legal a {
+.site-sign-in-dialog__legal a {
   color: #7ec4ff;
   text-decoration: none;
+}
+
+.site-sign-in-dialog__legal a:hover {
+  text-decoration: underline;
+}
+
+.site-sign-in-dialog__sep {
+  opacity: 0.55;
 }
 </style>

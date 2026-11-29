@@ -10,7 +10,7 @@ Phases 1 and 2 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/
 - Server-side sessions. The cookie is `httpOnly`, `SameSite=Lax`, and `Secure` when the public origin is `https`. It has no `Domain` attribute, so the browser binds it to the host that served it (`aegisarray.com` in production).
 - CSRF protection on sign-in and sign-out (`X-CSRF-Token` must match an `httpOnly` cookie). Nothing is stored in `localStorage`.
 - `GET /auth/me` returns the display name and linked providers. Provider user ids and email are not returned. Email is not stored. Identities are never merged by email.
-- A provider button appears only when that provider's client id and secret are set. If none are configured, or `AUTH_BASE_URL` is missing on a hosted deploy, the Sign in control is hidden and the API still starts.
+- Signed out, the app bar has one **Sign in** button. It opens a dialog that lists every provider `GET /auth/providers` returns, so a later provider shows up without a layout change. A provider is listed only when its client id and secret are set. If none are configured, or `AUTH_BASE_URL` is missing on a hosted deploy, that button is hidden and the API still starts. Privacy and Terms live in that dialog (they open in a new tab) and in the page footer.
 
 Sessions last 30 days, slide forward after a day of use, and sign-out deletes that session row. Sign-out does not delete the saved collection. **Delete sign-in** does: it removes the site user, and the database cascade removes the linked identities, sessions, and `SiteCollection` row. The copy in the browser stays.
 
@@ -40,10 +40,10 @@ Do not commit real secrets. Set these on the **GraphQL** service (Settings → V
 | Variable | Example | Required |
 | --- | --- | --- |
 | `AUTH_BASE_URL` | `https://aegisarray.com` | Yes, or sign-in stays hidden. Origin only, no path. |
-| `DISCORD_CLIENT_ID` | from the Discord application | For the Discord button |
-| `DISCORD_CLIENT_SECRET` | from the Discord application | For the Discord button |
-| `GOOGLE_CLIENT_ID` | from the Google OAuth client | For the Google button |
-| `GOOGLE_CLIENT_SECRET` | from the Google OAuth client | For the Google button |
+| `DISCORD_CLIENT_ID` | from the Discord application | Lists Discord in the Sign in dialog |
+| `DISCORD_CLIENT_SECRET` | from the Discord application | Lists Discord in the Sign in dialog |
+| `GOOGLE_CLIENT_ID` | from the Google OAuth client | Lists Google in the Sign in dialog |
+| `GOOGLE_CLIENT_SECRET` | from the Google OAuth client | Lists Google in the Sign in dialog |
 
 There is no session secret. The cookie value is a random token; Postgres stores only its SHA-256 hex as `SiteSession.id`.
 
@@ -100,7 +100,7 @@ npm run railway:predeploy
 
 1. Set the GraphQL variables, then let GraphQL redeploy (pre-deploy migrates) and VueUI redeploy (proxy).
 2. Signed out, in a private window: catalog, collection, and shared builds still work and still use `localStorage`.
-3. On `https://aegisarray.com`, Sign in shows only the providers you configured. Finish Discord or Google and confirm the display name appears.
+3. On `https://aegisarray.com`, the app bar shows one **Sign in** button. Open it and confirm the dialog lists only the providers you configured. Privacy and Terms in the dialog open in a new tab. Finish Discord or Google and confirm the display name appears. Signed in, the app bar shows the display name, Sign out, and Delete sign-in.
 4. In the browser devtools, the `aegis_session` cookie is on `aegisarray.com`, `HttpOnly`, `Secure`, `SameSite=Lax`, and has no Domain. It is not in `localStorage`.
 5. Sign out and confirm `GET /auth/me` returns `{ "siteUser": null }`.
 
