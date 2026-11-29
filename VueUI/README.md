@@ -17,6 +17,8 @@ npm run dev:vue           # http://localhost:5173 (Vite HMR)
 
 The API URL defaults to `http://localhost:4000/graphql`. Override with `VITE_GRAPHQL_URL` (required at **build** time on Railway).
 
+Site sign-in calls same-origin `/auth/...`. The dev server and `vite preview` proxy that prefix to the GraphQL origin (`VITE_GRAPHQL_URL`, or `http://127.0.0.1:4000` locally) so the session cookie is first-party. The Sign in control hides itself when `/auth/providers` lists no providers. See [docs/site-sign-in.md](../docs/site-sign-in.md).
+
 Wiki image URLs default to `/images/...`. Set `VITE_IMAGE_BASE_URL` (production: `https://img.aegisarray.com`, no trailing slash) to load them from object storage. It is inlined at **build** time. Leave it unset for local dev: the image host's hotlink rule blocks `localhost` referers. See [`docs/image-hosting.md`](../docs/image-hosting.md).
 
 The Discord invite defaults to `https://discord.gg/2jTgb9HnY`. Set `VITE_DISCORD_URL` to replace it. `VITE_RAILWAY_REFERRAL_CODE` is the affiliate code only. When it is set, the footer shows "Hosted on Railway" linking to `https://railway.com?referralCode=<code>`. When it is unset or blank, that line is not rendered. Both are inlined at **build** time on the **VueUI** service.

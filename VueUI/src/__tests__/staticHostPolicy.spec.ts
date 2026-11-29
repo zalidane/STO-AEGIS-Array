@@ -50,6 +50,7 @@ describe("isBlockedRequestPath", () => {
     expect(isBlockedRequestPath("/assets/index-abc123.css")).toBe(false);
     expect(isBlockedRequestPath("/placeholders/ship-placeholder.png")).toBe(false);
     expect(isBlockedRequestPath("/.well-known/acme-challenge/token")).toBe(false);
+    expect(isBlockedRequestPath("/node_modules/.vite/deps/vue.js")).toBe(false);
     expect(isBlockedRequestPath("/environment")).toBe(false);
     expect(isBlockedRequestPath("/env.d.ts")).toBe(false);
     expect(isSensitiveRepoPath("VueUI/env.d.ts")).toBe(false);
@@ -75,6 +76,17 @@ describe("cacheHeadersForUrl", () => {
     });
     expect(cacheHeadersForUrl("/index.html")).toMatchObject({
       "Cache-Control": DOCUMENT_CACHE_CONTROL,
+    });
+    expect(cacheHeadersForUrl("/authentic")).toMatchObject({
+      "Cache-Control": DOCUMENT_CACHE_CONTROL,
+    });
+    expect(cacheHeadersForUrl("/auth/me")).toMatchObject({
+      "Cache-Control": "private, no-store",
+      "CDN-Cache-Control": "no-store",
+    });
+    expect(cacheHeadersForUrl("/auth/callback/discord?code=1")).toMatchObject({
+      "Cache-Control": "private, no-store",
+      "CDN-Cache-Control": "no-store",
     });
     expect(DOCUMENT_CACHE_CONTROL).not.toContain("immutable");
   });

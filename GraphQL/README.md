@@ -15,11 +15,24 @@ npm run dev:graphql       # http://localhost:4000/graphql
 
 `PORT` defaults to `4000`. GraphiQL is served at `/graphql`. Schema files under `src/schema/` are loaded at process start; restart the server after editing `.graphql` files.
 
+## Site sign-in
+
+Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL schema). The browser reaches it through the Vue origin so the session cookie is first-party. `GET /auth/me` returns `{ siteUser: null }` when signed out, or a display name and linked providers. Provider user ids and email are not stored or returned. Signing out deletes the session row. Full setup, redirect URIs, and Railway variables: [docs/site-sign-in.md](../docs/site-sign-in.md).
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/auth/providers` | Configured providers (`discord`, `google`) and a CSRF token. Empty list when unconfigured. |
+| GET | `/auth/me` | Current site user, or `null`. |
+| POST | `/auth/signin/:provider` | CSRF-protected start. Returns the provider authorization URL. |
+| GET | `/auth/callback/:provider` | PKCE + `state` check, then sets the session cookie. |
+| POST | `/auth/signout` | CSRF-protected. Deletes the session row. |
+
 ## Layout
 
 ```text
 GraphQL/src/
-├── server.ts             # Yoga HTTP server
+├── server.ts             # Yoga HTTP server; /auth is handled before Yoga
+├── auth/                 # Site sign-in (Discord, Google, sessions, CSRF)
 ├── schema/               # SDL (*.graphql), merged at startup
 ├── resolvers/            # Query + type resolvers
 └── logic/                # Search ranking, HTML decode, ship names, shared builds, STO news, request logging

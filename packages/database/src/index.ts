@@ -4,6 +4,8 @@ import { PrismaClient } from "./generated/prisma/client.js";
 import { installSerializedPoolClients } from "./serializePgClient.js";
 import { loadDatabaseEnv } from "./loadEnv.js";
 
+export { loadRootEnvFile } from "./loadEnv.js";
+
 export type { PrismaClient } from "./generated/prisma/client.js";
 export * from "./generated/prisma/client.js";
 

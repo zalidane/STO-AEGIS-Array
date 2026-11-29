@@ -1,6 +1,9 @@
 import { createServer } from "node:http";
 import { createYoga, createSchema } from "graphql-yoga";
-import { createPrismaClient } from "@sto-aegis/database";
+import { createPrismaClient, loadRootEnvFile } from "@sto-aegis/database";
+import { loadSiteAuthConfig } from "./auth/config.js";
+import { createSiteAuthHandler } from "./auth/http.js";
+import { createPrismaSiteAuthRepository } from "./auth/prismaRepository.js";
 import { loadTypeDefs } from "./schema/index.js";
 import { createResolvers } from "./resolvers/index.js";
 import { logger } from "./logic/logger.js";
@@ -10,6 +13,12 @@ import {
 } from "./logic/requestLogging.js";
 
 const { prisma } = createPrismaClient();
+loadRootEnvFile();
+
+const handleSiteAuth = createSiteAuthHandler({
+  config: loadSiteAuthConfig(process.env),
+  repository: createPrismaSiteAuthRepository(prisma),
+});
 
 const schema = createSchema({
   typeDefs: loadTypeDefs(),
@@ -23,8 +32,9 @@ const yoga = createYoga({
 });
 
 const server = createServer(
-  withRequestLogging((req, res) => {
-    void yoga(req, res);
+  withRequestLogging(async (req, res) => {
+    if (await handleSiteAuth(req, res)) return;
+    yoga(req, res);
   }),
 );
 const port = Number(process.env.PORT ?? 4000);

@@ -1,0 +1,206 @@
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { mount, flushPromises } from "@vue/test-utils";
+import { createRouter, createMemoryHistory } from "vue-router";
+import { createVuetify } from "vuetify";
+import SiteSignIn from "@/components/layout/SiteSignIn.vue";
+import { COLLECTION_STORAGE_KEY } from "@/models/collection/localStorageRepository";
+import {
+  CSRF_HEADER,
+  authorizationNavigationTarget,
+  isSignInFailure,
+  loadSiteSignInState,
+  requestSignIn,
+  requestSignOut,
+  returnPathForSignIn,
+  shouldShowSiteSignIn,
+} from "@/logic/siteSignIn/client";
+import { goToAuthorizationUrl } from "@/logic/siteSignIn/navigate";
+
+vi.mock("@/logic/siteSignIn/navigate", () => ({
+  goToAuthorizationUrl: vi.fn(),
+}));
+
+function jsonResponse(body: unknown, ok = true): Response {
+  return {
+    ok,
+    json: async () => body,
+  } as Response;
+}
+
+describe("site sign-in client", () => {
+  it("hides sign-in when nothing is configured and shows it for a provider or a site user", () => {
+    expect(shouldShowSiteSignIn({ providers: [], siteUser: null })).toBe(false);
+    expect(
+      shouldShowSiteSignIn({
+        providers: [{ id: "discord", label: "Discord" }],
+        siteUser: null,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowSiteSignIn({
+        providers: [],
+        siteUser: { displayName: "Ada", providers: [] },
+      }),
+    ).toBe(true);
+  });
+
+  it("keeps the return path on this site and drops the failure flag", () => {
+    expect(returnPathForSignIn("/ships?tab=1&signin=failed")).toBe("/ships?tab=1");
+    expect(returnPathForSignIn("https://evil.example")).toBe("/");
+    expect(isSignInFailure("failed")).toBe(true);
+    expect(isSignInFailure(["failed"])).toBe(true);
+    expect(isSignInFailure("ok")).toBe(false);
+  });
+
+  it("follows only http(s) authorization URLs", () => {
+    expect(authorizationNavigationTarget("https://discord.com/oauth2/authorize")).toBe(
+      "https://discord.com/oauth2/authorize",
+    );
+    expect(authorizationNavigationTarget("javascript:alert(1)")).toBeNull();
+  });
+
+  it("sends the CSRF token from memory and does not touch the collection", async () => {
+    window.localStorage.setItem(COLLECTION_STORAGE_KEY, "{\"kept\":true}");
+    document.cookie = "aegis_csrf=from-cookie";
+    const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      void init;
+      return jsonResponse({ authorizationUrl: "https://discord.com/oauth" });
+    });
+    const url = await requestSignIn(fetchImpl, {
+      providerId: "discord",
+      csrfToken: "from-memory",
+      returnTo: "/ships",
+    });
+    expect(url).toBe("https://discord.com/oauth");
+    const init = fetchImpl.mock.calls[0]?.[1];
+    expect(init).toBeTruthy();
+    const headers = new Headers(init?.headers);
+    expect(headers.get(CSRF_HEADER)).toBe("from-memory");
+    expect(window.localStorage.getItem(COLLECTION_STORAGE_KEY)).toBe("{\"kept\":true}");
+
+    const signOutFetch = vi.fn(async () => jsonResponse({ ok: true }));
+    expect(await requestSignOut(signOutFetch, "from-memory")).toBe(true);
+    expect(window.localStorage.getItem(COLLECTION_STORAGE_KEY)).toBe("{\"kept\":true}");
+  });
+
+  it("treats a failed providers request as signed-out with sign-in hidden", async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new Error("offline");
+    });
+    await expect(loadSiteSignInState(fetchImpl)).resolves.toEqual({
+      available: false,
+      providers: [],
+      siteUser: null,
+      csrfToken: null,
+    });
+  });
+});
+
+describe("SiteSignIn", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = "";
+  });
+
+  async function mountSignIn(fetchImpl: typeof fetch, path = "/") {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: "/", component: { template: "<div />" } }],
+    });
+    await router.push(path);
+    await router.isReady();
+    const wrapper = mount(SiteSignIn, {
+      attachTo: document.body,
+      global: { plugins: [router, createVuetify()] },
+    });
+    await flushPromises();
+    return wrapper;
+  }
+
+  it("renders nothing when sign-in is not configured and leaves localStorage alone", async () => {
+    window.localStorage.setItem(COLLECTION_STORAGE_KEY, "collection-bytes");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === "/auth/providers") return jsonResponse({ providers: [], csrfToken: null });
+        return jsonResponse({ siteUser: null, csrfToken: null });
+      }),
+    );
+    const wrapper = await mountSignIn(fetch);
+    expect(wrapper.find("[data-testid='site-sign-in']").exists()).toBe(false);
+    expect(wrapper.text().toLowerCase()).not.toContain("account");
+    expect(window.localStorage.getItem(COLLECTION_STORAGE_KEY)).toBe("collection-bytes");
+  });
+
+  it("shows Discord and Google choices, then the site user's name and Sign out", async () => {
+    const calls: { url: string; init?: RequestInit }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, init });
+        if (url === "/auth/providers") {
+          return jsonResponse({
+            providers: [
+              { id: "discord", label: "Discord" },
+              { id: "google", label: "Google" },
+            ],
+            csrfToken: "csrf-token-value-0001",
+          });
+        }
+        if (url === "/auth/me") {
+          return jsonResponse({ siteUser: null, csrfToken: "csrf-token-value-0001" });
+        }
+        if (url === "/auth/signin/discord") {
+          return jsonResponse({ authorizationUrl: "https://discord.com/oauth2/authorize?x=1" });
+        }
+        if (url === "/auth/signout") return jsonResponse({ ok: true });
+        return jsonResponse({}, false);
+      }),
+    );
+
+    const wrapper = await mountSignIn(fetch, "/?signin=failed");
+    expect(wrapper.text()).toContain("Sign-in didn't complete.");
+    expect(wrapper.text()).toContain("Sign in");
+    expect(wrapper.text()).toContain("Discord");
+    expect(wrapper.text()).toContain("Google");
+    expect(wrapper.text().toLowerCase()).not.toContain("account");
+
+    await wrapper.get("[data-testid='site-provider-discord']").trigger("click");
+    await flushPromises();
+    expect(goToAuthorizationUrl).toHaveBeenCalledWith(
+      "https://discord.com/oauth2/authorize?x=1",
+    );
+    const signInCall = calls.find((call) => call.url === "/auth/signin/discord");
+    const headers = new Headers(signInCall?.init?.headers);
+    expect(headers.get(CSRF_HEADER)).toBe("csrf-token-value-0001");
+    expect(signInCall?.init?.body).toBe(JSON.stringify({ returnTo: "/" }));
+
+    wrapper.unmount();
+    calls.length = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === "/auth/providers") {
+          return jsonResponse({
+            providers: [{ id: "discord", label: "Discord" }],
+            csrfToken: "csrf-token-value-0001",
+          });
+        }
+        return jsonResponse({
+          siteUser: {
+            displayName: "Ada",
+            providers: [{ provider: "discord", displayName: "Ada" }],
+          },
+          csrfToken: "csrf-token-value-0001",
+        });
+      }),
+    );
+    const signedIn = await mountSignIn(fetch);
+    expect(signedIn.get("[data-testid='site-user-name']").text()).toBe("Ada");
+    expect(signedIn.text()).toContain("Sign out");
+    expect(signedIn.text()).not.toContain("Sign in");
+  });
+});

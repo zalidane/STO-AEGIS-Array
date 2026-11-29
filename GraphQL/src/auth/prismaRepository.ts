@@ -1,0 +1,100 @@
+import type { PrismaClient } from "@sto-aegis/database";
+import { IdentityConflictError, toSiteUserView } from "./identity.js";
+import type {
+  NewIdentity,
+  SessionRecord,
+  SiteAuthRepository,
+  StoredIdentity,
+} from "./types.js";
+
+type IdentityRow = {
+  id: string;
+  userId: string;
+  provider: string;
+  providerUserId: string;
+  displayName: string | null;
+};
+
+export function createPrismaSiteAuthRepository(prisma: PrismaClient): SiteAuthRepository {
+  return {
+    async findIdentity(provider, providerUserId) {
+      const row = await prisma.siteIdentity.findUnique({
+        where: { provider_providerUserId: { provider, providerUserId } },
+      });
+      return row ? toStoredIdentity(row) : null;
+    },
+
+    async createUserWithIdentity(input: NewIdentity) {
+      try {
+        const user = await prisma.siteUser.create({
+          data: {
+            identities: {
+              create: {
+                provider: input.provider,
+                providerUserId: input.providerUserId,
+                displayName: input.displayName,
+              },
+            },
+          },
+          include: { identities: true },
+        });
+        const identity = user.identities[0];
+        if (!identity) throw new Error("identity_missing");
+        return toStoredIdentity(identity);
+      } catch (err) {
+        if (isUniqueConstraintError(err)) throw new IdentityConflictError();
+        throw err;
+      }
+    },
+
+    async updateIdentityDisplayName(id, displayName) {
+      await prisma.siteIdentity.update({ where: { id }, data: { displayName } });
+    },
+
+    async createSession(input) {
+      await prisma.siteSession.create({ data: input });
+    },
+
+    async findSession(id): Promise<SessionRecord | null> {
+      const row = await prisma.siteSession.findUnique({
+        where: { id },
+        include: {
+          user: { include: { identities: { orderBy: { createdAt: "asc" } } } },
+        },
+      });
+      if (!row) return null;
+      return {
+        id: row.id,
+        userId: row.userId,
+        expiresAt: row.expiresAt,
+        siteUser: toSiteUserView(row.user.identities),
+      };
+    },
+
+    async updateSessionExpiry(id, expiresAt) {
+      await prisma.siteSession.update({ where: { id }, data: { expiresAt } });
+    },
+
+    async deleteSession(id) {
+      await prisma.siteSession.deleteMany({ where: { id } });
+    },
+  };
+}
+
+export function isUniqueConstraintError(err: unknown): boolean {
+  return isRecord(err) && err.code === "P2002";
+}
+
+function toStoredIdentity(row: IdentityRow): StoredIdentity {
+  return {
+    id: row.id,
+    userId: row.userId,
+    provider: row.provider,
+    providerUserId: row.providerUserId,
+    displayName: row.displayName,
+  };
+}
+
+function isRecord(value: unknown): value is { code?: unknown } {
+  return typeof value === "object" && value !== null;
+}
