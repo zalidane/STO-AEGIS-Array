@@ -12,6 +12,7 @@ import {
   entryBindForActive,
   getActiveCharacter,
   hydrateCollectionState,
+  removeEntriesById,
   renameCharacter,
   setActiveAccount,
   setActiveCharacter,
@@ -22,6 +23,13 @@ import {
   updateCharacter,
 } from "@/logic/collection/state";
 import { alignCollectionToCatalog } from "@/logic/collection/serialCatalogIds";
+import type { CurrentCatalog } from "@/logic/collection/catalogKey";
+import {
+  alignKnownCatalogKeys,
+  needsLegacyCatalogRemap,
+  remapLegacyCatalog,
+  type LegacyRemapSummary,
+} from "@/logic/collection/legacyCatalogRemap";
 import {
   applyLoadout,
   attachCombatParse,
@@ -250,8 +258,35 @@ export const useCollectionStore = defineStore("collection", () => {
     loadoutsForCharacter(state.value, state.value.activeCharacterId),
   );
 
-  function addLoadout(shipId: number, name?: string) {
-    state.value = createLoadout(state.value, { shipId, name });
+  const legacyRemapSummary = ref<LegacyRemapSummary | null>(null);
+  const legacyRemapNeeded = computed(() => needsLegacyCatalogRemap(state.value));
+
+  function syncCatalogKeys(catalog: CurrentCatalog) {
+    const next = alignKnownCatalogKeys(state.value, catalog);
+    if (next === state.value) return;
+    state.value = next;
+    persist();
+  }
+
+  function applyLegacyRemap(catalog: CurrentCatalog, now = new Date().toISOString()) {
+    const result = remapLegacyCatalog(state.value, catalog, { now });
+    legacyRemapSummary.value = result.summary;
+    if (result.state !== state.value) {
+      state.value = result.state;
+      persist();
+    }
+    return result.summary;
+  }
+
+  function removeEntries(ids: readonly string[]) {
+    const next = removeEntriesById(state.value, ids);
+    if (next === state.value) return;
+    state.value = next;
+    persist();
+  }
+
+  function addLoadout(shipId: number, name?: string, shipKey?: string) {
+    state.value = createLoadout(state.value, { shipId, name, shipKey });
     persist();
     return state.value.loadouts[state.value.loadouts.length - 1] ?? null;
   }
@@ -409,6 +444,11 @@ export const useCollectionStore = defineStore("collection", () => {
     isOwnedByActive,
     ownedCatalogIds,
     alignCatalog,
+    legacyRemapNeeded,
+    legacyRemapSummary,
+    syncCatalogKeys,
+    applyLegacyRemap,
+    removeEntries,
     addLoadout,
     updateLoadoutName,
     removeLoadout,

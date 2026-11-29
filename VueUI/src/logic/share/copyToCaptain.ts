@@ -45,6 +45,7 @@ export function copyShareToCaptain(
     state,
     {
       shipId: ship.id,
+      shipKey: ship.wikiName,
       name: input.payload.title,
       slots,
       boffSeatCareers: input.payload.boffSeatCareers,

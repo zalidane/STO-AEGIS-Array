@@ -1,3 +1,4 @@
+import { keyForLoadoutItem } from "@/logic/collection/catalogKey";
 import type { CollectionClock, CollectionState } from "@/logic/collection/types";
 import { defaultCollectionClock } from "@/logic/collection/types";
 import {
@@ -58,7 +59,7 @@ export function getLoadout(
 
 export function createLoadout(
   state: CollectionState,
-  input: { shipId: number; name?: string },
+  input: { shipId: number; name?: string; shipKey?: string },
   clock: CollectionClock = defaultCollectionClock(),
 ): CollectionState {
   const characterId = state.activeCharacterId;
@@ -70,10 +71,12 @@ export function createLoadout(
     characterId,
   );
   const now = clock.now();
+  const shipKey = input.shipKey?.trim();
   const loadout: CollectionLoadout = {
     id: clock.id(),
     characterId,
     shipId: input.shipId,
+    ...(shipKey ? { shipKey } : {}),
     name,
     createdAt: now,
     updatedAt: now,
@@ -91,6 +94,7 @@ export function importSharedLoadout(
   state: CollectionState,
   input: {
     shipId: number;
+    shipKey?: string;
     name?: string;
     slots: LoadoutSlotFill[];
     boffSeatCareers?: CollectionLoadout["boffSeatCareers"];
@@ -107,10 +111,12 @@ export function importSharedLoadout(
     characterId,
   );
   const now = clock.now();
+  const shipKey = input.shipKey?.trim();
   const loadout: CollectionLoadout = {
     id: clock.id(),
     characterId,
     shipId: input.shipId,
+    ...(shipKey ? { shipKey } : {}),
     name,
     createdAt: now,
     updatedAt: now,
@@ -302,12 +308,14 @@ export function equipLoadoutSlot(
     selected: mods.modifiers,
     catalog: context.modifiers,
   });
+  const catalogKey = keyForLoadoutItem(item);
   const nextSlots: LoadoutSlotFill[] = [
     ...loadout.slots.filter((fill) => fill.slotId !== input.slotId),
     {
       slotId: input.slotId,
       itemId: item.id,
       catalogKind,
+      ...(catalogKey ? { catalogKey } : {}),
       ...(mods.quality ? { quality: mods.quality } : {}),
       ...(mods.mark ? { mark: mods.mark } : {}),
       ...(modifiers?.length ? { modifiers } : {}),

@@ -70,6 +70,10 @@ import ShipsListFiltersBar from "@/components/ships/ShipsListFiltersBar.vue";
 import HullConsoleSummary from "@/components/ships/HullConsoleSummary.vue";
 import HullBoffSummary from "@/components/ships/HullBoffSummary.vue";
 import { useAlignItemCatalog } from "@/composables/useAlignItemCatalog";
+import {
+  buildCatalogIndex,
+  resolveCatalogRef,
+} from "@/logic/collection/catalogKey";
 import type { HullConsoleShip } from "@/logic/loadout/consoleSummary";
 import type { FactionIdentity } from "@/logic/resolvePrimaryFaction";
 
@@ -102,12 +106,14 @@ type Row = {
   subtitle: string;
   to: string;
   imageSrc: string | null;
+  catalogId: number;
   bind: BindScope;
   allowAccountUnlock: boolean;
   bindChoicePrompt: string;
   ownedByActive: boolean;
   ownerName: string;
   ship: ShipHullPreview | null;
+  resolved: boolean;
 };
 
 function lookupName(
@@ -196,8 +202,25 @@ const catalogSources = computed(() => ({
   items: itemsResult.value?.infoboxes ?? [],
 }));
 
-const rows = computed<Row[]>(() => {
+function catalogLoaded(kind: CatalogKind): boolean {
+  if (kind === "ship") return shipsResult.value != null;
+  if (kind === "trait") return traitsResult.value != null;
+  if (kind === "starshipTrait") return starshipResult.value != null;
+  return itemsResult.value != null;
+}
+
+const catalogIndex = computed(() =>
+  buildCatalogIndex({
+    ships: shipsResult.value?.ships ?? [],
+    traits: traitsResult.value?.traits ?? [],
+    starshipTraits: starshipResult.value?.starshipTraits ?? [],
+    items: itemsResult.value?.infoboxes ?? [],
+  }),
+);
+
+const allRows = computed<Row[]>(() => {
   const sources = catalogSources.value;
+  const index = catalogIndex.value;
   const visible = visibleEntriesForActiveCharacter(state.value, (entry) =>
     resolvedBindForEntry(
       entry,
@@ -206,38 +229,59 @@ const rows = computed<Row[]>(() => {
   );
 
   return visible.map((entry) => {
-    const info = lookupName(entry.kind, entry.catalogId);
+    const resolution = catalogLoaded(entry.kind)
+      ? resolveCatalogRef(entry.kind, entry.catalogId, entry.catalogKey, index)
+      : { status: "resolved" as const, id: entry.catalogId };
+    const resolved = resolution.status === "resolved";
+    const info = resolved
+      ? lookupName(entry.kind, resolution.id)
+      : {
+          name: resolution.label,
+          subtitle: "Not in the current catalog",
+          imageSrc: null,
+          ship: null,
+        };
+    const catalogId = resolved ? resolution.id : entry.catalogId;
     const owner = state.value.characters.find(
       (character) => character.id === entry.characterId,
     );
-    const catalogBind = bindScopeFromCatalog(
-      sources,
-      entry.kind,
-      entry.catalogId,
-    );
+    const catalogBind = bindScopeFromCatalog(sources, entry.kind, catalogId);
     return {
       entry,
+      catalogId,
       name: info.name,
       subtitle: info.subtitle,
-      to: detailsPath(entry.kind, entry.catalogId),
+      to: detailsPath(entry.kind, catalogId),
       imageSrc: info.imageSrc,
       bind: resolvedBindForEntry(entry, catalogBind),
       allowAccountUnlock: allowsAccountUnlockFromCatalog(
         sources,
         entry.kind,
-        entry.catalogId,
+        catalogId,
       ),
       bindChoicePrompt: bindChoicePromptFromCatalog(
         sources,
         entry.kind,
-        entry.catalogId,
+        catalogId,
       ),
       ownedByActive: entry.characterId === state.value.activeCharacterId,
       ownerName: owner?.name ?? "Unknown captain",
       ship: info.ship,
+      resolved,
     };
   });
 });
+
+const rows = computed(() => allRows.value.filter((row) => row.resolved));
+const orphanRows = computed(() => allRows.value.filter((row) => !row.resolved));
+
+function removeOrphan(id: string) {
+  store.removeEntries([id]);
+}
+
+function removeAllOrphans() {
+  store.removeEntries(orphanRows.value.map((row) => row.entry.id));
+}
 
 const catalogShips = computed<ShipListItem[]>(
   () => shipsResult.value?.ships ?? [],
@@ -280,9 +324,9 @@ function toggleSortDirection() {
 }
 
 function shipListItemForRow(row: Row): ShipListItem {
-  const ship = catalogShips.value.find((item) => item.id === row.entry.catalogId);
+  const ship = catalogShips.value.find((item) => item.id === row.catalogId);
   return {
-    id: row.entry.catalogId,
+    id: row.catalogId,
     name: ship?.name ?? row.name,
     type: ship?.type ?? null,
     tier: ship?.tier ?? null,
@@ -511,6 +555,37 @@ const sortToggleLabel = computed(() =>
         </button>
       </div>
 
+      <section v-if="orphanRows.length" class="collection-orphans">
+        <div class="collection-orphans__head">
+          <h2>Unknown / removed</h2>
+          <button type="button" class="collection-sort-toggle" @click="removeAllOrphans">
+            Remove all
+          </button>
+        </div>
+        <p class="collection-orphans__lede">
+          These saves no longer match a ship, trait, or item in the catalog.
+          Removing them drops only that collection row.
+        </p>
+        <div class="collection-list">
+          <div v-for="row in orphanRows" :key="row.entry.id" class="collection-row">
+            <div class="collection-row__main">
+              <div>
+                <div class="collection-row__name">{{ row.name }}</div>
+                <div class="collection-row__meta">
+                  {{ row.subtitle }}
+                  <span v-if="!row.ownedByActive"> · On {{ row.ownerName }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="collection-row__actions">
+              <v-btn size="small" variant="text" color="error" @click="removeOrphan(row.entry.id)">
+                Remove
+              </v-btn>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div v-if="displayedRows.length === 0" class="empty-featured">
         {{ emptyCopy }}
       </div>
@@ -546,10 +621,10 @@ const sortToggleLabel = computed(() =>
             <div v-if="row.entry.kind === 'ship'" class="collection-row__toolbar">
               <CompareToggle
                 compact
-                :ship-id="row.entry.catalogId"
+                :ship-id="row.catalogId"
               />
               <v-btn
-                :to="`/ships/${row.entry.catalogId}/loadout`"
+                :to="`/ships/${row.catalogId}/loadout`"
                 size="small"
                 variant="text"
                 color="primary"
@@ -560,7 +635,7 @@ const sortToggleLabel = computed(() =>
             </div>
             <CollectToggle
               :kind="row.entry.kind"
-              :catalog-id="row.entry.catalogId"
+              :catalog-id="row.catalogId"
               :bind="row.bind"
               :allow-account-unlock="row.allowAccountUnlock"
               :bind-choice-prompt="row.bindChoicePrompt"
@@ -730,6 +805,33 @@ const sortToggleLabel = computed(() =>
   margin-top: 0.2rem;
   color: rgba(255, 255, 255, 0.6);
   font-size: 0.86rem;
+}
+
+.collection-orphans {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(120, 53, 15, 0.25);
+}
+
+.collection-orphans__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.collection-orphans__head h2 {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.collection-orphans__lede {
+  margin: 0.4rem 0 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .empty-featured {

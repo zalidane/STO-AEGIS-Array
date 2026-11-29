@@ -8,14 +8,14 @@ import {
   createLocalStorageCollectionRepository,
   createMemoryCollectionRepository,
 } from "@/models/collection/localStorageRepository";
-import type { CollectionState } from "@/logic/collection/types";
+import { COLLECTION_STATE_VERSION, type CollectionState } from "@/logic/collection/types";
 import { useCollectionStore } from "@/stores/collection";
 
 const vuetify = createVuetify();
 
 function twoCaptainState(): CollectionState {
   return {
-    version: 4,
+    version: COLLECTION_STATE_VERSION,
     activeCharacterId: "alice",
     activeAccountId: "pc",
     accounts: [

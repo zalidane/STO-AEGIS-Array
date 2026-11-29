@@ -4,6 +4,7 @@ import { RouterLink } from "vue-router";
 import AppNavigation from "./components/layout/AppNavigation.vue";
 import AppFooter from "./components/layout/AppFooter.vue";
 import CharacterSwitcher from "./components/collection/CharacterSwitcher.vue";
+import LegacyCatalogRemapDialog from "./components/collection/LegacyCatalogRemapDialog.vue";
 import SiteSignIn from "./components/layout/SiteSignIn.vue";
 import { useSidebarNav } from "./composables/useSidebarNav";
 
@@ -51,6 +52,7 @@ const {
     </v-main>
 
     <AppFooter />
+    <LegacyCatalogRemapDialog />
   </v-app>
 </template>
 

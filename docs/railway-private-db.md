@@ -117,7 +117,12 @@ they hold the whole database, including saved builds.
 
 A database that GraphQL has already deployed against already has every table
 (pre-deploy ran the migrations and the catalog import). A plain `pg_restore`
-into it skips or fails on those tables. Either:
+into it skips or fails on those tables, and a second catalog import assigns a
+new autoincrement generation. That is what happened around November 22, 2026:
+Ship, Trait, and StarshipTrait ids were rebuilt from the committed JSON, so
+saves that still held the old ids resolved to the wrong rows.
+
+Restore **with `--clean`** (or restore **before** pre-deploy runs the import):
 
 - restore **before** pointing GraphQL at the new database, or
 - replace what is there:
@@ -137,9 +142,21 @@ SELECT (SELECT count(*) FROM "Build") AS builds,
        (SELECT count(*) FROM "CatalogSupplement") AS supplements;
 ```
 
+Also compare catalog **ids**, not only row counts. Builds and fills store wiki
+names, but a collection save from before the rebuild stored Ship and
+StarshipTrait ids. After a restore, these should match the dump, not a fresh
+import's 1..N order:
+
+```sql
+SELECT id, name FROM "Ship" ORDER BY id LIMIT 5;
+SELECT id, name FROM "Trait" ORDER BY "Id" LIMIT 5;
+SELECT id, name FROM "StarshipTrait" ORDER BY id LIMIT 5;
+```
+
 Ship and trait counts can legitimately differ between an old and a freshly
 imported database: upserts never delete, so an older database keeps rows that
-were renamed or removed on the wiki.
+were renamed or removed on the wiki. A count match with different ids is not
+a successful restore.
 
 After any restore, clear `ImportState` (`DELETE FROM "ImportState";`)
 or redeploy with a changed JSON so the next pre-deploy re-imports everything.

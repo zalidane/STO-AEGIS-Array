@@ -263,7 +263,12 @@ describe("captain trait slots", () => {
     state = applyCaptainTraitLoadout(state, result.loadout);
     expect(state.characters[0]?.traitSlots ?? []).toEqual([]);
     expect(state.loadouts[0]?.slots).toEqual([
-      { slotId: "personalSpace-0", itemId: 8, catalogKind: "trait" },
+      {
+        slotId: "personalSpace-0",
+        itemId: 8,
+        catalogKind: "trait",
+        catalogKey: { name: "Accurate", type: "char", environment: "space" },
+      },
     ]);
   });
 
@@ -310,7 +315,12 @@ describe("captain trait slots", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.loadout.slots).toEqual([
-      { slotId: "personalSpace-0", itemId: 1, catalogKind: "trait" },
+      {
+        slotId: "personalSpace-0",
+        itemId: 1,
+        catalogKind: "trait",
+        catalogKey: { name: "A Good Day to Die", type: "char", environment: "space" },
+      },
     ]);
   });
 
@@ -358,6 +368,11 @@ describe("captain trait slots", () => {
         slotId: "activeSpaceReputation-4",
         itemId: 9,
         catalogKind: "trait",
+        catalogKey: {
+          name: "Active Reputation",
+          type: "activereputation",
+          environment: "space",
+        },
       },
     ]);
   });
@@ -453,7 +468,7 @@ describe("captain trait slots", () => {
         },
       ],
     });
-    expect(hydrated.version).toBe(4);
+    expect(hydrated.version).toBe(5);
     expect(hydrated.characters[0]?.traitSlots).toEqual([]);
     expect(hydrated.loadouts[0]?.slots).toEqual([
       { slotId: "starshipTrait-0", itemId: 99, catalogKind: "starshipTrait" },
@@ -557,7 +572,7 @@ describe("captain trait slots", () => {
       entries: [],
       loadouts: [],
     });
-    expect(hydrated.version).toBe(4);
+    expect(hydrated.version).toBe(5);
     expect(hydrated.characters[0]?.primarySpecialization).toBe("temporal");
     expect(hydrated.characters[0]?.secondarySpecialization).toBeUndefined();
   });

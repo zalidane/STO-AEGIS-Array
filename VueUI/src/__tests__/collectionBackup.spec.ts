@@ -129,7 +129,7 @@ describe("collection backup", () => {
       ],
     });
     expect(restored.source).toBe("collection");
-    expect(restored.state.version).toBe(4);
+    expect(restored.state.version).toBe(5);
     expect(restored.state.accounts).toHaveLength(1);
     expect(restored.state.characters[0]?.name).toBe("Alice");
     expect(restored.state.entries).toHaveLength(1);
@@ -184,7 +184,7 @@ describe("collection backup", () => {
     expect(() =>
       parseCollectionBackup({
         kind: COLLECTION_BACKUP_KIND,
-        formatVersion: 2,
+        formatVersion: 3,
         exportedAt: "2026-09-06T00:00:00.000Z",
         collection: createEmptyCollectionState(),
       }),

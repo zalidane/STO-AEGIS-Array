@@ -1,8 +1,11 @@
 import type { CaptainCareer, CaptainSpecialization } from "@/logic/captain/identity";
+import type { CatalogStableKey } from "@/logic/catalogStableKey";
 import type { CaptainTraitFill } from "@/logic/loadout/captainTraits";
 import type { CollectionLoadout } from "@/logic/loadout/types";
 
-export const COLLECTION_STATE_VERSION = 4 as const;
+export const COLLECTION_STATE_VERSION = 5 as const;
+
+export type { CatalogStableKey };
 
 export type CatalogKind = "ship" | "trait" | "starshipTrait" | "item";
 
@@ -67,6 +70,11 @@ export type CollectionEntry = {
   collectedAt: string;
   /** How this captain's copy is bound. Falls back to catalog bind when omitted. */
   bind?: BindScope;
+  /**
+   * Wiki name key. When present it wins over catalogId, so a later id rebuild
+   * can be repaired without guessing from the number.
+   */
+  catalogKey?: CatalogStableKey;
 };
 
 export type CollectionState = {
@@ -77,6 +85,8 @@ export type CollectionState = {
   characters: CollectionCharacter[];
   entries: CollectionEntry[];
   loadouts: CollectionLoadout[];
+  /** Set when the pre-2026-11-22 id remap has been applied on this save. */
+  legacyCatalogRemappedAt?: string;
 };
 
 export type CollectionCopy = {

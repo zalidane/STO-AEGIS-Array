@@ -807,7 +807,7 @@ describe("matchSetBonuses", () => {
   });
 });
 
-describe("hydrateCollectionState v1 to v4", () => {
+describe("hydrateCollectionState v1 to v5", () => {
   it("keeps captains, adds loadouts, and assigns a default PC account", () => {
     const migrated = hydrateCollectionState({
       version: 1,
@@ -817,7 +817,7 @@ describe("hydrateCollectionState v1 to v4", () => {
       ],
       entries: [],
     });
-    expect(migrated.version).toBe(4);
+    expect(migrated.version).toBe(5);
     expect(migrated.characters).toHaveLength(1);
     expect(migrated.characters[0]?.accountId).toBe("account-default");
     expect(migrated.accounts).toEqual([
