@@ -1,3 +1,4 @@
+import { keyForLoadoutItem } from "@/logic/collection/catalogKey";
 import type { CollectionState } from "@/logic/collection/types";
 import {
   captainTraitOwnershipKey,
@@ -107,6 +108,12 @@ export function equipCaptainTraitSlot(
   ).length;
   if (copies >= 1) return { ok: false, reason: "equip-limit" };
 
+  const catalogKey = keyForLoadoutItem({
+    name: trait.name,
+    type: trait.type,
+    environment: trait.environment,
+    catalogKind: input.catalogKind,
+  });
   return {
     ok: true,
     loadout: {
@@ -117,6 +124,7 @@ export function equipCaptainTraitSlot(
           slotId: input.slotId,
           itemId: input.itemId,
           catalogKind: input.catalogKind,
+          ...(catalogKey ? { catalogKey } : {}),
         },
       ],
     },

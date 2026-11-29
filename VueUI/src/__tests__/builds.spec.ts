@@ -23,7 +23,7 @@ import {
   createLocalStorageCollectionRepository,
   createMemoryCollectionRepository,
 } from "@/models/collection/localStorageRepository";
-import type { CollectionState } from "@/logic/collection/types";
+import { COLLECTION_STATE_VERSION, type CollectionState } from "@/logic/collection/types";
 import type { CollectionLoadout } from "@/logic/loadout/types";
 import Builds from "@/views/Builds.vue";
 
@@ -175,7 +175,7 @@ const olderLoadout: CollectionLoadout = {
 
 function collectionState(loadouts: CollectionLoadout[] = [yeagerLoadout, olderLoadout]): CollectionState {
   return {
-    version: 4,
+    version: COLLECTION_STATE_VERSION,
     activeCharacterId: "alice",
     activeAccountId: "pc",
     accounts: [

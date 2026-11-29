@@ -1,4 +1,5 @@
 import type { CombatParseSummary } from "@/logic/combatlog/types";
+import type { CatalogStableKey } from "@/logic/catalogStableKey";
 import type { LoadoutBoardPrefs } from "./boardPrefs";
 import type { HangarShip } from "./hangarWho";
 
@@ -9,6 +10,8 @@ export type LoadoutSlotFill = {
   itemId: number;
   /** Omitted on older saves; treated as an infobox item. */
   catalogKind?: LoadoutCatalogKind;
+  /** Wiki name key. Wins over itemId when it resolves. */
+  catalogKey?: CatalogStableKey;
   /** Seated copy quality; independent of catalog rarity. */
   quality?: string;
   /** Seated copy mark level, e.g. XII or ∞. */
@@ -23,6 +26,10 @@ export type CollectionLoadout = {
   id: string;
   characterId: string;
   shipId: number;
+  /** Wiki ship name. Wins over shipId when it resolves. */
+  shipKey?: string;
+  /** Pre-rebuild hull id had no era-table name. Do not stamp a key from shipId. */
+  shipUnmapped?: boolean;
   name: string;
   createdAt: string;
   updatedAt: string;

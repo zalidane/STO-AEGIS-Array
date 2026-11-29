@@ -2,7 +2,7 @@ import { hydrateCollectionState } from "@/logic/collection/state";
 import type { CollectionState } from "@/logic/collection/types";
 
 export const COLLECTION_BACKUP_KIND = "sto-aegis-collection";
-export const COLLECTION_BACKUP_FORMAT = 1 as const;
+export const COLLECTION_BACKUP_FORMAT = 2 as const;
 
 export type CollectionBackupFile = {
   kind: typeof COLLECTION_BACKUP_KIND;
@@ -126,7 +126,7 @@ export function parseCollectionBackup(raw: unknown): ParsedCollectionBackup {
       );
     }
     if (
-      value.formatVersion !== COLLECTION_BACKUP_FORMAT ||
+      !isReadableBackupFormat(value.formatVersion) ||
       !isCollectionStateDocument(value.collection)
     ) {
       throw new CollectionBackupError(
@@ -173,7 +173,8 @@ function isCollectionStateDocument(value: unknown): boolean {
     (doc.version === 1 ||
       doc.version === 2 ||
       doc.version === 3 ||
-      doc.version === 4) &&
+      doc.version === 4 ||
+      doc.version === 5) &&
     Array.isArray(doc.characters) &&
     Array.isArray(doc.entries)
   );
@@ -181,6 +182,15 @@ function isCollectionStateDocument(value: unknown): boolean {
 
 function optionalTimestamp(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
+}
+
+function isReadableBackupFormat(value: unknown): boolean {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= COLLECTION_BACKUP_FORMAT
+  );
 }
 
 function stripBom(text: string): string {

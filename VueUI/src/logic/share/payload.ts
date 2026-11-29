@@ -1,3 +1,4 @@
+import { keyForLoadoutItem } from "@/logic/collection/catalogKey";
 import { fillCatalogKind, loadoutOwnershipKey } from "@/logic/loadout/setBonus";
 import type { LoadoutBoardPrefs } from "@/logic/loadout/boardPrefs";
 import { compactBoardPrefs } from "@/logic/loadout/boardPrefs";
@@ -135,10 +136,16 @@ export function resolveShareSlots(
       unresolved.push(slot.name);
       continue;
     }
+    const catalogKey = keyForLoadoutItem({
+      name: match.name,
+      type: match.type,
+      catalogKind: slot.catalogKind,
+    });
     const fill: LoadoutSlotFill = {
       slotId: slot.slotId,
       itemId: match.id,
       catalogKind: slot.catalogKind,
+      ...(catalogKey ? { catalogKey } : {}),
     };
     if (slot.quality) fill.quality = slot.quality;
     if (slot.mark) fill.mark = slot.mark;

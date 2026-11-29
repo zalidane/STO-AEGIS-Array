@@ -48,6 +48,7 @@
     "type-check:vue": "npm run type-check -w @sto-aegis/vue-ui",
     "test": "npm run test -w @sto-aegis/graphql && npm run test -w @sto-aegis/extractor && npm run test:unit -w @sto-aegis/vue-ui",
     "test:unit": "npm run test:unit -w @sto-aegis/vue-ui",
+    "legacy-catalog-ids": "tsx scripts/buildLegacyCatalogIds.ts",
     "test:graphql": "npm run test -w @sto-aegis/graphql",
     "test:extractor": "npm run test -w @sto-aegis/extractor",
     "start": "npm run start -w @sto-aegis/graphql",

@@ -27,6 +27,7 @@ import {
   sameStoAccount,
   unusedAccountName,
 } from "./accounts";
+import type { CatalogStableKey } from "@/logic/catalogStableKey";
 import type { BindScope } from "./types";
 import { bindScopeFromShipCost } from "./bind";
 import { isCombatParseSummary } from "@/logic/combatlog/parseLog";
@@ -532,6 +533,21 @@ export function uncollectItem(
   );
 }
 
+/**
+ * Drop specific collection rows. Does not strip seated copies by catalogId:
+ * an orphan's stored id may now belong to a different wiki row.
+ */
+export function removeEntriesById(
+  state: CollectionState,
+  ids: readonly string[],
+): CollectionState {
+  if (ids.length === 0) return state;
+  const drop = new Set(ids);
+  const entries = state.entries.filter((entry) => !drop.has(entry.id));
+  if (entries.length === state.entries.length) return state;
+  return { ...state, entries };
+}
+
 export function uncollectMany(
   state: CollectionState,
   items: ReadonlyArray<{ kind: CatalogKind; catalogId: number }>,
@@ -658,13 +674,15 @@ export function hydrateCollectionState(
     characters?: unknown;
     entries?: unknown;
     loadouts?: unknown;
+    legacyCatalogRemappedAt?: unknown;
   };
   const version = value.version;
   if (
     (version !== 1 &&
       version !== 2 &&
       version !== 3 &&
-      version !== 4) ||
+      version !== 4 &&
+      version !== 5) ||
     !Array.isArray(value.characters) ||
     !Array.isArray(value.entries)
   ) {
@@ -696,18 +714,24 @@ export function hydrateCollectionState(
       ? value.activeAccountId
       : (activeFromCharacter ?? accounts[0]?.id ?? null);
 
+  const legacyCatalogRemappedAt =
+    typeof value.legacyCatalogRemappedAt === "string" &&
+    value.legacyCatalogRemappedAt.trim()
+      ? value.legacyCatalogRemappedAt
+      : undefined;
+
   const base: CollectionState = {
     version: COLLECTION_STATE_VERSION,
     activeCharacterId,
     activeAccountId,
     accounts,
     characters: withAccounts,
-    entries: value.entries.filter(isEntry),
+    entries: value.entries.filter(isEntry).map(sanitizeEntry),
     loadouts:
-      (version === 2 || version === 3 || version === 4) &&
-      Array.isArray(value.loadouts)
+      version !== 1 && Array.isArray(value.loadouts)
         ? value.loadouts.filter(isLoadout).map(sanitizeLoadoutParse)
         : [],
+    ...(legacyCatalogRemappedAt ? { legacyCatalogRemappedAt } : {}),
   };
 
   if (version < 4) {
@@ -860,6 +884,36 @@ function isLoadout(value: unknown): value is CollectionLoadout {
   );
 }
 
+function sanitizeEntry(entry: CollectionEntry): CollectionEntry {
+  const key = readCatalogKey(
+    (entry as CollectionEntry & { catalogKey?: unknown }).catalogKey,
+  );
+  if (!key) {
+    if (entry.catalogKey == null) return entry;
+    const { catalogKey: _dropped, ...rest } = entry;
+    return rest;
+  }
+  return { ...entry, catalogKey: key };
+}
+
+function readCatalogKey(value: unknown): CatalogStableKey | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const key = value as CatalogStableKey;
+  if (key.unmapped === true) {
+    return {
+      name: typeof key.name === "string" ? key.name.trim() : "",
+      unmapped: true,
+    };
+  }
+  if (typeof key.name !== "string" || !key.name.trim()) return undefined;
+  const next: CatalogStableKey = { name: key.name.trim() };
+  if (typeof key.type === "string" && key.type.trim()) next.type = key.type.trim();
+  if (typeof key.environment === "string" && key.environment.trim()) {
+    next.environment = key.environment.trim();
+  }
+  return next;
+}
+
 function sanitizeLoadoutParse(loadout: CollectionLoadout): CollectionLoadout {
   const careers = sanitizeBoffSeatCareers(loadout.boffSeatCareers);
   const boardPrefs = sanitizeBoardPrefs(loadout.boardPrefs);
@@ -874,10 +928,47 @@ function sanitizeLoadoutParse(loadout: CollectionLoadout): CollectionLoadout {
         const { boardPrefs: _dropped, ...rest } = withCareers;
         return rest;
       })();
-  if (withPrefs.combatParse == null) return withPrefs;
-  if (isCombatParseSummary(withPrefs.combatParse)) return withPrefs;
-  const { combatParse: _dropped, ...rest } = withPrefs;
-  return rest;
+  const parsed =
+    withPrefs.combatParse == null
+      ? withPrefs
+      : isCombatParseSummary(withPrefs.combatParse)
+        ? withPrefs
+        : (() => {
+            const { combatParse: _dropped, ...rest } = withPrefs;
+            return rest;
+          })();
+  return sanitizeLoadoutIdentity(parsed);
+}
+
+function sanitizeLoadoutIdentity(loadout: CollectionLoadout): CollectionLoadout {
+  const shipKey =
+    typeof loadout.shipKey === "string" && loadout.shipKey.trim()
+      ? loadout.shipKey.trim()
+      : undefined;
+  const shipUnmapped = loadout.shipUnmapped === true ? true : undefined;
+  let slotsChanged = false;
+  const slots = loadout.slots.map((fill) => {
+    const key = readCatalogKey(fill.catalogKey);
+    if (key) {
+      if (fill.catalogKey !== key) slotsChanged = true;
+      return key === fill.catalogKey ? fill : { ...fill, catalogKey: key };
+    }
+    if (fill.catalogKey == null) return fill;
+    slotsChanged = true;
+    const { catalogKey: _dropped, ...rest } = fill;
+    return rest;
+  });
+  const identityChanged =
+    shipKey !== loadout.shipKey ||
+    shipUnmapped !== (loadout.shipUnmapped || undefined) ||
+    slotsChanged;
+  if (!identityChanged) return loadout;
+  const next: CollectionLoadout = slotsChanged ? { ...loadout, slots } : { ...loadout };
+  if (shipKey) next.shipKey = shipKey;
+  else delete next.shipKey;
+  if (shipUnmapped) next.shipUnmapped = true;
+  else delete next.shipUnmapped;
+  return next;
 }
 
 function isSlotFill(value: unknown): value is CollectionLoadout["slots"][number] {

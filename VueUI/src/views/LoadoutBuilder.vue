@@ -341,7 +341,7 @@ watch(
       suppressCreate: suppressCreateKey.value === captainShipKey(),
     });
     if (decision.action === "create" && ship.value) {
-      const created = store.addLoadout(ship.value.id);
+      const created = store.addLoadout(ship.value.id, undefined, ship.value.name);
       if (created) {
         selectedId.value = created.id;
         pendingUniqueSeatId.value = created.id;
@@ -681,7 +681,7 @@ function onHullSlotClick(slot: HullSlot) {
 
 function createAnother() {
   if (!ship.value) return;
-  const created = store.addLoadout(ship.value.id);
+  const created = store.addLoadout(ship.value.id, undefined, ship.value.name);
   if (created) {
     selectedId.value = created.id;
     pendingUniqueSeatId.value = created.id;
