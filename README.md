@@ -52,6 +52,8 @@ npm run dev:vue              # http://localhost:5173
 
 Set `VITE_GRAPHQL_URL` only when the API is not at `http://localhost:4000/graphql`.
 
+Optional site sign-in (Discord and Google) is off until its env vars are set. The Vite dev server proxies `/auth` to GraphQL so the session cookie stays on `localhost`. Setup: [docs/site-sign-in.md](docs/site-sign-in.md).
+
 `VITE_DISCORD_URL` and `VITE_RAILWAY_REFERRAL_CODE` are optional VueUI build-time variables (same `VITE_` inlining as the API URL). Leave the Discord variable unset to keep `https://discord.gg/2jTgb9HnY`. Leave the referral code unset to hide the footer "Hosted on Railway" link. When the code is set, that link is `https://railway.com?referralCode=<code>`. On Railway, set both on the **VueUI** service. See [`.env.example`](.env.example).
 
 ## Scripts
@@ -162,10 +164,10 @@ Project **STO-AEGIS-Array** (region `sfo`) has three services: `GraphQL`, `VueUI
 
 - **Build command:** `npm install && npm run generate -w @sto-aegis/database`
 - **Watch paths:** `/GraphQL/**`, `/packages/database/**`, `/Extractor/**`, `/package.json`, `/package-lock.json`
-- **Pre-deploy command:** `npm run railway:predeploy` (timeout `900` s). Waits for the database, runs `prisma migrate deploy`, then imports changed committed JSON over the private network. A failed import stops the deploy.
+- **Pre-deploy command:** `npm run railway:predeploy` (timeout `900` s). Waits for the database, runs `prisma migrate deploy` (including the additive `SiteUser` / `SiteIdentity` / `SiteSession` migration), then imports changed committed JSON over the private network. A failed import stops the deploy.
 - **Start command:** `npm run migrate:deploy -w @sto-aegis/database && npm run start -w @sto-aegis/graphql` (the migrate step is now redundant with pre-deploy and can be dropped)
 - **Healthcheck:** `/graphql`
-- **Variables:** `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, `STOWIKI_CONTACT`
+- **Variables:** `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, `STOWIKI_CONTACT`. Optional site sign-in (all on this service, not VueUI): `AUTH_BASE_URL` = `https://aegisarray.com`, plus `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. Missing provider vars hide that button; missing all of them hides Sign in. No session secret. Details and the OAuth redirect URIs: [docs/site-sign-in.md](docs/site-sign-in.md).
 - **Domain:** `sto-aegis-array-production.up.railway.app`
 
 How the deploy-time import works, log lines to ignore, PC access, backups, and restore: [docs/railway-private-db.md](docs/railway-private-db.md).
@@ -181,6 +183,8 @@ How the deploy-time import works, log lines to ignore, PC access, backups, and r
   - `VITE_IMAGE_BASE_URL` = `https://img.aegisarray.com` (see [docs/image-hosting.md](docs/image-hosting.md))
   - `VITE_DISCORD_URL` = full Discord invite (optional). Unset keeps `https://discord.gg/2jTgb9HnY`.
   - `VITE_RAILWAY_REFERRAL_CODE` = Railway affiliate code only, not a full URL (optional). Unset or empty hides the footer credit. When set, the footer links "Hosted on Railway" to `https://railway.com?referralCode=<VITE_RAILWAY_REFERRAL_CODE>`.
+
+`vite preview` proxies `/auth` to the origin of `VITE_GRAPHQL_URL` so a site-user session cookie is first-party on `aegisarray.com`. No new VueUI secrets. See [docs/site-sign-in.md](docs/site-sign-in.md).
 
 Cloudflare cache and WAF rules for the site: [docs/cloudflare-hardening.md](docs/cloudflare-hardening.md).
 

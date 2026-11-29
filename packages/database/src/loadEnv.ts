@@ -48,3 +48,26 @@ export function loadDatabaseEnv(): void {
     }
   }
 }
+
+/**
+ * Fill unset keys from the repo-root `.env`.
+ * Never overrides variables already in the environment (Railway, a shell export).
+ * `loadDatabaseEnv` returns immediately when `DATABASE_URL` is already set, so
+ * site sign-in secrets in `.env` would otherwise be skipped.
+ */
+export function loadRootEnvFile(): void {
+  const monorepoRoot = resolve(__dirname, "../../..");
+  const searchRoots = [
+    monorepoRoot,
+    process.cwd(),
+    resolve(process.cwd(), ".."),
+    resolve(process.cwd(), "../.."),
+  ];
+
+  for (const root of [...new Set(searchRoots)]) {
+    const candidate = resolve(root, ".env");
+    if (!existsSync(candidate)) continue;
+    config({ path: candidate, override: false });
+    return;
+  }
+}

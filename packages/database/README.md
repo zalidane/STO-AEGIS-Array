@@ -20,6 +20,8 @@ App data (never touched by the Extractor's Cargo import): **Build** (published l
 
 **ImportState** holds the last imported content hash per Cargo table. Railway's pre-deploy import (`import --deploy`) uses it to skip unchanged tables; local imports use `Extractor/output/importState.json` instead.
 
+**SiteUser**, **SiteIdentity**, and **SiteSession** are optional site sign-in (not STO game accounts). `SiteIdentity` is unique on provider + provider user id. Email is not stored. The migration is additive and runs with the other migrations in GraphQL's pre-deploy command. See [docs/site-sign-in.md](../../docs/site-sign-in.md).
+
 **CatalogSupplement** is app data, not a Cargo dump. One row is one correction. `kind` names the Cargo table (`Modifiers`, `Reputation`, `SetBonus`, `Traits`). `payload` is the Cargo-shaped record that kind's importer merges. Extractor replace never deletes these rows, so a correction survives the next import without a repository change.
 
 Ships store wiki console counts and `t5uConsole`; unique console and experimental weapon FKs (`uniconsoleId`, `experimentalWeaponId`) are filled by Extractor `linkRelations` after import.

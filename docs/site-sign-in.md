@@ -1,0 +1,103 @@
+# Optional site sign-in
+
+Phase 1 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6): a visitor can sign in with Discord or Google. The collection still lives in `localStorage` until a later phase. Signing in is optional. Every current feature keeps working signed out.
+
+"Account" in this app means an STO game account (PC, Steam, and the rest). The new concept is a **site user**. Code, routes, and the button say **sign in** / **sign out**.
+
+## What you get
+
+- Discord OAuth 2.0 and Google OIDC, both authorization-code with PKCE and a `state` check.
+- Server-side sessions. The cookie is `httpOnly`, `SameSite=Lax`, and `Secure` when the public origin is `https`. It has no `Domain` attribute, so the browser binds it to the host that served it (`aegisarray.com` in production).
+- CSRF protection on sign-in and sign-out (`X-CSRF-Token` must match an `httpOnly` cookie). Nothing is stored in `localStorage`.
+- `GET /auth/me` returns the display name and linked providers. Provider user ids and email are not returned. Email is not stored. Identities are never merged by email.
+- A provider button appears only when that provider's client id and secret are set. If none are configured, or `AUTH_BASE_URL` is missing on a hosted deploy, the Sign in control is hidden and the API still starts.
+
+Sessions last 30 days, slide forward after a day of use, and sign-out deletes that session row.
+
+## Cookie origin
+
+The Vue app (`aegisarray.com`) and the GraphQL service (`*.up.railway.app`) are different hosts. A cookie set by the GraphQL host would not be sent back from the site.
+
+The Vite dev server and `vite preview` (the VueUI start command on Railway) proxy `/auth` to the GraphQL origin taken from `VITE_GRAPHQL_URL`, with `changeOrigin` so Railway still routes the hop. The browser only talks to its own origin:
+
+| Browser request | Proxied to |
+| --- | --- |
+| `https://aegisarray.com/auth/...` | `https://<GraphQL public domain>/auth/...` |
+| `http://localhost:5173/auth/...` | `http://127.0.0.1:4000/auth/...` |
+
+Catalog GraphQL stays on `VITE_GRAPHQL_URL`. It does not receive the session cookie. `me` is `GET /auth/me` on the site origin for that reason.
+
+`/auth` responses send `Cache-Control: private, no-store` and `CDN-Cache-Control: no-store`. The Vue preview host applies the same headers, including on the proxied response. Confirm after deploy that `https://aegisarray.com/auth/providers` is not edge-cached (`cf-cache-status` is `DYNAMIC` or `BYPASS`).
+
+`www.aegisarray.com` is a different host, so a host-only cookie set on the apex is not sent there. OAuth always redirects back to `AUTH_BASE_URL` (the apex). The separate Cloudflare redirect of `www` to the apex is still worth doing; it is not part of this change.
+
+## Railway variables
+
+Do not commit real secrets. Set these on the **GraphQL** service (Settings → Variables). A change is picked up on the next GraphQL deploy. No Railway settings are changed from the repo.
+
+| Variable | Example | Required |
+| --- | --- | --- |
+| `AUTH_BASE_URL` | `https://aegisarray.com` | Yes, or sign-in stays hidden. Origin only, no path. |
+| `DISCORD_CLIENT_ID` | from the Discord application | For the Discord button |
+| `DISCORD_CLIENT_SECRET` | from the Discord application | For the Discord button |
+| `GOOGLE_CLIENT_ID` | from the Google OAuth client | For the Google button |
+| `GOOGLE_CLIENT_SECRET` | from the Google OAuth client | For the Google button |
+
+There is no session secret. The cookie value is a random token; Postgres stores only its SHA-256 hex as `SiteSession.id`.
+
+The **VueUI** service does not get client secrets. It already has `VITE_GRAPHQL_URL`. The proxy reads that at **process** start (`vite preview`), not only at build time, so the existing variable is enough. Redeploy VueUI so the new proxy is in the running server.
+
+Locally, put the same names in the repo-root `.env` (gitignored). Leave them unset to hide sign-in. The GraphQL process loads that file without overriding variables already in the environment.
+
+## Redirect URIs
+
+Register both the production and local URI on each provider. They must match exactly, including `http` vs `https` and the path. No trailing slash.
+
+| | Discord | Google |
+| --- | --- | --- |
+| Production | `https://aegisarray.com/auth/callback/discord` | `https://aegisarray.com/auth/callback/google` |
+| Local dev (`npm run dev:vue`, port 5173) | `http://localhost:5173/auth/callback/discord` | `http://localhost:5173/auth/callback/google` |
+
+Local sign-in uses the Vite dev server, not `vite preview` on port 4173. For local Google, also add authorized JavaScript origin `http://localhost:5173`. Production origin: `https://aegisarray.com`.
+
+Scopes requested at runtime: Discord `identify` only; Google `openid` and `profile` only. Email is not requested.
+
+## Discord application
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**. Name it something like `STO AEGIS Array`.
+2. Open **OAuth2**.
+3. Under **Redirects**, add both Discord URIs from the table above. Save.
+4. Copy the **Client ID**. Reset / copy the **Client Secret**. Put them in `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` on the GraphQL service (and in local `.env` if you want to try it on localhost).
+5. Leave the default install settings alone. This flow does not use a bot token and does not request the `email` scope.
+
+## Google OAuth client
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and pick or create a project.
+2. **APIs & Services → OAuth consent screen**. User type **External**. App name `STO AEGIS Array`, a support email, and authorized domain `aegisarray.com`.
+3. Add the non-sensitive scopes `openid` and `profile` (`.../auth/userinfo.profile`, shown as "See your personal info"). Do **not** add the email scope.
+4. While the app is in **Testing**, only Google accounts you list as test users can sign in. Publish the app when you want any visitor to use Google. `openid` and `profile` are non-sensitive; email is the scope that triggers a heavier review, and this app does not ask for it.
+5. **APIs & Services → Credentials → Create credentials → OAuth client ID → Web application**.
+6. Authorized JavaScript origins: `https://aegisarray.com` and `http://localhost:5173`.
+7. Authorized redirect URIs: both Google URIs from the table above.
+8. Copy the client id and secret into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+## Database
+
+The migration `20261129180000_add_site_sign_in` creates `SiteUser`, `SiteIdentity`, and `SiteSession` only. It does not alter catalog or build tables. `SiteIdentity` is unique on `(provider, providerUserId)`.
+
+GraphQL's existing pre-deploy command already applies it:
+
+```text
+npm run railway:predeploy
+  = npm run db:wait && npm run db:migrate && npm run import:deploy
+```
+
+`db:migrate` is `prisma migrate deploy`. No new Railway command is required. Locally, `npm run db:migrate` from the repo root applies the same file.
+
+## After both services deploy
+
+1. Set the GraphQL variables, then let GraphQL redeploy (pre-deploy migrates) and VueUI redeploy (proxy).
+2. Signed out, in a private window: catalog, collection, and shared builds still work and still use `localStorage`.
+3. On `https://aegisarray.com`, Sign in shows only the providers you configured. Finish Discord or Google and confirm the display name appears.
+4. In the browser devtools, the `aegis_session` cookie is on `aegisarray.com`, `HttpOnly`, `Secure`, `SameSite=Lax`, and has no Domain. It is not in `localStorage`.
+5. Sign out and confirm `GET /auth/me` returns `{ "siteUser": null }`.
