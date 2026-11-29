@@ -44,9 +44,17 @@ describe("about page copy", () => {
     expect(what?.paragraphs.join(" ")).toMatch(/not a combat sim/i);
 
     const data = ABOUT_SECTIONS.find((section) => section.id === "data");
-    expect(data?.paragraphs.join(" ")).toMatch(/locally/i);
-    expect(data?.paragraphs.join(" ")).toMatch(/JSON backup/i);
-    expect(data?.links.map((link) => link.href)).toEqual(["/collection"]);
+    const dataText = data?.paragraphs.join(" ") ?? "";
+    expect(dataText).toMatch(/Signed out/);
+    expect(dataText).toMatch(/stay in this browser/);
+    expect(dataText).toMatch(/saved for your site user/);
+    expect(dataText).toMatch(/JSON backup/i);
+    expect(dataText).not.toMatch(/user account/i);
+    expect(data?.links.map((link) => link.href)).toEqual([
+      "/collection",
+      "/privacy",
+      "/terms",
+    ]);
 
     const community = ABOUT_SECTIONS.find(
       (section) => section.id === "community",

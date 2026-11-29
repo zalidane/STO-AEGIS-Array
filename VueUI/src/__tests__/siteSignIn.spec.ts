@@ -1,4 +1,14 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
+
+vi.stubGlobal("visualViewport", {
+  addEventListener() {},
+  removeEventListener() {},
+  width: 1024,
+  height: 768,
+  offsetLeft: 0,
+  offsetTop: 0,
+  scale: 1,
+});
 import { mount, flushPromises } from "@vue/test-utils";
 import { createRouter, createMemoryHistory } from "vue-router";
 import { createVuetify } from "vuetify";
@@ -97,6 +107,18 @@ describe("site sign-in client", () => {
 });
 
 describe("SiteSignIn", () => {
+  beforeEach(() => {
+    vi.stubGlobal("visualViewport", {
+      addEventListener() {},
+      removeEventListener() {},
+      width: 1024,
+      height: 768,
+      offsetLeft: 0,
+      offsetTop: 0,
+      scale: 1,
+    });
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.innerHTML = "";
@@ -105,7 +127,11 @@ describe("SiteSignIn", () => {
   async function mountSignIn(fetchImpl: typeof fetch, path = "/") {
     const router = createRouter({
       history: createMemoryHistory(),
-      routes: [{ path: "/", component: { template: "<div />" } }],
+      routes: [
+        { path: "/", component: { template: "<div />" } },
+        { path: "/privacy", component: { template: "<div />" } },
+        { path: "/terms", component: { template: "<div />" } },
+      ],
     });
     await router.push(path);
     await router.isReady();
@@ -201,6 +227,46 @@ describe("SiteSignIn", () => {
     const signedIn = await mountSignIn(fetch);
     expect(signedIn.get("[data-testid='site-user-name']").text()).toBe("Ada");
     expect(signedIn.text()).toContain("Sign out");
+    expect(signedIn.text()).toContain("Delete sign-in");
     expect(signedIn.text()).not.toContain("Sign in");
+  });
+
+  it("deletes the site sign-in only after confirmation", async () => {
+    const calls: { url: string; init?: RequestInit }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, init });
+        if (url === "/auth/providers") {
+          return jsonResponse({
+            providers: [{ id: "discord", label: "Discord" }],
+            csrfToken: "csrf-token-value-0001",
+          });
+        }
+        if (url === "/auth/delete") return jsonResponse({ ok: true });
+        return jsonResponse({
+          siteUser: {
+            displayName: "Ada",
+            providers: [{ provider: "discord", displayName: "Ada" }],
+          },
+          csrfToken: "csrf-token-value-0001",
+        });
+      }),
+    );
+    const wrapper = await mountSignIn(fetch);
+    expect(wrapper.find("[data-testid='site-delete-dialog']").exists()).toBe(false);
+    await wrapper.get("[data-testid='site-delete-sign-in']").trigger("click");
+    await flushPromises();
+    const confirm = document.body.querySelector("[data-testid='site-delete-confirm']");
+    expect(confirm).not.toBeNull();
+    expect(document.body.textContent).toContain("collection in this browser stays");
+    (confirm as HTMLButtonElement).click();
+    await flushPromises();
+    const deleteCall = calls.find((call) => call.url === "/auth/delete");
+    expect(deleteCall?.init?.method).toBe("POST");
+    expect(new Headers(deleteCall?.init?.headers).get(CSRF_HEADER)).toBe("csrf-token-value-0001");
+    expect(deleteCall?.init?.body).toBe(JSON.stringify({ confirm: "delete-site-user" }));
+    expect(wrapper.find("[data-testid='site-user-name']").exists()).toBe(false);
   });
 });

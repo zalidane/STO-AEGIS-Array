@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { createYoga, createSchema } from "graphql-yoga";
 import { createPrismaClient, loadRootEnvFile } from "@sto-aegis/database";
 import { loadSiteAuthConfig } from "./auth/config.js";
+import { createPrismaSiteCollectionRepository } from "./auth/collectionRepository.js";
 import { createSiteAuthHandler } from "./auth/http.js";
 import { createPrismaSiteAuthRepository } from "./auth/prismaRepository.js";
 import { loadTypeDefs } from "./schema/index.js";
@@ -18,6 +19,7 @@ loadRootEnvFile();
 const handleSiteAuth = createSiteAuthHandler({
   config: loadSiteAuthConfig(process.env),
   repository: createPrismaSiteAuthRepository(prisma),
+  collections: createPrismaSiteCollectionRepository(prisma),
 });
 
 const schema = createSchema({

@@ -80,6 +80,10 @@ describe("cacheHeadersForUrl", () => {
     expect(cacheHeadersForUrl("/authentic")).toMatchObject({
       "Cache-Control": DOCUMENT_CACHE_CONTROL,
     });
+    expect(cacheHeadersForUrl("/auth/collection")).toMatchObject({
+      "Cache-Control": "private, no-store",
+      "CDN-Cache-Control": "no-store",
+    });
     expect(cacheHeadersForUrl("/auth/me")).toMatchObject({
       "Cache-Control": "private, no-store",
       "CDN-Cache-Control": "no-store",

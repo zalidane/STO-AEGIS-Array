@@ -164,7 +164,7 @@ Project **STO-AEGIS-Array** (region `sfo`) has three services: `GraphQL`, `VueUI
 
 - **Build command:** `npm install && npm run generate -w @sto-aegis/database`
 - **Watch paths:** `/GraphQL/**`, `/packages/database/**`, `/Extractor/**`, `/package.json`, `/package-lock.json`
-- **Pre-deploy command:** `npm run railway:predeploy` (timeout `900` s). Waits for the database, runs `prisma migrate deploy` (including the additive `SiteUser` / `SiteIdentity` / `SiteSession` migration), then imports changed committed JSON over the private network. A failed import stops the deploy.
+- **Pre-deploy command:** `npm run railway:predeploy` (timeout `900` s). Waits for the database, runs `prisma migrate deploy` (including the additive `SiteUser` / `SiteIdentity` / `SiteSession` migration and the additive `SiteCollection` migration), then imports changed committed JSON over the private network. A failed import stops the deploy.
 - **Start command:** `npm run migrate:deploy -w @sto-aegis/database && npm run start -w @sto-aegis/graphql` (the migrate step is now redundant with pre-deploy and can be dropped)
 - **Healthcheck:** `/graphql`
 - **Variables:** `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, `STOWIKI_CONTACT`. Optional site sign-in (all on this service, not VueUI): `AUTH_BASE_URL` = `https://aegisarray.com`, plus `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. Missing provider vars hide that button; missing all of them hides Sign in. No session secret. Details and the OAuth redirect URIs: [docs/site-sign-in.md](docs/site-sign-in.md).

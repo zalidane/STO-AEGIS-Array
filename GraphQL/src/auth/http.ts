@@ -13,6 +13,13 @@ import {
   sessionCookie,
   tokensMatch,
 } from "./cookies.js";
+import type { SiteCollectionRepository } from "./collectionRepository.js";
+import {
+  isDeleteConfirmation,
+  MAX_COLLECTION_BYTES,
+  parseCollectionSaveBody,
+  type VersionedCollection,
+} from "./collectionPolicy.js";
 import { generateCsrfToken, isCsrfToken } from "./csrf.js";
 import { upsertSiteIdentity } from "./identity.js";
 import { decodeOAuthTransaction, encodeOAuthTransaction } from "./oauthTransaction.js";
@@ -38,6 +45,7 @@ export function isSiteAuthPath(pathname: string): boolean {
 export function createSiteAuthHandler(options: {
   config: SiteAuthConfig;
   repository: SiteAuthRepository;
+  collections: SiteCollectionRepository;
   now?: () => Date;
   logger?: Logger;
 }): (req: IncomingMessage, res: ServerResponse) => Promise<boolean> {
@@ -59,6 +67,7 @@ export function createSiteAuthHandler(options: {
         method: (req.method ?? "GET").toUpperCase(),
         config: options.config,
         repository: options.repository,
+        collections: options.collections,
         now,
         log,
         policy,
@@ -79,6 +88,7 @@ type Dispatch = {
   method: string;
   config: SiteAuthConfig;
   repository: SiteAuthRepository;
+  collections: SiteCollectionRepository;
   now: () => Date;
   log: Logger;
   policy: { secure: boolean };
@@ -110,6 +120,9 @@ async function dispatch(ctx: Dispatch): Promise<void> {
     if (method !== "GET") return methodNotAllowed(res, "GET");
     return finishSignIn(ctx, callback[1] ?? "");
   }
+
+  if (path === "/auth/collection") return collectionRoute(ctx);
+  if (path === "/auth/delete") return deleteSiteUser(ctx);
 
   sendJson(res, 404, { error: "not_found" }, []);
 }
@@ -335,6 +348,117 @@ function findProvider(providers: readonly SiteAuthProvider[], id: string): SiteA
   return providers.find((provider) => provider.id === id);
 }
 
+async function collectionRoute(ctx: Dispatch): Promise<void> {
+  if (ctx.method === "GET") return getCollection(ctx);
+  if (ctx.method === "PUT") return putCollection(ctx);
+  methodNotAllowed(ctx.res, "GET, PUT");
+}
+
+async function getCollection(ctx: Dispatch): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  const auth = await authenticated(ctx, cookies);
+  if (!auth) return;
+  const row = await ctx.collections.findByUserId(auth.userId);
+  sendJson(ctx.res, 200, { collection: publicCollection(row) }, auth.outgoing);
+}
+
+async function putCollection(ctx: Dispatch): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  if (!csrfOk(ctx.req, cookies)) {
+    sendJson(ctx.res, 403, { error: "csrf" }, []);
+    return;
+  }
+  const auth = await authenticated(ctx, cookies);
+  if (!auth) return;
+  const raw = await readBody(ctx.req, MAX_COLLECTION_BYTES);
+  if (raw === "too-large") {
+    sendJson(ctx.res, 413, { error: "payload_too_large" }, auth.outgoing);
+    return;
+  }
+  let parsed: unknown;
+  try {
+    parsed = raw.length === 0 ? null : JSON.parse(raw);
+  } catch {
+    sendJson(ctx.res, 400, { error: "invalid_body" }, auth.outgoing);
+    return;
+  }
+  const inspected = parseCollectionSaveBody(parsed, Buffer.byteLength(raw));
+  if (!inspected.ok) {
+    const status = inspected.error === "remap_pending" ? 422 : 400;
+    sendJson(ctx.res, status, { error: inspected.error }, auth.outgoing);
+    return;
+  }
+  const result = await ctx.collections.save({
+    userId: auth.userId,
+    payload: inspected.save.payload,
+    formatVersion: inspected.save.formatVersion,
+    expectedVersion: inspected.save.expectedVersion,
+    now: ctx.now(),
+  });
+  if (result.status === "conflict") {
+    sendJson(
+      ctx.res,
+      409,
+      { error: "conflict", collection: publicCollection(result.collection) },
+      auth.outgoing,
+    );
+    return;
+  }
+  sendJson(ctx.res, 200, { collection: publicCollection(result.collection) }, auth.outgoing);
+}
+
+async function deleteSiteUser(ctx: Dispatch): Promise<void> {
+  if (ctx.method !== "POST") {
+    methodNotAllowed(ctx.res, "POST");
+    return;
+  }
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  if (!csrfOk(ctx.req, cookies)) {
+    sendJson(ctx.res, 403, { error: "csrf" }, []);
+    return;
+  }
+  const auth = await authenticated(ctx, cookies);
+  if (!auth) return;
+  const body = await readJsonObject(ctx.req);
+  if (!isDeleteConfirmation(body)) {
+    sendJson(ctx.res, 400, { error: "invalid_body" }, auth.outgoing);
+    return;
+  }
+  await ctx.repository.deleteUser(auth.userId);
+  await ctx.collections.deleteForUser(auth.userId);
+  ctx.log.info({ msg: "site_user_deleted" });
+  sendJson(ctx.res, 200, { ok: true }, [clearSessionCookie(ctx.policy)]);
+}
+
+async function authenticated(
+  ctx: Dispatch,
+  cookies: Map<string, string>,
+): Promise<{ userId: string; outgoing: string[] } | null> {
+  const resolved = await resolveSession(ctx, cookies);
+  const outgoing: string[] = [];
+  if (resolved.clear) outgoing.push(clearSessionCookie(ctx.policy));
+  if (!resolved.session) {
+    sendJson(ctx.res, 401, { error: "unauthenticated" }, outgoing);
+    return null;
+  }
+  if (resolved.session.setCookie) {
+    outgoing.push(
+      sessionCookie(resolved.session.token, resolved.session.record.expiresAt, ctx.now(), ctx.policy),
+    );
+  }
+  return { userId: resolved.session.record.userId, outgoing };
+}
+
+function publicCollection(row: VersionedCollection | null): Record<string, unknown> | null {
+  if (!row) return null;
+  return {
+    payload: row.payload as Record<string, unknown>,
+    formatVersion: row.formatVersion,
+    version: row.version,
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
 function methodNotAllowed(res: ServerResponse, allow: string): void {
   sendJson(res, 405, { error: "method_not_allowed" }, [], { Allow: allow });
 }
@@ -377,22 +501,27 @@ function cacheHeaders(): Record<string, string> {
 }
 
 async function readJsonObject(req: IncomingMessage): Promise<JsonBody | null> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req) {
-    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    size += buffer.length;
-    if (size > 2048) return null;
-    chunks.push(buffer);
-  }
-  if (size === 0) return {};
+  const raw = await readBody(req, 2048);
+  if (raw === "too-large" || raw.length === 0) return raw === "too-large" ? null : {};
   try {
-    const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    const parsed: unknown = JSON.parse(raw);
     if (!isRecord(parsed)) return null;
     return parsed;
   } catch {
     return null;
   }
+}
+
+async function readBody(req: IncomingMessage, maxBytes: number): Promise<string | "too-large"> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buffer.length;
+    if (size > maxBytes) return "too-large";
+    chunks.push(buffer);
+  }
+  return Buffer.concat(chunks).toString("utf8");
 }
 
 function requestUrl(req: IncomingMessage): URL {

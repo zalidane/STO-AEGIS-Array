@@ -23,6 +23,29 @@ const databasePackage = JSON.parse(
   readFileSync(resolve(root, "packages/database/package.json"), "utf8"),
 ) as { scripts: Record<string, string> };
 
+describe("site collection migration", () => {
+  const collectionSql = readFileSync(
+    resolve(root, "packages/database/prisma/migrations/20261129200000_add_site_collection/migration.sql"),
+    "utf8",
+  );
+
+  it("only adds SiteCollection and cascades from SiteUser", () => {
+    assert.equal(collectionSql.split('CREATE TABLE "SiteCollection"').length - 1, 1);
+    assert.match(collectionSql, /"payload" JSONB NOT NULL/);
+    assert.match(collectionSql, /"formatVersion" INTEGER NOT NULL/);
+    assert.match(collectionSql, /"version" INTEGER NOT NULL DEFAULT 1/);
+    assert.match(
+      collectionSql,
+      /FOREIGN KEY \("userId"\) REFERENCES "SiteUser"\("id"\) ON DELETE CASCADE/,
+    );
+    for (const line of collectionSql.split("\n")) {
+      assert.doesNotMatch(line.trim(), /^(DROP|TRUNCATE|DELETE FROM|UPDATE|INSERT)\b/i);
+    }
+    assert.doesNotMatch(collectionSql, /ALTER TABLE "(?!SiteCollection)/);
+    assert.doesNotMatch(collectionSql, /"Ship"|"Build"|"SiteIdentity"|"SiteSession"/);
+  });
+});
+
 describe("site sign-in migration", () => {
   it("only creates the three site tables", () => {
     for (const table of ["SiteUser", "SiteIdentity", "SiteSession"]) {

@@ -108,6 +108,23 @@ export async function requestSignIn(
   return authorizationNavigationTarget(body.authorizationUrl);
 }
 
+export async function requestDeleteSiteUser(
+  fetchImpl: typeof fetch,
+  csrfToken: string,
+): Promise<boolean> {
+  const response = await fetchImpl("/auth/delete", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      [CSRF_HEADER]: csrfToken,
+    },
+    body: JSON.stringify({ confirm: "delete-site-user" }),
+  });
+  return response.ok;
+}
+
 export async function requestSignOut(
   fetchImpl: typeof fetch,
   csrfToken: string,

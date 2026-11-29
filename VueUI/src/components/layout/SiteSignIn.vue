@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import {
   isSignInFailure,
   loadSiteSignInState,
+  requestDeleteSiteUser,
   requestSignIn,
   requestSignOut,
   returnPathForSignIn,
@@ -11,6 +12,7 @@ import {
   type SiteSignInState,
 } from "@/logic/siteSignIn/client";
 import { goToAuthorizationUrl } from "@/logic/siteSignIn/navigate";
+import { emitSiteSession } from "@/logic/siteSignIn/sessionBus";
 
 const route = useRoute();
 const router = useRouter();
@@ -23,6 +25,7 @@ const state = ref<SiteSignInState>({
 });
 const failed = ref(false);
 const busy = ref(false);
+const confirmDelete = ref(false);
 
 const visible = computed(
   () => state.value.available && shouldShowSiteSignIn(state.value),
@@ -47,6 +50,10 @@ async function load() {
     failed.value = true;
   }
   state.value = await loadSiteSignInState(fetch);
+  emitSiteSession({
+    signedIn: state.value.siteUser != null,
+    csrfToken: state.value.csrfToken,
+  });
 }
 
 async function signIn(providerId: string) {
@@ -77,6 +84,24 @@ async function signOut() {
     const ok = await requestSignOut(fetch, csrfToken);
     if (!ok) return;
     state.value = { ...state.value, siteUser: null };
+    emitSiteSession({ signedIn: false, csrfToken: state.value.csrfToken });
+  } catch {
+    // Leave the signed-in indicator in place when the request fails.
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function deleteSignIn() {
+  const csrfToken = state.value.csrfToken;
+  if (!csrfToken || busy.value) return;
+  busy.value = true;
+  try {
+    const ok = await requestDeleteSiteUser(fetch, csrfToken);
+    if (!ok) return;
+    confirmDelete.value = false;
+    state.value = { ...state.value, siteUser: null };
+    emitSiteSession({ signedIn: false, csrfToken: state.value.csrfToken });
   } catch {
     // Leave the signed-in indicator in place when the request fails.
   } finally {
@@ -109,6 +134,15 @@ async function signOut() {
       >
         Sign out
       </v-btn>
+      <v-btn
+        variant="text"
+        size="small"
+        :disabled="busy"
+        data-testid="site-delete-sign-in"
+        @click="confirmDelete = true"
+      >
+        Delete sign-in
+      </v-btn>
     </template>
 
     <template v-else>
@@ -125,7 +159,42 @@ async function signOut() {
         {{ provider.label }}
       </v-btn>
     </template>
+
+    <span class="site-sign-in__legal">
+      <RouterLink to="/privacy">Privacy</RouterLink>
+      <RouterLink to="/terms">Terms</RouterLink>
+    </span>
   </div>
+
+  <v-dialog v-if="confirmDelete" :model-value="true" max-width="480" persistent>
+    <v-card data-testid="site-delete-dialog">
+      <v-card-title>Delete sign-in</v-card-title>
+      <v-card-text>
+        <p>
+          This removes your site sign-in, the linked Discord or Google identity,
+          and the collection saved on the server. The collection in this browser
+          stays. Shared build links are separate and are not removed.
+        </p>
+        <p>
+          <RouterLink to="/privacy">Privacy Policy</RouterLink>
+        </p>
+      </v-card-text>
+      <v-card-actions>
+        <v-btn variant="text" :disabled="busy" @click="confirmDelete = false">
+          Cancel
+        </v-btn>
+        <v-spacer />
+        <v-btn
+          color="error"
+          :disabled="busy"
+          data-testid="site-delete-confirm"
+          @click="deleteSignIn"
+        >
+          Delete sign-in
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <style scoped>
@@ -148,5 +217,16 @@ async function signOut() {
 
 .site-sign-in__status {
   color: #ffb74d;
+}
+
+.site-sign-in__legal {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+}
+
+.site-sign-in__legal a {
+  color: #7ec4ff;
+  text-decoration: none;
 }
 </style>

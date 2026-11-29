@@ -81,4 +81,6 @@ export interface SiteAuthRepository {
   findSession(id: string): Promise<SessionRecord | null>;
   updateSessionExpiry(id: string, expiresAt: Date): Promise<void>;
   deleteSession(id: string): Promise<void>;
+  /** Deletes the site user. Identities, sessions, and the collection cascade. */
+  deleteUser(userId: string): Promise<void>;
 }

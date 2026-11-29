@@ -73,13 +73,18 @@ export const ABOUT_SECTIONS: AboutSection[] = [
   },
   {
     id: "data",
-    title: "Your collection stays in this browser",
+    title: "Where your collection is stored",
     paragraphs: [
-      "Captains, collected items, and loadouts are stored locally in this browser. They are not uploaded to a user account on the host.",
-      "Download a JSON backup of accounts, captains, collected items, and builds from the Collection page. Restoring a backup replaces what is stored in this browser.",
-      "Clearing this site’s data, switching browsers, or using a private window starts you with an empty armory unless you restore a backup. Shared build links store a snapshot of a loadout on the server so others can open them.",
+      "Signing in is optional. Signed out, STO game accounts, captains, collected items, and loadouts stay in this browser. They are not uploaded.",
+      "Signed in with Discord or Google, that collection is also saved for your site user on the server, so another browser can load it after you sign in. The first time this browser already has a collection, you are asked before anything is uploaded. If this browser and the server both have a collection and they differ, you choose which one to keep.",
+      "Download a JSON backup from the Collection page either way. A backup is still the copy you control. Restoring one replaces what is stored in this browser.",
+      "Clearing this site’s data or using a new browser starts from an empty collection until you sign in and load the server copy, or restore a backup. Shared build links store a snapshot of one loadout on the server so other people can open that link.",
     ],
-    links: [{ label: "Collection", href: "/collection" }],
+    links: [
+      { label: "Collection", href: "/collection" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Service", href: "/terms" },
+    ],
   },
   {
     id: "community",
