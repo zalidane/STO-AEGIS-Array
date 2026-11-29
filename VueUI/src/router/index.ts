@@ -27,6 +27,8 @@ import ShipTypes from "@/views/ShipTypes.vue";
 import ShipTypeDetails from "@/views/ShipTypeDetails.vue";
 import Attributions from "@/views/Attributions.vue";
 import About from "@/views/About.vue";
+import Privacy from "@/views/Privacy.vue";
+import Terms from "@/views/Terms.vue";
 import PackSimulator from "@/views/PackSimulator.vue";
 import News from "@/views/News.vue";
 import HttpError from "@/views/HttpError.vue";
@@ -235,6 +237,18 @@ const router = createRouter({
       name: "attributions",
       component: Attributions,
       meta: { breadcrumb: "Attributions" },
+    },
+    {
+      path: "/privacy",
+      name: "privacy",
+      component: Privacy,
+      meta: { breadcrumb: "Privacy" },
+    },
+    {
+      path: "/terms",
+      name: "terms",
+      component: Terms,
+      meta: { breadcrumb: "Terms" },
     },
     {
       path: "/500",

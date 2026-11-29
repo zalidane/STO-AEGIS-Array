@@ -35,6 +35,7 @@ function memoryRepository() {
     },
     async updateSessionExpiry() {},
     async deleteSession() {},
+    async deleteUser() {},
   } satisfies SiteAuthRepository;
   return { repository, identities };
 }

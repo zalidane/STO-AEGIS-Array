@@ -5,6 +5,7 @@ import AppNavigation from "./components/layout/AppNavigation.vue";
 import AppFooter from "./components/layout/AppFooter.vue";
 import CharacterSwitcher from "./components/collection/CharacterSwitcher.vue";
 import LegacyCatalogRemapDialog from "./components/collection/LegacyCatalogRemapDialog.vue";
+import CollectionSyncDialog from "./components/collection/CollectionSyncDialog.vue";
 import SiteSignIn from "./components/layout/SiteSignIn.vue";
 import { useSidebarNav } from "./composables/useSidebarNav";
 
@@ -53,6 +54,7 @@ const {
 
     <AppFooter />
     <LegacyCatalogRemapDialog />
+    <CollectionSyncDialog />
   </v-app>
 </template>
 

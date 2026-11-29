@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { describe, it } from "node:test";
 import { CSRF_COOKIE, OAUTH_COOKIE, SESSION_COOKIE } from "./cookies.js";
+import { createMemorySiteCollectionRepository } from "./collectionRepository.js";
 import { createSiteAuthHandler, isSiteAuthPath } from "./http.js";
 import { toSiteUserView } from "./identity.js";
 import { hashSessionToken } from "./session.js";
@@ -62,6 +63,14 @@ function memoryRepository() {
     async deleteSession(id) {
       sessions.delete(id);
     },
+    async deleteUser(userId) {
+      for (const [id, row] of sessions) {
+        if (row.userId === userId) sessions.delete(id);
+      }
+      for (let index = identities.length - 1; index >= 0; index -= 1) {
+        if (identities[index]?.userId === userId) identities.splice(index, 1);
+      }
+    },
   };
   return { repository, identities, sessions };
 }
@@ -120,6 +129,7 @@ async function withServer(
       providers,
     },
     repository,
+    collections: createMemorySiteCollectionRepository(),
     now: () => now,
     logger: silent,
   });
@@ -157,12 +167,13 @@ async function withServer(
 describe("site auth HTTP", () => {
   it("leaves catalog requests and a signed-out visitor alone", async () => {
     const { repository, sessions } = memoryRepository();
-    const handler = createSiteAuthHandler({
-      config: { baseUrl: null, secureCookies: false, providers: [] },
-      repository,
-      now: () => now,
-      logger: silent,
-    });
+  const handler = createSiteAuthHandler({
+    config: { baseUrl: null, secureCookies: false, providers: [] },
+    repository,
+    collections: createMemorySiteCollectionRepository(),
+    now: () => now,
+    logger: silent,
+  });
     assert.equal(isSiteAuthPath("/graphql"), false);
     const req = { method: "POST", url: "/graphql", headers: {} } as IncomingMessage;
     let wrote = false;

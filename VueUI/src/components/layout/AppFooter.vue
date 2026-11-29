@@ -34,6 +34,10 @@ const railwayReferralUrl = computed(() =>
     <p class="app-footer__links">
       <RouterLink to="/about">About</RouterLink>
       <span class="app-footer__sep" aria-hidden="true">·</span>
+      <RouterLink to="/privacy">Privacy</RouterLink>
+      <span class="app-footer__sep" aria-hidden="true">·</span>
+      <RouterLink to="/terms">Terms</RouterLink>
+      <span class="app-footer__sep" aria-hidden="true">·</span>
       <a :href="DISCORD_URL" target="_blank" rel="noopener noreferrer"
         >Discord</a
       >

@@ -17,7 +17,7 @@ npm run dev:graphql       # http://localhost:4000/graphql
 
 ## Site sign-in
 
-Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL schema). The browser reaches it through the Vue origin so the session cookie is first-party. `GET /auth/me` returns `{ siteUser: null }` when signed out, or a display name and linked providers. Provider user ids and email are not stored or returned. Signing out deletes the session row. Full setup, redirect URIs, and Railway variables: [docs/site-sign-in.md](../docs/site-sign-in.md).
+Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL schema). The browser reaches it through the Vue origin so the session cookie is first-party. `GET /auth/me` returns `{ siteUser: null }` when signed out, or a display name and linked providers. Provider user ids are stored and are not returned. Email is not stored or returned. Signing out deletes the session row. A signed-in site user can read and save their own collection at `/auth/collection`. Full setup, redirect URIs, and Railway variables: [docs/site-sign-in.md](../docs/site-sign-in.md).
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -26,6 +26,9 @@ Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL sche
 | POST | `/auth/signin/:provider` | CSRF-protected start. Returns the provider authorization URL. |
 | GET | `/auth/callback/:provider` | PKCE + `state` check, then sets the session cookie. |
 | POST | `/auth/signout` | CSRF-protected. Deletes the session row. |
+| GET | `/auth/collection` | Signed-in site user's collection, or `null`. |
+| PUT | `/auth/collection` | CSRF-protected save with a version check. `409` on conflict, `422` if the catalog repair is still pending. |
+| POST | `/auth/delete` | CSRF-protected. Deletes the site user and, by cascade, identities, sessions, and the collection. |
 
 ## Layout
 

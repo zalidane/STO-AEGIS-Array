@@ -459,10 +459,11 @@ model ImportState {
  * email: email is not a column.
  */
 model SiteUser {
-  id         String         @id @default(uuid())
-  createdAt  DateTime       @default(now())
+  id         String          @id @default(uuid())
+  createdAt  DateTime        @default(now())
   identities SiteIdentity[]
   sessions   SiteSession[]
+  collection SiteCollection?
 }
 
 model SiteIdentity {
@@ -488,4 +489,19 @@ model SiteSession {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/**
+ * One collection per site user. `payload` is CollectionState, the same
+ * document stored in the browser and inside a collection backup file.
+ * `version` is the optimistic-concurrency counter, not the collection
+ * format version (`formatVersion`).
+ */
+model SiteCollection {
+  userId        String   @id
+  payload       Json
+  formatVersion Int
+  version       Int      @default(1)
+  updatedAt     DateTime @updatedAt
+  user          SiteUser @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

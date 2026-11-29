@@ -1,6 +1,6 @@
 # Optional site sign-in
 
-Phase 1 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6): a visitor can sign in with Discord or Google. The collection still lives in `localStorage` until a later phase. Signing in is optional. Every current feature keeps working signed out.
+Phases 1 and 2 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6): a visitor can sign in with Discord or Google, and a signed-in site user can save their collection on the server. Signing in is optional. Signed-out visitors keep using `localStorage` exactly as before.
 
 "Account" in this app means an STO game account (PC, Steam, and the rest). The new concept is a **site user**. Code, routes, and the button say **sign in** / **sign out**.
 
@@ -12,7 +12,9 @@ Phase 1 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6): a v
 - `GET /auth/me` returns the display name and linked providers. Provider user ids and email are not returned. Email is not stored. Identities are never merged by email.
 - A provider button appears only when that provider's client id and secret are set. If none are configured, or `AUTH_BASE_URL` is missing on a hosted deploy, the Sign in control is hidden and the API still starts.
 
-Sessions last 30 days, slide forward after a day of use, and sign-out deletes that session row.
+Sessions last 30 days, slide forward after a day of use, and sign-out deletes that session row. Sign-out does not delete the saved collection. **Delete sign-in** does: it removes the site user, and the database cascade removes the linked identities, sessions, and `SiteCollection` row. The copy in the browser stays.
+
+There are no new environment variables for the saved collection. The phase 1 variables below are still the only sign-in settings.
 
 ## Cookie origin
 
@@ -83,7 +85,7 @@ Scopes requested at runtime: Discord `identify` only; Google `openid` and `profi
 
 ## Database
 
-The migration `20261129180000_add_site_sign_in` creates `SiteUser`, `SiteIdentity`, and `SiteSession` only. It does not alter catalog or build tables. `SiteIdentity` is unique on `(provider, providerUserId)`.
+The migration `20261129180000_add_site_sign_in` creates `SiteUser`, `SiteIdentity`, and `SiteSession` only. `20261129200000_add_site_collection` adds `SiteCollection` only (`userId` primary key, `payload` JSON, `formatVersion`, `version`, `updatedAt`), with `ON DELETE CASCADE` from `SiteUser`. Neither migration alters catalog or build tables. `SiteIdentity` is unique on `(provider, providerUserId)`.
 
 GraphQL's existing pre-deploy command already applies it:
 
@@ -101,3 +103,41 @@ npm run railway:predeploy
 3. On `https://aegisarray.com`, Sign in shows only the providers you configured. Finish Discord or Google and confirm the display name appears.
 4. In the browser devtools, the `aegis_session` cookie is on `aegisarray.com`, `HttpOnly`, `Secure`, `SameSite=Lax`, and has no Domain. It is not in `localStorage`.
 5. Sign out and confirm `GET /auth/me` returns `{ "siteUser": null }`.
+
+## Saved collection
+
+The browser still talks only to its own origin. These routes are under `/auth`, so the existing Vue proxy forwards them and the session cookie stays first-party. No new proxy path and no new variable.
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| GET | `/auth/collection` | Session required. `{ "collection": null }` or `{ "collection": { "payload", "formatVersion", "version", "updatedAt" } }`. Only the signed-in site user's row. |
+| PUT | `/auth/collection` | Session and `X-CSRF-Token`. Body `{ "payload", "formatVersion", "expectedVersion" }`. `expectedVersion: 0` creates version 1 when no row exists. A mismatch returns `409` `{ "error": "conflict", "collection" }` and does not write. A collection that still needs the pre-2026-11-22 catalog repair returns `422` `{ "error": "remap_pending" }` and does not write. |
+| POST | `/auth/delete` | Session and CSRF. Body `{ "confirm": "delete-site-user" }`. Deletes that site user (identities, sessions, and collection cascade) and clears the session cookie. |
+
+`payload` is the collection document (`CollectionState`), the same object that sits in the `collection` field of a backup file. `formatVersion` is that backup's format version (currently 2). `version` is only the concurrency counter.
+
+On sign-in the site compares this browser with the server copy and does not overwrite either one silently:
+
+- Browser has a collection and the server does not: ask before uploading. A backup download is offered.
+- Both exist and differ: keep the saved copy, keep this browser, or download a backup of each first.
+- Browser is empty and the server has a collection: load the server copy (there is nothing local to replace).
+- After that, edits save after a short pause with the version check. A conflict shows the same choice.
+- If this browser still needs the catalog repair, nothing is uploaded and the server copy is not replaced. Finish the repair dialog first.
+
+Unmapped rows (Unknown / removed on the Collection page) are part of the collection file and are stored as they are. They are not rewritten into other catalog items.
+
+Run the collection repair in **each browser** that still has a pre-November 22, 2026 collection before you rely on sync. A browser that has not been repaired will refuse to upload.
+
+## Privacy policy and terms URLs
+
+After this deploys, paste these URLs into the provider consoles. Google requires a privacy policy URL before the consent screen can be published past Testing.
+
+| | URL |
+| --- | --- |
+| Privacy Policy | `https://aegisarray.com/privacy` |
+| Terms of Service | `https://aegisarray.com/terms` |
+
+- Google Cloud Console → OAuth consent screen → App domain: Privacy policy, and Terms of service if you fill that field.
+- Discord Developer Portal → the application → Privacy Policy URL and Terms of Service URL.
+
+The pages are a plain-language draft. Replace the `[privacy contact email]` placeholder in `VueUI/src/logic/legal.ts` if you want a real email on the privacy page. Discord and the GitHub repo are already listed as contact paths. No new Railway variable is required for either page.

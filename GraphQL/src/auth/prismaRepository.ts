@@ -78,11 +78,24 @@ export function createPrismaSiteAuthRepository(prisma: PrismaClient): SiteAuthRe
     async deleteSession(id) {
       await prisma.siteSession.deleteMany({ where: { id } });
     },
+
+    async deleteUser(userId) {
+      try {
+        await prisma.siteUser.delete({ where: { id: userId } });
+      } catch (err) {
+        if (isNotFoundError(err)) return;
+        throw err;
+      }
+    },
   };
 }
 
 export function isUniqueConstraintError(err: unknown): boolean {
   return isRecord(err) && err.code === "P2002";
+}
+
+function isNotFoundError(err: unknown): boolean {
+  return isRecord(err) && err.code === "P2025";
 }
 
 function toStoredIdentity(row: IdentityRow): StoredIdentity {

@@ -11,6 +11,8 @@ async function mountFooter(railwayReferralCode?: string | null) {
     routes: [
       { path: "/", component: { template: "<div />" } },
       { path: "/about", component: { template: "<div />" } },
+      { path: "/privacy", component: { template: "<div />" } },
+      { path: "/terms", component: { template: "<div />" } },
       { path: "/attributions", component: { template: "<div />" } },
     ],
   });
