@@ -19,7 +19,7 @@ export type LegalSection = {
 export const PRIVACY_TITLE = "Privacy Policy";
 
 export const PRIVACY_LEDE =
-  "Draft for the site operator to review. This page describes what the hosted STO AEGIS Array site stores and does as of the date below. It is a plain-language description, not a lawyer's document.";
+  "This page describes what the hosted STO AEGIS Array site stores and does as of the date below. It is a plain-language description, not a lawyer's document.";
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
@@ -123,7 +123,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
 export const TERMS_TITLE = "Terms of Service";
 
 export const TERMS_LEDE =
-  "Draft for the site operator to review. This is a plain-language description of how this fan site is offered, not legal advice.";
+  "This is a plain-language description of how this fan site is offered, not legal advice.";
 
 export const TERMS_SECTIONS: LegalSection[] = [
   {
