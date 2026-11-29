@@ -1,0 +1,417 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { callbackUrl, type SiteAuthConfig } from "./config.js";
+import {
+  CSRF_COOKIE,
+  OAUTH_COOKIE,
+  SESSION_COOKIE,
+  clearOauthCookie,
+  clearSessionCookie,
+  csrfCookie,
+  headerValue,
+  oauthCookie,
+  readCookies,
+  sessionCookie,
+  tokensMatch,
+} from "./cookies.js";
+import { generateCsrfToken, isCsrfToken } from "./csrf.js";
+import { upsertSiteIdentity } from "./identity.js";
+import { decodeOAuthTransaction, encodeOAuthTransaction } from "./oauthTransaction.js";
+import { failureRedirect, safeAuthorizationUrl, safeReturnPath, successRedirect } from "./returnTo.js";
+import {
+  generateSessionToken,
+  hashSessionToken,
+  isSessionToken,
+  refreshedSessionExpiry,
+  sessionExpiry,
+} from "./session.js";
+import type { SessionRecord, SiteAuthProvider, SiteAuthRepository, SiteOAuth2Provider } from "./types.js";
+import { formatErrorFields, type Logger, logger as defaultLogger } from "../logic/logger.js";
+
+const PROVIDER_ID = /^[a-z][a-z0-9]{0,31}$/;
+
+type JsonBody = Record<string, unknown>;
+
+export function isSiteAuthPath(pathname: string): boolean {
+  return pathname === "/auth" || pathname.startsWith("/auth/");
+}
+
+export function createSiteAuthHandler(options: {
+  config: SiteAuthConfig;
+  repository: SiteAuthRepository;
+  now?: () => Date;
+  logger?: Logger;
+}): (req: IncomingMessage, res: ServerResponse) => Promise<boolean> {
+  const now = options.now ?? (() => new Date());
+  const log = options.logger ?? defaultLogger;
+  const policy = { secure: options.config.secureCookies };
+
+  return async (req, res) => {
+    const url = requestUrl(req);
+    const path = normalizePath(url.pathname);
+    if (!isSiteAuthPath(path)) return false;
+
+    try {
+      await dispatch({
+        req,
+        res,
+        url,
+        path,
+        method: (req.method ?? "GET").toUpperCase(),
+        config: options.config,
+        repository: options.repository,
+        now,
+        log,
+        policy,
+      });
+    } catch (err) {
+      log.error(formatErrorFields(err, { msg: "site_auth_error", path }));
+      if (!res.headersSent) sendJson(res, 500, { error: "auth_failed" }, []);
+    }
+    return true;
+  };
+}
+
+type Dispatch = {
+  req: IncomingMessage;
+  res: ServerResponse;
+  url: URL;
+  path: string;
+  method: string;
+  config: SiteAuthConfig;
+  repository: SiteAuthRepository;
+  now: () => Date;
+  log: Logger;
+  policy: { secure: boolean };
+};
+
+async function dispatch(ctx: Dispatch): Promise<void> {
+  const { path, method, res } = ctx;
+  if (path === "/auth/providers") {
+    if (method !== "GET") return methodNotAllowed(res, "GET");
+    return sendProviders(ctx);
+  }
+  if (path === "/auth/me") {
+    if (method !== "GET") return methodNotAllowed(res, "GET");
+    return sendMe(ctx);
+  }
+  if (path === "/auth/signout") {
+    if (method !== "POST") return methodNotAllowed(res, "POST");
+    return signOut(ctx);
+  }
+
+  const signIn = /^\/auth\/signin\/([a-z][a-z0-9]{0,31})$/.exec(path);
+  if (signIn) {
+    if (method !== "POST") return methodNotAllowed(res, "POST");
+    return beginSignIn(ctx, signIn[1] ?? "");
+  }
+
+  const callback = /^\/auth\/callback\/([a-z][a-z0-9]{0,31})$/.exec(path);
+  if (callback) {
+    if (method !== "GET") return methodNotAllowed(res, "GET");
+    return finishSignIn(ctx, callback[1] ?? "");
+  }
+
+  sendJson(res, 404, { error: "not_found" }, []);
+}
+
+function sendProviders(ctx: Dispatch): void {
+  const outgoing: string[] = [];
+  const csrfToken =
+    ctx.config.providers.length > 0
+      ? ensureCsrf(readCookies(headerValue(ctx.req.headers.cookie)), outgoing, ctx.now(), ctx.policy)
+      : null;
+  sendJson(
+    ctx.res,
+    200,
+    {
+      providers: ctx.config.providers.map((provider) => ({
+        id: provider.id,
+        label: provider.label,
+      })),
+      csrfToken,
+    },
+    outgoing,
+  );
+}
+
+async function sendMe(ctx: Dispatch): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  const resolved = await resolveSession(ctx, cookies);
+  const outgoing: string[] = [];
+  if (resolved.clear) outgoing.push(clearSessionCookie(ctx.policy));
+  if (resolved.session?.setCookie) {
+    outgoing.push(
+      sessionCookie(resolved.session.token, resolved.session.record.expiresAt, ctx.now(), ctx.policy),
+    );
+  }
+  const csrfToken =
+    ctx.config.providers.length > 0 || resolved.session
+      ? ensureCsrf(cookies, outgoing, ctx.now(), ctx.policy)
+      : null;
+  sendJson(
+    ctx.res,
+    200,
+    { siteUser: resolved.session?.record.siteUser ?? null, csrfToken },
+    outgoing,
+  );
+}
+
+async function signOut(ctx: Dispatch): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  if (!csrfOk(ctx.req, cookies)) {
+    sendJson(ctx.res, 403, { error: "csrf" }, []);
+    return;
+  }
+  const resolved = await resolveSession(ctx, cookies);
+  if (resolved.session) await ctx.repository.deleteSession(resolved.session.record.id);
+  sendJson(ctx.res, 200, { ok: true }, [clearSessionCookie(ctx.policy)]);
+}
+
+async function beginSignIn(ctx: Dispatch, providerId: string): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  if (!csrfOk(ctx.req, cookies)) {
+    sendJson(ctx.res, 403, { error: "csrf" }, []);
+    return;
+  }
+  const provider = findProvider(ctx.config.providers, providerId);
+  if (!provider || !ctx.config.baseUrl) {
+    sendJson(ctx.res, 404, { error: "provider_unavailable" }, []);
+    return;
+  }
+  if (provider.protocol !== "oauth2") {
+    sendJson(ctx.res, 501, { error: "protocol_not_enabled" }, []);
+    return;
+  }
+  const body = await readJsonObject(ctx.req);
+  if (!body) {
+    sendJson(ctx.res, 400, { error: "invalid_body" }, []);
+    return;
+  }
+  const redirectUri = callbackUrl(ctx.config.baseUrl, provider.id);
+  let started: Awaited<ReturnType<SiteOAuth2Provider["start"]>>;
+  try {
+    started = await provider.start(redirectUri);
+  } catch (err) {
+    ctx.log.warn({
+      msg: "site_auth_start_failed",
+      provider: provider.id,
+      reason: failureReason(err),
+    });
+    sendJson(ctx.res, 500, { error: "auth_start_failed" }, []);
+    return;
+  }
+  const transaction = {
+    v: 1 as const,
+    provider: provider.id,
+    state: started.state,
+    codeVerifier: started.codeVerifier,
+    returnTo: safeReturnPath(body.returnTo),
+  };
+  if (!decodeOAuthTransaction(encodeOAuthTransaction(transaction))) {
+    sendJson(ctx.res, 500, { error: "auth_start_failed" }, []);
+    return;
+  }
+  const authorizationUrl = safeAuthorizationUrl(started.authorizationUrl);
+  if (!authorizationUrl) {
+    sendJson(ctx.res, 500, { error: "auth_start_failed" }, []);
+    return;
+  }
+  sendJson(ctx.res, 200, { authorizationUrl }, [oauthCookie(encodeOAuthTransaction(transaction), ctx.policy)]);
+}
+
+async function finishSignIn(ctx: Dispatch, providerId: string): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  const transaction = decodeOAuthTransaction(cookies.get(OAUTH_COOKIE));
+  const provider = findProvider(ctx.config.providers, providerId);
+  const returnTo = transaction?.returnTo ?? "/";
+  const fail = () => {
+    redirect(ctx.res, failureRedirect(returnTo), [clearOauthCookie(ctx.policy)]);
+  };
+
+  if (!provider || provider.protocol !== "oauth2" || !ctx.config.baseUrl || !transaction) {
+    fail();
+    return;
+  }
+  if (transaction.provider !== provider.id || !tokensMatch(transaction.state, ctx.url.searchParams.get("state") ?? undefined)) {
+    fail();
+    return;
+  }
+  if (ctx.url.searchParams.has("error")) {
+    ctx.log.warn({
+      msg: "site_auth_provider_denied",
+      provider: provider.id,
+      reason: failureReason({ code: ctx.url.searchParams.get("error") }),
+    });
+    fail();
+    return;
+  }
+  const code = ctx.url.searchParams.get("code");
+  if (!code || code.length > 512) {
+    fail();
+    return;
+  }
+
+  try {
+    const profile = await provider.complete({
+      code,
+      codeVerifier: transaction.codeVerifier,
+      redirectUri: callbackUrl(ctx.config.baseUrl, provider.id),
+    });
+    const identity = await upsertSiteIdentity(ctx.repository, {
+      provider: provider.id,
+      providerUserId: profile.providerUserId,
+      displayName: profile.displayName,
+    });
+    const token = generateSessionToken();
+    const expiresAt = sessionExpiry(ctx.now());
+    await ctx.repository.createSession({
+      id: hashSessionToken(token),
+      userId: identity.userId,
+      expiresAt,
+    });
+    ctx.log.info({ msg: "site_auth_signed_in", provider: provider.id });
+    redirect(ctx.res, successRedirect(returnTo), [
+      clearOauthCookie(ctx.policy),
+      sessionCookie(token, expiresAt, ctx.now(), ctx.policy),
+    ]);
+  } catch (err) {
+    ctx.log.warn({
+      msg: "site_auth_callback_failed",
+      provider: provider.id,
+      reason: failureReason(err),
+    });
+    fail();
+  }
+}
+
+async function resolveSession(
+  ctx: Dispatch,
+  cookies: Map<string, string>,
+): Promise<{ session: { record: SessionRecord; token: string; setCookie: boolean } | null; clear: boolean }> {
+  const token = cookies.get(SESSION_COOKIE);
+  if (!token) return { session: null, clear: false };
+  if (!isSessionToken(token)) return { session: null, clear: true };
+  const record = await ctx.repository.findSession(hashSessionToken(token));
+  if (!record) return { session: null, clear: true };
+  const nextExpiry = refreshedSessionExpiry(record.expiresAt, ctx.now());
+  if (!nextExpiry) {
+    await ctx.repository.deleteSession(record.id);
+    return { session: null, clear: true };
+  }
+  if (nextExpiry.getTime() === record.expiresAt.getTime()) {
+    return { session: { record, token, setCookie: false }, clear: false };
+  }
+  try {
+    await ctx.repository.updateSessionExpiry(record.id, nextExpiry);
+  } catch (err) {
+    ctx.log.warn({ msg: "site_auth_session_refresh_failed", reason: failureReason(err) });
+    return { session: null, clear: true };
+  }
+  return {
+    session: { record: { ...record, expiresAt: nextExpiry }, token, setCookie: true },
+    clear: false,
+  };
+}
+
+function ensureCsrf(
+  cookies: Map<string, string>,
+  outgoing: string[],
+  now: Date,
+  policy: { secure: boolean },
+): string {
+  const current = cookies.get(CSRF_COOKIE);
+  if (current && isCsrfToken(current)) return current;
+  const token = generateCsrfToken();
+  outgoing.push(csrfCookie(token, now, policy));
+  return token;
+}
+
+function csrfOk(req: IncomingMessage, cookies: Map<string, string>): boolean {
+  return tokensMatch(cookies.get(CSRF_COOKIE), headerValue(req.headers["x-csrf-token"]));
+}
+
+function findProvider(providers: readonly SiteAuthProvider[], id: string): SiteAuthProvider | undefined {
+  if (!PROVIDER_ID.test(id)) return undefined;
+  return providers.find((provider) => provider.id === id);
+}
+
+function methodNotAllowed(res: ServerResponse, allow: string): void {
+  sendJson(res, 405, { error: "method_not_allowed" }, [], { Allow: allow });
+}
+
+function sendJson(
+  res: ServerResponse,
+  status: number,
+  body: JsonBody,
+  cookies: string[],
+  extra: Record<string, string> = {},
+): void {
+  const headers: Record<string, string | string[]> = {
+    "Content-Type": "application/json; charset=utf-8",
+    ...cacheHeaders(),
+    ...extra,
+  };
+  if (cookies.length > 0) headers["Set-Cookie"] = cookies;
+  res.writeHead(status, headers);
+  res.end(JSON.stringify(body));
+}
+
+function redirect(res: ServerResponse, location: string, cookies: string[]): void {
+  const headers: Record<string, string | string[]> = {
+    Location: location,
+    ...cacheHeaders(),
+  };
+  if (cookies.length > 0) headers["Set-Cookie"] = cookies;
+  res.writeHead(302, headers);
+  res.end();
+}
+
+function cacheHeaders(): Record<string, string> {
+  return {
+    "Cache-Control": "private, no-store",
+    "CDN-Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    Vary: "Cookie",
+  };
+}
+
+async function readJsonObject(req: IncomingMessage): Promise<JsonBody | null> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buffer.length;
+    if (size > 2048) return null;
+    chunks.push(buffer);
+  }
+  if (size === 0) return {};
+  try {
+    const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if (!isRecord(parsed)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function requestUrl(req: IncomingMessage): URL {
+  return new URL(req.url && req.url.length > 0 ? req.url : "/", "http://localhost");
+}
+
+function normalizePath(pathname: string): string {
+  if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
+  return pathname;
+}
+
+function failureReason(err: unknown): string {
+  if (isRecord(err) && typeof err.code === "string" && /^[a-z0-9_]{1,64}$/.test(err.code)) {
+    return err.code;
+  }
+  if (err instanceof Error && /^[a-z0-9_]{1,64}$/.test(err.message)) return err.message;
+  return "oauth_failed";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}

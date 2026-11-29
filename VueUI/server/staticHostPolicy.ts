@@ -136,7 +136,10 @@ export function isBlockedRequestPath(url: string | undefined): boolean {
   for (const segment of segments) {
     if (segment === "." || segment === "..") return true;
     if (segment.startsWith(".")) {
-      if (segment.toLowerCase() === ".well-known") continue;
+      const lower = segment.toLowerCase();
+      // `.well-known` is ACME. `.vite` is the dev server's prebundle cache
+      // (`/node_modules/.vite/deps/...`). Preview serves `dist/`, which has neither.
+      if (lower === ".well-known" || lower === ".vite") continue;
       return true;
     }
     if (isSecretBasename(segment)) return true;
@@ -171,6 +174,12 @@ export function cacheHeadersForUrl(url: string | undefined): HeaderMap {
     return {
       "Cache-Control": HASHED_ASSET_CACHE_CONTROL,
       "CDN-Cache-Control": HASHED_ASSET_CDN_CACHE_CONTROL,
+    };
+  }
+  if (lower === "/auth" || lower.startsWith("/auth/")) {
+    return {
+      "Cache-Control": "private, no-store",
+      "CDN-Cache-Control": "no-store",
     };
   }
   if (IMAGE_EXTENSIONS.has(extensionOf(lower))) {

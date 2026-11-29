@@ -452,3 +452,40 @@ model ImportState {
   hash         String
   lastImported DateTime
 }
+
+/**
+ * Optional site sign-in. Not an STO game account (those stay in the browser).
+ * One site user can have many provider identities. Never merge identities by
+ * email: email is not a column.
+ */
+model SiteUser {
+  id         String         @id @default(uuid())
+  createdAt  DateTime       @default(now())
+  identities SiteIdentity[]
+  sessions   SiteSession[]
+}
+
+model SiteIdentity {
+  id             String   @id @default(uuid())
+  userId         String
+  /// discord | google, later microsoft | steam | epic
+  provider       String
+  providerUserId String
+  displayName    String?
+  createdAt      DateTime @default(now())
+  user           SiteUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+}
+
+/// `id` is the SHA-256 hex of the session cookie value, not the raw token.
+model SiteSession {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  user      SiteUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
