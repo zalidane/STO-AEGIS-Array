@@ -2,13 +2,19 @@
 import { computed, onMounted, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import {
-  isSignInFailure,
   loadSiteSignInState,
   requestDeleteSiteUser,
+  requestLinkSignIn,
   requestSignIn,
   requestSignOut,
+  requestUnlinkSignIn,
   returnPathForSignIn,
   shouldShowSiteSignIn,
+  signInMethods,
+  signInNotice,
+  signInNoticeMessage,
+  type SignInMethod,
+  type SignInNotice,
   type SiteSignInState,
 } from "@/logic/siteSignIn/client";
 import { goToAuthorizationUrl } from "@/logic/siteSignIn/navigate";
@@ -23,16 +29,30 @@ const state = ref<SiteSignInState>({
   siteUser: null,
   csrfToken: null,
 });
-const failed = ref(false);
+const notice = ref<SignInNotice | null>(null);
 const busy = ref(false);
 const confirmDelete = ref(false);
 const signInOpen = ref(false);
+const methodsOpen = ref(false);
+const unlinkTarget = ref<SignInMethod | null>(null);
+const methodsHint = ref("");
 
 const visible = computed(
   () => state.value.available && shouldShowSiteSignIn(state.value),
 );
 const displayName = computed(
   () => state.value.siteUser?.displayName || "Signed in",
+);
+const methods = computed(() =>
+  state.value.siteUser
+    ? signInMethods({ providers: state.value.providers, siteUser: state.value.siteUser })
+    : [],
+);
+const noticeText = computed(() =>
+  notice.value ? signInNoticeMessage(notice.value) : "",
+);
+const lastSignInOnly = computed(
+  () => (state.value.siteUser?.providers.length ?? 0) < 2,
 );
 
 onMounted(() => {
@@ -41,27 +61,36 @@ onMounted(() => {
 
 async function load() {
   try {
-    if (isSignInFailure(route.query.signin)) {
-      failed.value = true;
+    const found = signInNotice(route.query.signin);
+    if (found) {
+      notice.value = found;
       const query = { ...route.query };
       delete query.signin;
       await router.replace({ query });
     }
   } catch {
-    failed.value = true;
+    notice.value = "failed";
   }
   state.value = await loadSiteSignInState(fetch);
   emitSiteSession({
     signedIn: state.value.siteUser != null,
     csrfToken: state.value.csrfToken,
   });
+  if (
+    state.value.siteUser &&
+    (notice.value === "link-owned" ||
+      notice.value === "link-present" ||
+      notice.value === "link-failed")
+  ) {
+    methodsOpen.value = true;
+  }
 }
 
 async function signIn(providerId: string) {
   const csrfToken = state.value.csrfToken;
   if (!csrfToken || busy.value) return;
   busy.value = true;
-  failed.value = false;
+  notice.value = null;
   try {
     const url = await requestSignIn(fetch, {
       providerId,
@@ -69,9 +98,69 @@ async function signIn(providerId: string) {
       returnTo: returnPathForSignIn(route.fullPath),
     });
     if (url) goToAuthorizationUrl(url);
-    else failed.value = true;
+    else notice.value = "failed";
   } catch {
-    failed.value = true;
+    notice.value = "failed";
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function linkProvider(providerId: string) {
+  const csrfToken = state.value.csrfToken;
+  if (!csrfToken || busy.value) return;
+  busy.value = true;
+  notice.value = null;
+  try {
+    const url = await requestLinkSignIn(fetch, {
+      providerId,
+      csrfToken,
+      returnTo: returnPathForSignIn(route.fullPath),
+    });
+    if (url) goToAuthorizationUrl(url);
+    else notice.value = "link-failed";
+  } catch {
+    notice.value = "link-failed";
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function unlinkProvider() {
+  const csrfToken = state.value.csrfToken;
+  const target = unlinkTarget.value;
+  if (!csrfToken || !target || busy.value) return;
+  busy.value = true;
+  try {
+    const result = await requestUnlinkSignIn(fetch, {
+      providerId: target.id,
+      csrfToken,
+    });
+    if (result.status === "unlinked") {
+      unlinkTarget.value = null;
+      methodsHint.value = "";
+      notice.value = null;
+      state.value = { ...state.value, siteUser: result.siteUser };
+      return;
+    }
+    if (result.status === "last_identity") {
+      unlinkTarget.value = null;
+      const fresh = await loadSiteSignInState(fetch);
+      if (fresh.available && fresh.siteUser) {
+        state.value = {
+          ...state.value,
+          providers: fresh.providers,
+          siteUser: fresh.siteUser,
+          csrfToken: fresh.csrfToken ?? state.value.csrfToken,
+        };
+      }
+      if ((state.value.siteUser?.providers.length ?? 0) > 1) {
+        methodsHint.value = "The last sign-in stays until you use Delete sign-in.";
+      }
+      return;
+    }
+  } catch {
+    // Leave the linked providers in place when the request fails.
   } finally {
     busy.value = false;
   }
@@ -114,18 +203,29 @@ async function deleteSignIn() {
 <template>
   <div v-if="visible" class="site-sign-in" data-testid="site-sign-in">
     <span
-      v-if="failed"
+      v-if="noticeText"
       class="site-sign-in__status"
       role="status"
       data-testid="site-sign-in-status"
     >
-      Sign-in didn't complete.
+      {{ noticeText }}
     </span>
 
     <template v-if="state.siteUser">
       <span class="site-sign-in__name" data-testid="site-user-name">{{
         displayName
       }}</span>
+      <v-btn
+        variant="text"
+        size="small"
+        :disabled="busy"
+        data-testid="site-sign-in-methods"
+        aria-haspopup="dialog"
+        :aria-expanded="methodsOpen"
+        @click="methodsOpen = true"
+      >
+        Sign-in methods
+      </v-btn>
       <v-btn
         variant="text"
         size="small"
@@ -173,12 +273,12 @@ async function deleteSignIn() {
       <v-card-title id="site-sign-in-title">Sign in</v-card-title>
       <v-card-text>
         <p
-          v-if="failed"
+          v-if="noticeText"
           class="site-sign-in-dialog__status"
           role="status"
           data-testid="site-sign-in-dialog-status"
         >
-          Sign-in didn't complete.
+          {{ noticeText }}
         </p>
         <div class="site-sign-in-dialog__providers">
           <v-btn
@@ -226,14 +326,138 @@ async function deleteSignIn() {
     </v-card>
   </v-dialog>
 
+  <v-dialog
+    v-if="methodsOpen"
+    :model-value="true"
+    max-width="480"
+    scrollable
+    aria-labelledby="site-sign-in-methods-title"
+    @update:model-value="methodsOpen = $event"
+  >
+    <v-card data-testid="site-sign-in-methods-dialog">
+      <v-card-title id="site-sign-in-methods-title">Sign-in methods</v-card-title>
+      <v-card-text>
+        <p
+          v-if="noticeText"
+          class="site-sign-in-dialog__status"
+          role="status"
+          data-testid="site-sign-in-methods-status"
+        >
+          {{ noticeText }}
+        </p>
+        <p>
+          Linked sign-ins open the same saved collection. Linking does not
+          combine two site users. If a sign-in already belongs to a different
+          site user, it stays there and neither collection is changed.
+        </p>
+        <ul class="site-methods">
+          <li
+            v-for="method in methods"
+            :key="method.id"
+            class="site-methods__row"
+            :data-testid="`site-method-${method.id}`"
+          >
+            <span>
+              <span class="site-methods__label">{{ method.label }}</span>
+              <span v-if="method.linked" class="site-methods__linked">
+                Linked<template v-if="method.displayName">
+                  · {{ method.displayName }}</template
+                >
+              </span>
+            </span>
+            <v-btn
+              v-if="!method.linked"
+              variant="outlined"
+              size="small"
+              :disabled="busy"
+              :aria-label="`Link ${method.label}`"
+              :data-testid="`site-link-${method.id}`"
+              @click="linkProvider(method.id)"
+            >
+              Link
+            </v-btn>
+            <v-btn
+              v-else-if="method.canUnlink"
+              variant="text"
+              size="small"
+              :disabled="busy"
+              :aria-label="`Unlink ${method.label}`"
+              :data-testid="`site-unlink-${method.id}`"
+              @click="unlinkTarget = method"
+            >
+              Unlink
+            </v-btn>
+          </li>
+        </ul>
+        <p v-if="methodsHint" class="site-methods__copy" role="status">
+          {{ methodsHint }}
+        </p>
+        <p v-if="lastSignInOnly" class="site-methods__copy">
+          The last sign-in stays until you use Delete sign-in.
+        </p>
+        <p class="site-methods__copy">
+          Unlink removes one sign-in only when another is still linked. Delete
+          sign-in removes this site user and the saved collection.
+        </p>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn
+          variant="text"
+          data-testid="site-sign-in-methods-close"
+          @click="methodsOpen = false"
+        >
+          Close
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <v-dialog
+    v-if="unlinkTarget"
+    :model-value="true"
+    max-width="480"
+    persistent
+    aria-labelledby="site-unlink-title"
+  >
+    <v-card data-testid="site-unlink-dialog">
+      <v-card-title id="site-unlink-title">Unlink {{ unlinkTarget.label }}</v-card-title>
+      <v-card-text>
+        <p>
+          Remove {{ unlinkTarget.label }} from this site user? The other linked
+          sign-in still opens the saved collection. Delete sign-in is what
+          removes the site user and the collection.
+        </p>
+      </v-card-text>
+      <v-card-actions>
+        <v-btn variant="text" :disabled="busy" @click="unlinkTarget = null">
+          Cancel
+        </v-btn>
+        <v-spacer />
+        <v-btn
+          color="error"
+          :disabled="busy"
+          data-testid="site-unlink-confirm"
+          @click="unlinkProvider"
+        >
+          Unlink
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
   <v-dialog v-if="confirmDelete" :model-value="true" max-width="480" persistent>
     <v-card data-testid="site-delete-dialog">
       <v-card-title>Delete sign-in</v-card-title>
       <v-card-text>
         <p>
-          This removes your site sign-in, the linked Discord or Google identity,
-          and the collection saved on the server. The collection in this browser
-          stays. Shared build links are separate and are not removed.
+          This removes your site sign-in, every linked sign-in, and the
+          collection saved on the server. The collection in this browser stays.
+          Shared build links are separate and are not removed.
+        </p>
+        <p>
+          Unlink removes one sign-in only when another is still linked. Delete
+          sign-in is what removes the last one.
         </p>
         <p>
           <RouterLink to="/privacy">Privacy Policy</RouterLink>
@@ -261,6 +485,7 @@ async function deleteSignIn() {
 .site-sign-in {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
   margin-inline-end: 8px;
   min-width: 0;
@@ -321,5 +546,37 @@ async function deleteSignIn() {
 
 .site-sign-in-dialog__sep {
   opacity: 0.55;
+}
+
+.site-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-methods__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.site-methods__label {
+  font-weight: 600;
+}
+
+.site-methods__linked {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.site-methods__copy {
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+  font-size: 0.875rem;
 }
 </style>

@@ -2,7 +2,7 @@ import { DISCORD_URL, GITHUB_URL } from "@/logic/about";
 import { DISCLAIMER } from "@/logic/attribution";
 
 /** Shown on the privacy and terms pages. Antonio can change this when he revises the draft. */
-export const LEGAL_UPDATED_LABEL = "November 29, 2026";
+export const LEGAL_UPDATED_LABEL = "December 9, 2026";
 
 export type LegalLink = {
   label: string;
@@ -54,7 +54,9 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     paragraphs: [
       "Discord is asked only for the identify scope. The server stores the Discord user id and the display name Discord returns (the global name, or the username). Email is not requested and is not stored.",
       "Google is asked only for openid and profile. The server stores the Google user id (the sub claim) and the profile name. Email is not requested and is not stored.",
-      "A Discord sign-in and a Google sign-in are not merged by email, because email is not a field on the site user. The page that shows you are signed in returns the display name and which provider is linked. It does not return the provider user id.",
+      "A Discord sign-in and a Google sign-in are not merged by email, because email is not a field on the site user. Signing in while signed out still creates a separate site user when that provider identity is not already linked.",
+      "While you are signed in, you can link another sign-in method to this site user. Discord and Google are the methods offered today. The same link path is what a later provider would use. Either linked sign-in then opens the same saved collection. If that identity is already linked to a different site user, it is not attached and neither collection is changed. If it is already on this site user, nothing else happens.",
+      "The page that shows you are signed in returns the display name and which providers are linked. It does not return the provider user id. You can unlink one sign-in when another is still linked. That removes only that provider identity. The site user, the other sign-ins, and the saved collection stay. The last sign-in cannot be unlinked that way.",
     ],
     links: [],
   },
@@ -64,7 +66,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     paragraphs: [
       "After sign-in the site sets a cookie named aegis_session. It is httpOnly. On https it is Secure. SameSite is Lax. It has no Domain attribute, so the browser keeps it for the host that set it (aegisarray.com in production). The database stores the SHA-256 hash of the cookie value, not the raw token, plus when the session expires and which site user it belongs to.",
       "A session lasts 30 days and moves forward to a new 30 days after a day of use. Sign out deletes that session. Signing out does not delete the collection saved for the site user.",
-      "A second httpOnly cookie, aegis_csrf, holds a CSRF token so the site can check sign-out, collection saves, and delete-sign-in. It is not used to follow you across other sites. During the hop to Discord or Google only, a short-lived httpOnly cookie holds the sign-in transaction and is cleared when that hop finishes.",
+      "A second httpOnly cookie, aegis_csrf, holds a CSRF token so the site can check sign-out, linking or unlinking a sign-in, collection saves, and delete-sign-in. It is not used to follow you across other sites. During the hop to Discord or Google only, a short-lived httpOnly cookie holds the sign-in transaction, including whether the hop is a new sign-in or a link to the current site user, and is cleared when that hop finishes. A link is accepted only for the session that started it.",
     ],
     links: [],
   },
@@ -108,7 +110,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: "delete",
     title: "Deleting data and how to reach the operator",
     paragraphs: [
-      "Sign out ends the session in this browser and leaves the saved collection in place. While you are signed in, Delete sign-in removes the site user. The database then removes the linked Discord or Google identity, the sessions, and the saved collection. The collection in this browser stays until you clear site data for this host.",
+      "Sign out ends the session in this browser and leaves the saved collection in place. While you are signed in, you can unlink one sign-in method when another is still linked. That does not delete the site user or the saved collection. Delete sign-in removes the site user. The database then removes every linked identity, the sessions, and the saved collection. The collection in this browser stays until you clear site data for this host.",
       `To ask about this data, or about something Delete sign-in does not remove (such as a shared build), use the Discord linked from the footer (${DISCORD_URL}) or open a GitHub issue on ${GITHUB_URL}.`,
       `Last updated ${LEGAL_UPDATED_LABEL}.`,
     ],
@@ -149,6 +151,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     paragraphs: [
       "You do not have to sign in. Every feature that works signed out keeps working signed out, with the collection stored in that browser.",
       "If you sign in, you are responsible for the collection you save and for keeping your own backups. The site asks before it replaces a collection, but a downloaded JSON backup is still the copy you control. Restoring a backup replaces what is stored in that browser.",
+      "Linking another sign-in method adds it to the site user you are already signed in as. It does not combine two site users or two saved collections. If that sign-in already belongs to a different site user, it stays there.",
     ],
     links: [
       { label: "Collection", href: "/collection" },

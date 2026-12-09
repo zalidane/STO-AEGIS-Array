@@ -31,9 +31,92 @@ export function shouldShowSiteSignIn(state: {
   return state.providers.length > 0 || state.siteUser !== null;
 }
 
+export type SignInNotice = "failed" | "linked" | "link-owned" | "link-present" | "link-failed";
+
+const SIGN_IN_NOTICES = new Set<SignInNotice>([
+  "failed",
+  "linked",
+  "link-owned",
+  "link-present",
+  "link-failed",
+]);
+
+export type SignInMethod = {
+  id: string;
+  label: string;
+  linked: boolean;
+  displayName: string | null;
+  canUnlink: boolean;
+};
+
+const PROVIDER_ID = /^[a-z][a-z0-9]{0,31}$/;
+
 export function isSignInFailure(value: unknown): boolean {
   if (value === "failed") return true;
   return Array.isArray(value) && value.includes("failed");
+}
+
+export function signInNotice(value: unknown): SignInNotice | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (typeof raw !== "string" || !SIGN_IN_NOTICES.has(raw as SignInNotice)) return null;
+  return raw as SignInNotice;
+}
+
+export function signInNoticeMessage(notice: SignInNotice): string {
+  switch (notice) {
+    case "failed":
+      return "Sign-in didn't complete.";
+    case "linked":
+      return "That sign-in is linked to this site user.";
+    case "link-owned":
+      return "That sign-in is already linked to a different site user. It was not attached, and neither collection was changed.";
+    case "link-present":
+      return "This site user already has that sign-in method. The other identity was not attached, and neither collection was changed.";
+    case "link-failed":
+      return "Linking didn't complete. This site user was not changed.";
+  }
+}
+
+/**
+ * Configured providers plus any already linked provider the server still returns.
+ * A later provider shows up from the configured list without a layout change.
+ * Unlink is offered only when another identity would remain.
+ */
+export function signInMethods(input: {
+  providers: readonly SiteProviderChoice[];
+  siteUser: SiteUserView;
+}): SignInMethod[] {
+  const linked = new Map(input.siteUser.providers.map((provider) => [provider.provider, provider]));
+  const canUnlink = input.siteUser.providers.length > 1;
+  const seen = new Set<string>();
+  const rows: SignInMethod[] = [];
+  for (const provider of input.providers) {
+    if (!PROVIDER_ID.test(provider.id)) continue;
+    seen.add(provider.id);
+    const match = linked.get(provider.id);
+    rows.push({
+      id: provider.id,
+      label: provider.label,
+      linked: Boolean(match),
+      displayName: match?.displayName ?? null,
+      canUnlink: Boolean(match) && canUnlink,
+    });
+  }
+  for (const identity of input.siteUser.providers) {
+    if (seen.has(identity.provider) || !PROVIDER_ID.test(identity.provider)) continue;
+    rows.push({
+      id: identity.provider,
+      label: providerLabel(identity.provider),
+      linked: true,
+      displayName: identity.displayName,
+      canUnlink,
+    });
+  }
+  return rows;
+}
+
+function providerLabel(id: string): string {
+  return id.slice(0, 1).toUpperCase() + id.slice(1);
 }
 
 export function returnPathForSignIn(fullPath: string): string {
@@ -92,7 +175,23 @@ export async function requestSignIn(
   fetchImpl: typeof fetch,
   input: { providerId: string; csrfToken: string; returnTo: string },
 ): Promise<string | null> {
-  const response = await fetchImpl(`/auth/signin/${input.providerId}`, {
+  return requestAuthorization(fetchImpl, "signin", input);
+}
+
+export async function requestLinkSignIn(
+  fetchImpl: typeof fetch,
+  input: { providerId: string; csrfToken: string; returnTo: string },
+): Promise<string | null> {
+  return requestAuthorization(fetchImpl, "link", input);
+}
+
+async function requestAuthorization(
+  fetchImpl: typeof fetch,
+  action: "signin" | "link",
+  input: { providerId: string; csrfToken: string; returnTo: string },
+): Promise<string | null> {
+  if (!PROVIDER_ID.test(input.providerId)) return null;
+  const response = await fetchImpl(`/auth/${action}/${input.providerId}`, {
     method: "POST",
     credentials: "same-origin",
     headers: {
@@ -106,6 +205,31 @@ export async function requestSignIn(
   const body = (await response.json().catch(() => null)) as { authorizationUrl?: unknown } | null;
   if (!body || typeof body.authorizationUrl !== "string") return null;
   return authorizationNavigationTarget(body.authorizationUrl);
+}
+
+export async function requestUnlinkSignIn(
+  fetchImpl: typeof fetch,
+  input: { providerId: string; csrfToken: string },
+): Promise<
+  | { status: "unlinked"; siteUser: SiteUserView }
+  | { status: "last_identity" }
+  | { status: "failed" }
+> {
+  if (!PROVIDER_ID.test(input.providerId)) return { status: "failed" };
+  const response = await fetchImpl(`/auth/unlink/${input.providerId}`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      Accept: "application/json",
+      [CSRF_HEADER]: input.csrfToken,
+    },
+  });
+  if (response.status === 409) return { status: "last_identity" };
+  if (!response.ok) return { status: "failed" };
+  const body = (await response.json().catch(() => null)) as { siteUser?: unknown } | null;
+  const siteUser = body ? parseSiteUser(body.siteUser) : null;
+  if (!siteUser) return { status: "failed" };
+  return { status: "unlinked", siteUser };
 }
 
 export async function requestDeleteSiteUser(
@@ -159,7 +283,9 @@ function parseMe(body: unknown): { siteUser: SiteUserView | null; csrfToken: str
 function parseSiteUser(value: unknown): SiteUserView | null {
   if (!isRecord(value) || !Array.isArray(value.providers)) return null;
   const providers = value.providers.flatMap((item) => {
-    if (!isRecord(item) || typeof item.provider !== "string") return [];
+    if (!isRecord(item) || typeof item.provider !== "string" || !PROVIDER_ID.test(item.provider)) {
+      return [];
+    }
     return [
       {
         provider: item.provider,

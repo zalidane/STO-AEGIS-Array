@@ -23,10 +23,18 @@ export function successRedirect(returnTo: string): string {
   return `${url.pathname}${search ? `?${search}` : ""}${url.hash}`;
 }
 
-export function failureRedirect(returnTo: string): string {
+export const SIGN_IN_RESULTS = ["failed", "linked", "link-owned", "link-present", "link-failed"] as const;
+
+export type SignInResult = (typeof SIGN_IN_RESULTS)[number];
+
+export function signInResultRedirect(returnTo: string, result: SignInResult): string {
   const url = new URL(safeReturnPath(returnTo), "http://local");
-  url.searchParams.set("signin", "failed");
+  url.searchParams.set("signin", result);
   return `${url.pathname}${url.search}${url.hash}`;
+}
+
+export function failureRedirect(returnTo: string): string {
+  return signInResultRedirect(returnTo, "failed");
 }
 
 /** Authorization redirects may only leave for https, or http on localhost. */

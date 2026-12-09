@@ -1,6 +1,6 @@
 # Optional site sign-in
 
-Phases 1 and 2 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6): a visitor can sign in with Discord or Google, and a signed-in site user can save their collection on the server. Signing in is optional. Signed-out visitors keep using `localStorage` exactly as before.
+Phases 1 and 2 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6), and linking from [issue #142](https://github.com/zalidane/STO-AEGIS-Array/issues/142): a visitor can sign in with Discord or Google, a signed-in site user can save their collection on the server, and they can link the other provider to that same site user. Signing in is optional. Signed-out visitors keep using `localStorage` exactly as before.
 
 "Account" in this app means an STO game account (PC, Steam, and the rest). The new concept is a **site user**. Code, routes, and the button say **sign in** / **sign out**.
 
@@ -8,11 +8,32 @@ Phases 1 and 2 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/
 
 - Discord OAuth 2.0 and Google OIDC, both authorization-code with PKCE and a `state` check.
 - Server-side sessions. The cookie is `httpOnly`, `SameSite=Lax`, and `Secure` when the public origin is `https`. It has no `Domain` attribute, so the browser binds it to the host that served it (`aegisarray.com` in production).
-- CSRF protection on sign-in and sign-out (`X-CSRF-Token` must match an `httpOnly` cookie). Nothing is stored in `localStorage`.
+- CSRF protection on sign-in, link, unlink, and sign-out (`X-CSRF-Token` must match an `httpOnly` cookie). Nothing is stored in `localStorage`.
 - `GET /auth/me` returns the display name and linked providers. Provider user ids and email are not returned. Email is not stored. Identities are never merged by email.
+- While signed in, **Sign-in methods** can link another configured provider to this site user, so either sign-in opens the same saved collection. An identity that already belongs to a different site user is not attached, and neither collection is changed. Unlink removes one sign-in only when another remains. Delete sign-in is still the full removal.
 - Signed out, the app bar has one **Sign in** button. It opens a dialog that lists every provider `GET /auth/providers` returns, so a later provider shows up without a layout change. A provider is listed only when its client id and secret are set. If none are configured, or `AUTH_BASE_URL` is missing on a hosted deploy, that button is hidden and the API still starts. Privacy and Terms live in that dialog (they open in a new tab) and in the page footer.
 
-Sessions last 30 days, slide forward after a day of use, and sign-out deletes that session row. Sign-out does not delete the saved collection. **Delete sign-in** does: it removes the site user, and the database cascade removes the linked identities, sessions, and `SiteCollection` row. The copy in the browser stays.
+Sessions last 30 days, slide forward after a day of use, and sign-out deletes that session row. Sign-out does not delete the saved collection. **Delete sign-in** does: it removes the site user, and the database cascade removes every linked identity, the sessions, and the `SiteCollection` row. The copy in the browser stays. Unlink does not do that. It removes one provider identity when at least one other identity remains, and it leaves the site user, the session, and the collection in place. The last identity cannot be unlinked.
+
+## Linking another sign-in
+
+Signed out, the Sign in dialog is unchanged: a new provider id still creates its own site user. Signed in, **Sign-in methods** lists every provider `GET /auth/providers` returns, marks the ones already linked, and offers Link for the rest. A later provider shows up in that list without a layout change. The callback URL is still `/auth/callback/:provider`, so the redirect URIs already registered for Discord and Google stay valid. No new Railway variable.
+
+Link uses the same authorization-code and PKCE flow as sign-in. The short-lived `aegis_oauth` cookie records that this hop is a link and stores the SHA-256 of the session cookie that started it. The callback attaches the identity only when that same session is still the one in the browser. It does not replace the session and it does not read a signed-out sign-in as a link. The cookie is httpOnly, so page script cannot rewrite the bound session.
+
+| Result | What happens |
+| --- | --- |
+| New identity | Added to the current site user. Either sign-in then opens the same collection. The collection row is not rewritten. |
+| Already on this site user | No change. |
+| Already on a different site user | Not attached. Neither site user and neither collection changes. The page says so. |
+| This site user already has that provider | The other identity is not attached. Nothing is merged. |
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| POST | `/auth/link/:provider` | Session and `X-CSRF-Token`. Returns the provider authorization URL. `401` when signed out. |
+| POST | `/auth/unlink/:provider` | Session and CSRF. `200` with the updated site user. `409` `{ "error": "last_identity" }` when it is the only one. `404` `{ "error": "not_linked" }` when that provider is not on this site user. |
+
+`:provider` is the id from `GET /auth/providers` (`discord` or `google` today). Email is still not requested, stored, or used to merge site users.
 
 There are no new environment variables for the saved collection. The phase 1 variables below are still the only sign-in settings.
 
@@ -85,7 +106,7 @@ Scopes requested at runtime: Discord `identify` only; Google `openid` and `profi
 
 ## Database
 
-The migration `20261129180000_add_site_sign_in` creates `SiteUser`, `SiteIdentity`, and `SiteSession` only. `20261129200000_add_site_collection` adds `SiteCollection` only (`userId` primary key, `payload` JSON, `formatVersion`, `version`, `updatedAt`), with `ON DELETE CASCADE` from `SiteUser`. Neither migration alters catalog or build tables. `SiteIdentity` is unique on `(provider, providerUserId)`.
+The migration `20261129180000_add_site_sign_in` creates `SiteUser`, `SiteIdentity`, and `SiteSession` only. `20261129200000_add_site_collection` adds `SiteCollection` only (`userId` primary key, `payload` JSON, `formatVersion`, `version`, `updatedAt`), with `ON DELETE CASCADE` from `SiteUser`. `20261209120000_site_identity_one_provider` adds a unique index on `SiteIdentity (userId, provider)` so one site user can link Discord and Google, and cannot hold two identities for the same provider. It does not rewrite existing rows. None of these migrations alter catalog or build tables. `SiteIdentity` is also unique on `(provider, providerUserId)`.
 
 GraphQL's existing pre-deploy command already applies it:
 
@@ -100,7 +121,7 @@ npm run railway:predeploy
 
 1. Set the GraphQL variables, then let GraphQL redeploy (pre-deploy migrates) and VueUI redeploy (proxy).
 2. Signed out, in a private window: catalog, collection, and shared builds still work and still use `localStorage`.
-3. On `https://aegisarray.com`, the app bar shows one **Sign in** button. Open it and confirm the dialog lists only the providers you configured. Privacy and Terms in the dialog open in a new tab. Finish Discord or Google and confirm the display name appears. Signed in, the app bar shows the display name, Sign out, and Delete sign-in.
+3. On `https://aegisarray.com`, the app bar shows one **Sign in** button. Open it and confirm the dialog lists only the providers you configured. Privacy and Terms in the dialog open in a new tab. Finish Discord or Google and confirm the display name appears. Signed in, the app bar shows the display name, Sign-in methods, Sign out, and Delete sign-in. Sign-in methods lists the linked provider and offers Link for the other configured one. Linking does not ask for a new redirect URI. If that other identity already belongs to a different site user, the page says it was not attached and neither collection changed. Unlink is available only when two sign-ins are linked. Delete sign-in still removes the site user and the saved collection.
 4. In the browser devtools, the `aegis_session` cookie is on `aegisarray.com`, `HttpOnly`, `Secure`, `SameSite=Lax`, and has no Domain. It is not in `localStorage`.
 5. Sign out and confirm `GET /auth/me` returns `{ "siteUser": null }`.
 

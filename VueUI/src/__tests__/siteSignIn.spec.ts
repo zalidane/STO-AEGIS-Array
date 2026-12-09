@@ -19,10 +19,15 @@ import {
   authorizationNavigationTarget,
   isSignInFailure,
   loadSiteSignInState,
+  requestLinkSignIn,
   requestSignIn,
   requestSignOut,
+  requestUnlinkSignIn,
   returnPathForSignIn,
   shouldShowSiteSignIn,
+  signInMethods,
+  signInNotice,
+  signInNoticeMessage,
 } from "@/logic/siteSignIn/client";
 import { goToAuthorizationUrl } from "@/logic/siteSignIn/navigate";
 
@@ -56,10 +61,56 @@ describe("site sign-in client", () => {
 
   it("keeps the return path on this site and drops the failure flag", () => {
     expect(returnPathForSignIn("/ships?tab=1&signin=failed")).toBe("/ships?tab=1");
+    expect(returnPathForSignIn("/?signin=link-owned")).toBe("/");
     expect(returnPathForSignIn("https://evil.example")).toBe("/");
     expect(isSignInFailure("failed")).toBe(true);
     expect(isSignInFailure(["failed"])).toBe(true);
     expect(isSignInFailure("ok")).toBe(false);
+    expect(isSignInFailure("link-owned")).toBe(false);
+    expect(signInNotice("link-owned")).toBe("link-owned");
+    expect(signInNotice(["linked"])).toBe("linked");
+    expect(signInNotice("nope")).toBeNull();
+    expect(signInNoticeMessage("link-owned")).toMatch(/different site user/);
+    expect(signInNoticeMessage("link-owned")).toMatch(/neither collection was changed/);
+    expect(signInNoticeMessage("link-owned").toLowerCase()).not.toContain("account");
+  });
+
+  it("lists every configured provider and only allows unlink when another identity remains", () => {
+    const one = signInMethods({
+      providers: [
+        { id: "discord", label: "Discord" },
+        { id: "google", label: "Google" },
+        { id: "microsoft", label: "Microsoft" },
+      ],
+      siteUser: {
+        displayName: "Ada",
+        providers: [{ provider: "discord", displayName: "Ada" }],
+      },
+    });
+    expect(one.map((row) => [row.id, row.linked, row.canUnlink])).toEqual([
+      ["discord", true, false],
+      ["google", false, false],
+      ["microsoft", false, false],
+    ]);
+
+    const two = signInMethods({
+      providers: [
+        { id: "discord", label: "Discord" },
+        { id: "google", label: "Google" },
+      ],
+      siteUser: {
+        displayName: "Ada",
+        providers: [
+          { provider: "discord", displayName: "Ada" },
+          { provider: "steam", displayName: "Ada Steam" },
+        ],
+      },
+    });
+    expect(two.map((row) => [row.id, row.linked, row.canUnlink])).toEqual([
+      ["discord", true, true],
+      ["google", false, false],
+      ["steam", true, true],
+    ]);
   });
 
   it("follows only http(s) authorization URLs", () => {
@@ -90,6 +141,46 @@ describe("site sign-in client", () => {
 
     const signOutFetch = vi.fn(async () => jsonResponse({ ok: true }));
     expect(await requestSignOut(signOutFetch, "from-memory")).toBe(true);
+    expect(window.localStorage.getItem(COLLECTION_STORAGE_KEY)).toBe("{\"kept\":true}");
+
+    const linkFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      void init;
+      return jsonResponse({ authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth" });
+    });
+    expect(
+      await requestLinkSignIn(linkFetch, {
+        providerId: "google",
+        csrfToken: "from-memory",
+        returnTo: "/collection",
+      }),
+    ).toBe("https://accounts.google.com/o/oauth2/v2/auth");
+    expect(String(linkFetch.mock.calls[0]?.[0])).toBe("/auth/link/google");
+    expect(new Headers(linkFetch.mock.calls[0]?.[1]?.headers).get(CSRF_HEADER)).toBe(
+      "from-memory",
+    );
+
+    const unlinkFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      void init;
+      return jsonResponse({
+        ok: true,
+        siteUser: {
+          displayName: "Ada",
+          providers: [{ provider: "discord", displayName: "Ada" }],
+        },
+      });
+    });
+    const unlinked = await requestUnlinkSignIn(unlinkFetch, {
+      providerId: "google",
+      csrfToken: "from-memory",
+    });
+    expect(unlinked.status).toBe("unlinked");
+    expect(String(unlinkFetch.mock.calls[0]?.[0])).toBe("/auth/unlink/google");
+
+    const refused = await requestUnlinkSignIn(
+      vi.fn(async () => ({ status: 409, ok: false, json: async () => ({ error: "last_identity" }) }) as Response),
+      { providerId: "discord", csrfToken: "from-memory" },
+    );
+    expect(refused.status).toBe("last_identity");
     expect(window.localStorage.getItem(COLLECTION_STORAGE_KEY)).toBe("{\"kept\":true}");
   });
 
@@ -260,6 +351,8 @@ describe("SiteSignIn", () => {
     expect(signedInBar.text()).not.toContain("Terms");
     expect(signedInBar.find("a").exists()).toBe(false);
     expect(signedIn.find("[data-testid='site-sign-in-dialog']").exists()).toBe(false);
+    expect(signedInBar.text()).toContain("Sign-in methods");
+    expect(document.body.querySelector("[data-testid='site-sign-in-methods-dialog']")).toBeNull();
   });
 
   it("deletes the site sign-in only after confirmation", async () => {
@@ -292,6 +385,8 @@ describe("SiteSignIn", () => {
     const confirm = document.body.querySelector("[data-testid='site-delete-confirm']");
     expect(confirm).not.toBeNull();
     expect(document.body.textContent).toContain("collection in this browser stays");
+    expect(document.body.textContent).toContain("every linked sign-in");
+    expect(document.body.textContent?.toLowerCase()).not.toContain("account");
     (confirm as HTMLButtonElement).click();
     await flushPromises();
     const deleteCall = calls.find((call) => call.url === "/auth/delete");
@@ -299,5 +394,109 @@ describe("SiteSignIn", () => {
     expect(new Headers(deleteCall?.init?.headers).get(CSRF_HEADER)).toBe("csrf-token-value-0001");
     expect(deleteCall?.init?.body).toBe(JSON.stringify({ confirm: "delete-site-user" }));
     expect(wrapper.find("[data-testid='site-user-name']").exists()).toBe(false);
+  });
+
+  it("links another provider and unlinks one when two are linked", async () => {
+    vi.mocked(goToAuthorizationUrl).mockClear();
+    const calls: { url: string; init?: RequestInit }[] = [];
+    const providers = {
+      providers: [
+        { id: "discord", label: "Discord" },
+        { id: "google", label: "Google" },
+        { id: "microsoft", label: "Microsoft" },
+      ],
+      csrfToken: "csrf-token-value-0001",
+    };
+    const discordOnly = {
+      siteUser: {
+        displayName: "Ada",
+        providers: [{ provider: "discord", displayName: "Ada" }],
+      },
+      csrfToken: "csrf-token-value-0001",
+    };
+    const both = {
+      siteUser: {
+        displayName: "Ada",
+        providers: [
+          { provider: "discord", displayName: "Ada" },
+          { provider: "google", displayName: "Ada Google" },
+        ],
+      },
+      csrfToken: "csrf-token-value-0001",
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, init });
+        if (url === "/auth/providers") return jsonResponse(providers);
+        if (url === "/auth/link/google") {
+          return jsonResponse({ authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth?x=1" });
+        }
+        return jsonResponse(discordOnly);
+      }),
+    );
+
+    const alone = await mountSignIn(fetch);
+    await alone.get("[data-testid='site-sign-in-methods']").trigger("click");
+    await flushPromises();
+    const aloneDialog = document.body.querySelector("[data-testid='site-sign-in-methods-dialog']");
+    expect(aloneDialog?.querySelector("[data-testid='site-link-google']")).not.toBeNull();
+    expect(aloneDialog?.querySelector("[data-testid='site-link-microsoft']")).not.toBeNull();
+    expect(aloneDialog?.querySelector("[data-testid='site-unlink-discord']")).toBeNull();
+    expect(aloneDialog?.textContent).toContain("The last sign-in stays until you use Delete sign-in.");
+    expect(aloneDialog?.textContent?.toLowerCase()).not.toContain("account");
+    (aloneDialog?.querySelector("[data-testid='site-link-google']") as HTMLButtonElement).click();
+    await flushPromises();
+    expect(goToAuthorizationUrl).toHaveBeenCalledWith(
+      "https://accounts.google.com/o/oauth2/v2/auth?x=1",
+    );
+    const started = calls.find((call) => call.url === "/auth/link/google");
+    expect(started?.init?.method).toBe("POST");
+    expect(new Headers(started?.init?.headers).get(CSRF_HEADER)).toBe("csrf-token-value-0001");
+    expect(started?.init?.body).toBe(JSON.stringify({ returnTo: "/" }));
+    alone.unmount();
+    document.body.innerHTML = "";
+
+    calls.length = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, init });
+        if (url === "/auth/providers") return jsonResponse(providers);
+        if (url === "/auth/unlink/discord") {
+          return jsonResponse({
+            ok: true,
+            siteUser: {
+              displayName: "Ada Google",
+              providers: [{ provider: "google", displayName: "Ada Google" }],
+            },
+          });
+        }
+        return jsonResponse(both);
+      }),
+    );
+    await mountSignIn(fetch, "/?signin=link-owned");
+    expect(document.body.textContent).toContain(
+      "That sign-in is already linked to a different site user.",
+    );
+    expect(document.body.textContent).toContain("neither collection was changed");
+    const dialog = document.body.querySelector("[data-testid='site-sign-in-methods-dialog']");
+    expect(dialog?.querySelector("[data-testid='site-link-microsoft']")).not.toBeNull();
+    expect(dialog?.querySelector("[data-testid='site-link-google']")).toBeNull();
+    expect(dialog?.querySelector("[data-testid='site-unlink-discord']")).not.toBeNull();
+    expect(dialog?.textContent).not.toContain("The last sign-in stays");
+    (dialog?.querySelector("[data-testid='site-unlink-discord']") as HTMLButtonElement).click();
+    await flushPromises();
+    expect(document.body.textContent).toContain("Remove Discord from this site user?");
+    (document.body.querySelector("[data-testid='site-unlink-confirm']") as HTMLButtonElement).click();
+    await flushPromises();
+    const unlinkCall = calls.find((call) => call.url === "/auth/unlink/discord");
+    expect(unlinkCall?.init?.method).toBe("POST");
+    expect(new Headers(unlinkCall?.init?.headers).get(CSRF_HEADER)).toBe("csrf-token-value-0001");
+    expect(document.body.textContent).toContain("The last sign-in stays until you use Delete sign-in.");
+    expect(document.body.querySelector("[data-testid='site-unlink-google']")).toBeNull();
   });
 });
