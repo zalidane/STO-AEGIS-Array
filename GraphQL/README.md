@@ -17,14 +17,16 @@ npm run dev:graphql       # http://localhost:4000/graphql
 
 ## Site sign-in
 
-Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL schema). The browser reaches it through the Vue origin so the session cookie is first-party. `GET /auth/me` returns `{ siteUser: null }` when signed out, or a display name and linked providers. Provider user ids are stored and are not returned. Email is not stored or returned. Signing out deletes the session row. A signed-in site user can read and save their own collection at `/auth/collection`. Full setup, redirect URIs, and Railway variables: [docs/site-sign-in.md](../docs/site-sign-in.md).
+Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL schema). The browser reaches it through the Vue origin so the session cookie is first-party. `GET /auth/me` returns `{ siteUser: null }` when signed out, or a display name and linked providers. Provider user ids are stored and are not returned. Email is not stored or returned. Signing out deletes the session row. A signed-in site user can link another configured provider onto the same site user, or unlink one when another remains. An identity that already belongs to a different site user is refused, and neither collection is changed. A signed-in site user can read and save their own collection at `/auth/collection`. Full setup, redirect URIs, and Railway variables: [docs/site-sign-in.md](../docs/site-sign-in.md).
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/auth/providers` | Configured providers (`discord`, `google`) and a CSRF token. Empty list when unconfigured. |
 | GET | `/auth/me` | Current site user, or `null`. |
-| POST | `/auth/signin/:provider` | CSRF-protected start. Returns the provider authorization URL. |
-| GET | `/auth/callback/:provider` | PKCE + `state` check, then sets the session cookie. |
+| POST | `/auth/signin/:provider` | CSRF-protected start. Returns the provider authorization URL. Signed out, a new provider id still creates its own site user. |
+| POST | `/auth/link/:provider` | Session and CSRF. Starts a link bound to that session. Same callback URL as sign-in. |
+| POST | `/auth/unlink/:provider` | Session and CSRF. Removes one identity when another remains. `409` `last_identity` for the last one. |
+| GET | `/auth/callback/:provider` | PKCE + `state` check. Sign-in sets the session cookie. A link keeps the current session. |
 | POST | `/auth/signout` | CSRF-protected. Deletes the session row. |
 | GET | `/auth/collection` | Signed-in site user's collection, or `null`. |
 | PUT | `/auth/collection` | CSRF-protected save with a version check. `409` on conflict, `422` if the catalog repair is still pending. |

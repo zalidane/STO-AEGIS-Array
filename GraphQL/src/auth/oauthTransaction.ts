@@ -1,11 +1,19 @@
 import { safeReturnPath } from "./returnTo.js";
 
+export type OAuthIntent = "signin" | "link";
+
 export type OAuthTransaction = {
   v: 1;
   provider: string;
   state: string;
   codeVerifier: string;
   returnTo: string;
+  intent: OAuthIntent;
+  /**
+   * SHA-256 hex of the session cookie that started a link.
+   * Null for sign-in. A link callback must match the live session.
+   */
+  sessionId: string | null;
 };
 
 export function encodeOAuthTransaction(transaction: OAuthTransaction): string {
@@ -35,12 +43,25 @@ export function decodeOAuthTransaction(raw: string | undefined): OAuthTransactio
     return null;
   }
   if (typeof parsed.returnTo !== "string") return null;
+  let intent: OAuthIntent;
+  if (parsed.intent === undefined || parsed.intent === "signin") intent = "signin";
+  else if (parsed.intent === "link") intent = "link";
+  else return null;
+  let sessionId: string | null = null;
+  if (intent === "link") {
+    if (typeof parsed.sessionId !== "string" || !/^[a-f0-9]{64}$/.test(parsed.sessionId)) return null;
+    sessionId = parsed.sessionId;
+  } else if (parsed.sessionId !== undefined && parsed.sessionId !== null) {
+    return null;
+  }
   return {
     v: 1,
     provider: parsed.provider,
     state: parsed.state,
     codeVerifier: parsed.codeVerifier,
     returnTo: safeReturnPath(parsed.returnTo),
+    intent,
+    sessionId,
   };
 }
 

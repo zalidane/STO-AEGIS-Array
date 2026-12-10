@@ -46,6 +46,23 @@ describe("site collection migration", () => {
   });
 });
 
+describe("site identity provider uniqueness", () => {
+  const sql = readFileSync(
+    resolve(root, "packages/database/prisma/migrations/20261209120000_site_identity_one_provider/migration.sql"),
+    "utf8",
+  );
+
+  it("only adds one identity per provider on a site user", () => {
+    assert.match(sql, /CREATE UNIQUE INDEX "SiteIdentity_userId_provider_key"/);
+    assert.match(sql, /ON "SiteIdentity"\("userId", "provider"\)/);
+    assert.doesNotMatch(sql, /\bemail\b/i);
+    for (const line of sql.split("\n")) {
+      assert.doesNotMatch(line.trim(), /^(DROP|TRUNCATE|DELETE FROM|UPDATE|INSERT|ALTER TABLE)\b/i);
+    }
+    assert.doesNotMatch(sql, /"Ship"|"Build"|"SiteUser"|"SiteSession"|"SiteCollection"/);
+  });
+});
+
 describe("site sign-in migration", () => {
   it("only creates the three site tables", () => {
     for (const table of ["SiteUser", "SiteIdentity", "SiteSession"]) {

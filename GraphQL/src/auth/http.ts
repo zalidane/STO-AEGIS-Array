@@ -21,9 +21,21 @@ import {
   type VersionedCollection,
 } from "./collectionPolicy.js";
 import { generateCsrfToken, isCsrfToken } from "./csrf.js";
-import { upsertSiteIdentity } from "./identity.js";
-import { decodeOAuthTransaction, encodeOAuthTransaction } from "./oauthTransaction.js";
-import { failureRedirect, safeAuthorizationUrl, safeReturnPath, successRedirect } from "./returnTo.js";
+import { linkSiteIdentity, unlinkSiteIdentity, upsertSiteIdentity } from "./identity.js";
+import {
+  decodeOAuthTransaction,
+  encodeOAuthTransaction,
+  type OAuthIntent,
+  type OAuthTransaction,
+} from "./oauthTransaction.js";
+import {
+  failureRedirect,
+  safeAuthorizationUrl,
+  safeReturnPath,
+  signInResultRedirect,
+  successRedirect,
+  type SignInResult,
+} from "./returnTo.js";
 import {
   generateSessionToken,
   hashSessionToken,
@@ -112,7 +124,19 @@ async function dispatch(ctx: Dispatch): Promise<void> {
   const signIn = /^\/auth\/signin\/([a-z][a-z0-9]{0,31})$/.exec(path);
   if (signIn) {
     if (method !== "POST") return methodNotAllowed(res, "POST");
-    return beginSignIn(ctx, signIn[1] ?? "");
+    return beginOAuth(ctx, signIn[1] ?? "", "signin");
+  }
+
+  const link = /^\/auth\/link\/([a-z][a-z0-9]{0,31})$/.exec(path);
+  if (link) {
+    if (method !== "POST") return methodNotAllowed(res, "POST");
+    return beginOAuth(ctx, link[1] ?? "", "link");
+  }
+
+  const unlink = /^\/auth\/unlink\/([a-z][a-z0-9]{0,31})$/.exec(path);
+  if (unlink) {
+    if (method !== "POST") return methodNotAllowed(res, "POST");
+    return unlinkProvider(ctx, unlink[1] ?? "");
   }
 
   const callback = /^\/auth\/callback\/([a-z][a-z0-9]{0,31})$/.exec(path);
@@ -180,7 +204,7 @@ async function signOut(ctx: Dispatch): Promise<void> {
   sendJson(ctx.res, 200, { ok: true }, [clearSessionCookie(ctx.policy)]);
 }
 
-async function beginSignIn(ctx: Dispatch, providerId: string): Promise<void> {
+async function beginOAuth(ctx: Dispatch, providerId: string, intent: OAuthIntent): Promise<void> {
   const cookies = readCookies(headerValue(ctx.req.headers.cookie));
   if (!csrfOk(ctx.req, cookies)) {
     sendJson(ctx.res, 403, { error: "csrf" }, []);
@@ -195,9 +219,27 @@ async function beginSignIn(ctx: Dispatch, providerId: string): Promise<void> {
     sendJson(ctx.res, 501, { error: "protocol_not_enabled" }, []);
     return;
   }
+
+  let sessionId: string | null = null;
+  const outgoing: string[] = [];
+  if (intent === "link") {
+    const resolved = await resolveSession(ctx, cookies);
+    if (resolved.clear) outgoing.push(clearSessionCookie(ctx.policy));
+    if (!resolved.session) {
+      sendJson(ctx.res, 401, { error: "unauthenticated" }, outgoing);
+      return;
+    }
+    sessionId = resolved.session.record.id;
+    if (resolved.session.setCookie) {
+      outgoing.push(
+        sessionCookie(resolved.session.token, resolved.session.record.expiresAt, ctx.now(), ctx.policy),
+      );
+    }
+  }
+
   const body = await readJsonObject(ctx.req);
   if (!body) {
-    sendJson(ctx.res, 400, { error: "invalid_body" }, []);
+    sendJson(ctx.res, 400, { error: "invalid_body" }, outgoing);
     return;
   }
   const redirectUri = callbackUrl(ctx.config.baseUrl, provider.id);
@@ -210,26 +252,29 @@ async function beginSignIn(ctx: Dispatch, providerId: string): Promise<void> {
       provider: provider.id,
       reason: failureReason(err),
     });
-    sendJson(ctx.res, 500, { error: "auth_start_failed" }, []);
+    sendJson(ctx.res, 500, { error: "auth_start_failed" }, outgoing);
     return;
   }
-  const transaction = {
-    v: 1 as const,
+  const transaction: OAuthTransaction = {
+    v: 1,
     provider: provider.id,
     state: started.state,
     codeVerifier: started.codeVerifier,
     returnTo: safeReturnPath(body.returnTo),
+    intent,
+    sessionId,
   };
   if (!decodeOAuthTransaction(encodeOAuthTransaction(transaction))) {
-    sendJson(ctx.res, 500, { error: "auth_start_failed" }, []);
+    sendJson(ctx.res, 500, { error: "auth_start_failed" }, outgoing);
     return;
   }
   const authorizationUrl = safeAuthorizationUrl(started.authorizationUrl);
   if (!authorizationUrl) {
-    sendJson(ctx.res, 500, { error: "auth_start_failed" }, []);
+    sendJson(ctx.res, 500, { error: "auth_start_failed" }, outgoing);
     return;
   }
-  sendJson(ctx.res, 200, { authorizationUrl }, [oauthCookie(encodeOAuthTransaction(transaction), ctx.policy)]);
+  outgoing.push(oauthCookie(encodeOAuthTransaction(transaction), ctx.policy));
+  sendJson(ctx.res, 200, { authorizationUrl }, outgoing);
 }
 
 async function finishSignIn(ctx: Dispatch, providerId: string): Promise<void> {
@@ -237,16 +282,18 @@ async function finishSignIn(ctx: Dispatch, providerId: string): Promise<void> {
   const transaction = decodeOAuthTransaction(cookies.get(OAUTH_COOKIE));
   const provider = findProvider(ctx.config.providers, providerId);
   const returnTo = transaction?.returnTo ?? "/";
-  const fail = () => {
-    redirect(ctx.res, failureRedirect(returnTo), [clearOauthCookie(ctx.policy)]);
+  const fail = (result: SignInResult = "failed") => {
+    redirect(ctx.res, result === "failed" ? failureRedirect(returnTo) : signInResultRedirect(returnTo, result), [
+      clearOauthCookie(ctx.policy),
+    ]);
   };
 
   if (!provider || provider.protocol !== "oauth2" || !ctx.config.baseUrl || !transaction) {
-    fail();
+    fail(transaction?.intent === "link" ? "link-failed" : "failed");
     return;
   }
   if (transaction.provider !== provider.id || !tokensMatch(transaction.state, ctx.url.searchParams.get("state") ?? undefined)) {
-    fail();
+    fail(transaction.intent === "link" ? "link-failed" : "failed");
     return;
   }
   if (ctx.url.searchParams.has("error")) {
@@ -255,12 +302,17 @@ async function finishSignIn(ctx: Dispatch, providerId: string): Promise<void> {
       provider: provider.id,
       reason: failureReason({ code: ctx.url.searchParams.get("error") }),
     });
-    fail();
+    fail(transaction.intent === "link" ? "link-failed" : "failed");
     return;
   }
   const code = ctx.url.searchParams.get("code");
   if (!code || code.length > 512) {
-    fail();
+    fail(transaction.intent === "link" ? "link-failed" : "failed");
+    return;
+  }
+
+  if (transaction.intent === "link") {
+    await completeLink(ctx, provider, transaction, code);
     return;
   }
 
@@ -295,6 +347,98 @@ async function finishSignIn(ctx: Dispatch, providerId: string): Promise<void> {
     });
     fail();
   }
+}
+
+async function completeLink(
+  ctx: Dispatch,
+  provider: SiteOAuth2Provider,
+  transaction: OAuthTransaction,
+  code: string,
+): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  const resolved = await resolveSession(ctx, cookies);
+  const outgoing = [clearOauthCookie(ctx.policy)];
+  if (resolved.clear) outgoing.push(clearSessionCookie(ctx.policy));
+  else if (resolved.session?.setCookie) {
+    outgoing.push(
+      sessionCookie(resolved.session.token, resolved.session.record.expiresAt, ctx.now(), ctx.policy),
+    );
+  }
+  const fail = (result: SignInResult) => {
+    redirect(ctx.res, signInResultRedirect(transaction.returnTo, result), outgoing);
+  };
+
+  if (
+    !resolved.session ||
+    !transaction.sessionId ||
+    !tokensMatch(resolved.session.record.id, transaction.sessionId)
+  ) {
+    ctx.log.warn({ msg: "site_auth_link_refused", provider: provider.id, reason: "session_mismatch" });
+    fail("link-failed");
+    return;
+  }
+
+  if (!ctx.config.baseUrl) {
+    fail("link-failed");
+    return;
+  }
+
+  try {
+    const profile = await provider.complete({
+      code,
+      codeVerifier: transaction.codeVerifier,
+      redirectUri: callbackUrl(ctx.config.baseUrl, provider.id),
+    });
+    const result = await linkSiteIdentity(ctx.repository, resolved.session.record.userId, {
+      provider: provider.id,
+      providerUserId: profile.providerUserId,
+      displayName: profile.displayName,
+    });
+    if (result.status === "owned_by_other") {
+      ctx.log.info({ msg: "site_auth_link_refused", provider: provider.id, reason: "owned_by_other" });
+      fail("link-owned");
+      return;
+    }
+    if (result.status === "provider_already_linked") {
+      ctx.log.info({
+        msg: "site_auth_link_refused",
+        provider: provider.id,
+        reason: "provider_already_linked",
+      });
+      fail("link-present");
+      return;
+    }
+    ctx.log.info({ msg: "site_auth_linked", provider: provider.id, result: result.status });
+    redirect(ctx.res, signInResultRedirect(transaction.returnTo, "linked"), outgoing);
+  } catch (err) {
+    ctx.log.warn({
+      msg: "site_auth_callback_failed",
+      provider: provider.id,
+      reason: failureReason(err),
+    });
+    fail("link-failed");
+  }
+}
+
+async function unlinkProvider(ctx: Dispatch, providerId: string): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  if (!csrfOk(ctx.req, cookies)) {
+    sendJson(ctx.res, 403, { error: "csrf" }, []);
+    return;
+  }
+  const auth = await authenticated(ctx, cookies);
+  if (!auth) return;
+  const result = await unlinkSiteIdentity(ctx.repository, auth.userId, providerId);
+  if (result.status === "unlinked") {
+    ctx.log.info({ msg: "site_identity_unlinked", provider: providerId });
+    sendJson(ctx.res, 200, { ok: true, siteUser: result.siteUser }, auth.outgoing);
+    return;
+  }
+  if (result.status === "last_identity") {
+    sendJson(ctx.res, 409, { error: "last_identity" }, auth.outgoing);
+    return;
+  }
+  sendJson(ctx.res, 404, { error: "not_linked" }, auth.outgoing);
 }
 
 async function resolveSession(

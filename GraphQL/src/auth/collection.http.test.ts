@@ -65,6 +65,9 @@ function memoryAuth(): AuthStore {
     async findIdentity() {
       return null;
     },
+    async listIdentities(userId) {
+      return identities.filter((row) => row.userId === userId);
+    },
     async createUserWithIdentity(input) {
       const row: StoredIdentity = {
         id: "identity",
@@ -76,7 +79,13 @@ function memoryAuth(): AuthStore {
       identities.push(row);
       return row;
     },
+    async createIdentityForUser() {
+      throw new Error("not_used");
+    },
     async updateIdentityDisplayName() {},
+    async deleteIdentityPreservingLast() {
+      return "missing";
+    },
     async createSession(input) {
       sessions.set(input.id, { ...input });
     },

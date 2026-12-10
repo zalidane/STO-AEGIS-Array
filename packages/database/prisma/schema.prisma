@@ -477,6 +477,8 @@ model SiteIdentity {
   user           SiteUser @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerUserId])
+  // One identity per provider on a site user. Discord and Google can both be linked; two of the same provider cannot.
+  @@unique([userId, provider])
   @@index([userId])
 }
 

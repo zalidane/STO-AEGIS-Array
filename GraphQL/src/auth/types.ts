@@ -73,10 +73,23 @@ export type NewIdentity = {
   displayName: string | null;
 };
 
+export type IdentityRemoval = "deleted" | "last_identity" | "missing";
+
 export interface SiteAuthRepository {
   findIdentity(provider: string, providerUserId: string): Promise<StoredIdentity | null>;
+  listIdentities(userId: string): Promise<StoredIdentity[]>;
   createUserWithIdentity(input: NewIdentity): Promise<StoredIdentity>;
+  /** Attaches an identity to an existing site user. Does not create a site user. */
+  createIdentityForUser(userId: string, input: NewIdentity): Promise<StoredIdentity>;
   updateIdentityDisplayName(id: string, displayName: string): Promise<void>;
+  /**
+   * Deletes one identity only when that site user still has another.
+   * Does not delete the site user, sessions, or the collection.
+   */
+  deleteIdentityPreservingLast(input: {
+    userId: string;
+    identityId: string;
+  }): Promise<IdentityRemoval>;
   createSession(input: { id: string; userId: string; expiresAt: Date }): Promise<void>;
   findSession(id: string): Promise<SessionRecord | null>;
   updateSessionExpiry(id: string, expiresAt: Date): Promise<void>;

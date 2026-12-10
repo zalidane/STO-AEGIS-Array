@@ -24,6 +24,14 @@ export function createPrismaSiteAuthRepository(prisma: PrismaClient): SiteAuthRe
       return row ? toStoredIdentity(row) : null;
     },
 
+    async listIdentities(userId) {
+      const rows = await prisma.siteIdentity.findMany({
+        where: { userId },
+        orderBy: { createdAt: "asc" },
+      });
+      return rows.map(toStoredIdentity);
+    },
+
     async createUserWithIdentity(input: NewIdentity) {
       try {
         const user = await prisma.siteUser.create({
@@ -47,8 +55,38 @@ export function createPrismaSiteAuthRepository(prisma: PrismaClient): SiteAuthRe
       }
     },
 
+    async createIdentityForUser(userId, input) {
+      try {
+        const row = await prisma.siteIdentity.create({
+          data: {
+            userId,
+            provider: input.provider,
+            providerUserId: input.providerUserId,
+            displayName: input.displayName,
+          },
+        });
+        return toStoredIdentity(row);
+      } catch (err) {
+        if (isUniqueConstraintError(err)) throw new IdentityConflictError();
+        throw err;
+      }
+    },
+
     async updateIdentityDisplayName(id, displayName) {
       await prisma.siteIdentity.update({ where: { id }, data: { displayName } });
+    },
+
+    async deleteIdentityPreservingLast({ userId, identityId }) {
+      return prisma.$transaction(async (tx) => {
+        const identities = await tx.siteIdentity.findMany({
+          where: { userId },
+          select: { id: true },
+        });
+        if (!identities.some((row) => row.id === identityId)) return "missing" as const;
+        if (identities.length < 2) return "last_identity" as const;
+        await tx.siteIdentity.delete({ where: { id: identityId } });
+        return "deleted" as const;
+      });
     },
 
     async createSession(input) {
