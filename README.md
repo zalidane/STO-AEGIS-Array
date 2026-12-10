@@ -16,12 +16,12 @@ STO-AEGIS-Array/
 ├── Extractor/             # STOWiki Cargo extract + PostgreSQL import
 ├── GraphQL/               # GraphQL Yoga API (@sto-aegis/graphql)
 ├── VueUI/                 # Vue 3 + Vuetify catalog, collection, and loadout builder
-├── docs/                  # Railway database, image hosting, Cloudflare runbooks
+├── docs/                  # Railway database, image hosting, Cloudflare, site sign-in
 ├── package.json           # npm workspaces root
 └── .env                   # DATABASE_URL, STOWiki contact, R2 sync keys (local, gitignored)
 ```
 
-Requires **Node.js 20+**. VueUI’s Vite toolchain prefers Node 22.18+ or 24.12+.
+Requires **Node.js 20+** (the root `engines` field). VueUI’s `package.json` `engines` field requires `^22.18.0 || >=24.12.0`.
 
 ## Setup
 
@@ -52,7 +52,7 @@ npm run dev:vue              # http://localhost:5173
 
 Set `VITE_GRAPHQL_URL` only when the API is not at `http://localhost:4000/graphql`.
 
-Optional site sign-in (Discord and Google) is off until its env vars are set. The Vite dev server proxies `/auth` to GraphQL so the session cookie stays on `localhost`. Setup: [docs/site-sign-in.md](docs/site-sign-in.md).
+Optional site sign-in (Discord and Google) is off until its env vars are set. The Vite dev server proxies `/auth` to GraphQL so the session cookie stays on `localhost`. A signed-in site user can link the other configured provider from **Sign-in methods** so either sign-in opens the same saved collection. That uses the same variables; there is no linking secret. Microsoft, Steam, and Epic sign-in are not implemented, and there is no read-only collection share link. Setup: [docs/site-sign-in.md](docs/site-sign-in.md).
 
 `VITE_DISCORD_URL` and `VITE_RAILWAY_REFERRAL_CODE` are optional VueUI build-time variables (same `VITE_` inlining as the API URL). Leave the Discord variable unset to keep `https://discord.gg/2jTgb9HnY`. Leave the referral code unset to hide the footer "Hosted on Railway" link. When the code is set, that link is `https://railway.com?referralCode=<code>`. On Railway, set both on the **VueUI** service. See [`.env.example`](.env.example).
 
@@ -164,10 +164,10 @@ Project **STO-AEGIS-Array** (region `sfo`) has three services: `GraphQL`, `VueUI
 
 - **Build command:** `npm install && npm run generate -w @sto-aegis/database`
 - **Watch paths:** `/GraphQL/**`, `/packages/database/**`, `/Extractor/**`, `/package.json`, `/package-lock.json`
-- **Pre-deploy command:** `npm run railway:predeploy` (timeout `900` s). Waits for the database, runs `prisma migrate deploy` (including the additive `SiteUser` / `SiteIdentity` / `SiteSession` migration and the additive `SiteCollection` migration), then imports changed committed JSON over the private network. A failed import stops the deploy.
+- **Pre-deploy command:** `npm run railway:predeploy` (timeout `900` s). Waits for the database, runs `prisma migrate deploy` (the additive `SiteUser` / `SiteIdentity` / `SiteSession` migration, the additive `SiteCollection` migration, and `20261209120000_site_identity_one_provider`, a unique index so one site user can link Discord and Google but not two identities for the same provider), then imports changed committed JSON over the private network. A failed import stops the deploy. Linking does not add a variable or a new command.
 - **Start command:** `npm run migrate:deploy -w @sto-aegis/database && npm run start -w @sto-aegis/graphql` (the migrate step is now redundant with pre-deploy and can be dropped)
 - **Healthcheck:** `/graphql`
-- **Variables:** `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, `STOWIKI_CONTACT`. Optional site sign-in (all on this service, not VueUI): `AUTH_BASE_URL` = `https://aegisarray.com`, plus `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. Missing provider vars hide that button; missing all of them hides Sign in. No session secret. Details and the OAuth redirect URIs: [docs/site-sign-in.md](docs/site-sign-in.md).
+- **Variables:** `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, `STOWIKI_CONTACT`. Optional site sign-in (all on this service, not VueUI): `AUTH_BASE_URL` = `https://aegisarray.com`, plus `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. A provider is listed only when both its client id and secret are set. If none are set, or `AUTH_BASE_URL` is missing on a hosted deploy, Sign in is hidden. Linking uses these same variables. No session secret. Details and the OAuth redirect URIs: [docs/site-sign-in.md](docs/site-sign-in.md).
 - **Domain:** `sto-aegis-array-production.up.railway.app`
 
 How the deploy-time import works, log lines to ignore, PC access, backups, and restore: [docs/railway-private-db.md](docs/railway-private-db.md).
@@ -190,7 +190,7 @@ Cloudflare cache and WAF rules for the site: [docs/cloudflare-hardening.md](docs
 
 ### Postgres
 
-Railway's Postgres 18 template, in the same project, reachable only on the private network (`postgres.railway.internal`); it has no TCP proxy. Saved builds live here; catalog tables are rebuilt from the committed JSON on each GraphQL deploy. Production was moved here from a separate project on Nov 22, 2026.
+Railway's Postgres 18 template, in the same project, reachable only on the private network (`postgres.railway.internal`); it has no TCP proxy. Saved builds, site users, linked identities, sessions, and saved collections live here. Catalog tables are rebuilt from the committed JSON on each GraphQL deploy. Production was moved here from a separate project on Nov 22, 2026.
 
 ## License
 

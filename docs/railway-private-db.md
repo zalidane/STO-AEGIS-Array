@@ -45,7 +45,11 @@ image, inside the private network:
 1. `db:wait` – `packages/database/scripts/waitForDb.cjs` retries `SELECT 1`
    (15 × 2 s; `DB_WAIT_ATTEMPTS` / `DB_WAIT_INTERVAL_MS` override). It logs the
    host only, never the URL.
-2. `db:migrate` – `prisma migrate deploy`.
+2. `db:migrate` – `prisma migrate deploy` applies every migration not yet
+   recorded. That set includes the site-sign-in tables, `SiteCollection`, and
+   `20261209120000_site_identity_one_provider` (unique on
+   `SiteIdentity (userId, provider)` so one site user can link Discord and
+   Google). No separate linking command.
 3. `import:deploy` – `tsx src/main.ts import --deploy` in `Extractor/`:
    - uses only the platform `DATABASE_URL` (no `.env` files);
    - stores per-table hashes in the `ImportState` table, because the
@@ -57,17 +61,24 @@ image, inside the private network:
      previous GraphQL version keeps serving.
 
 GraphQL's watch paths include `/Extractor/**`, so pushing new JSON redeploys
-GraphQL and imports it before the new version goes live. A full import of the
-current data takes about 10 s; a deploy with unchanged JSON about 2 s.
+GraphQL and imports it before the new version goes live. On November 22, 2026
+a full import took about 10 s and an unchanged deploy about 2 s. That timing
+was not remeasured. An unchanged deploy's summary counts the 11 Cargo tables
+in `IMPORT_ORDER` (`Import summary: 0 imported, 11 unchanged, 0 failed`).
+`ShipExperimentalWeapons` is hashed beside those tables and is not one of the 11.
 
 ### Reading the pre-deploy log
 
 - Lines Railway shows in red as `error` are often just stderr: npm's
   `--omit=dev` config warning and Prisma's "update available" notice. They are
   harmless. A real failure ends with `Import failed for: …` or a non-zero exit.
-- `StarshipTraits: JSON has 386 rows but database has 384` and
-  `SetBonus: JSON has 7 rows but database has 6` are expected. Some rows share
-  a name and collapse into one database row on upsert. This predates the move.
+- A line such as `StarshipTraits: JSON has N rows but database has fewer` can
+  be expected. Some Cargo rows share a name and collapse into one database row
+  on upsert. The November 22, 2026 log cited StarshipTraits 386 vs 384 and
+  SetBonus 7 vs 6. Those counts are not the current files: committed
+  `StarshipTraits.json` has 370 rows and `SetBonus.json` has 2. Set-bonus
+  supplements can add rows the JSON does not have. The live database counts
+  were not rechecked for this note.
 - Healthy steady state:
   `Import summary: 0 imported, 11 unchanged, 0 failed`.
 
@@ -133,19 +144,28 @@ pg_restore --clean --if-exists --no-owner --no-acl --dbname "<PUBLIC_URL>" sto.d
 
 Catalog tables are rebuilt from the committed JSON on every deploy, so the
 tables that matter in a restore are the user data: `Build`, `BuildFeatured`,
-`BuildFill`, plus `CatalogSupplement`. Compare counts after a restore:
+`BuildFill`, `CatalogSupplement`, and the site-sign-in rows `SiteUser`,
+`SiteIdentity`, `SiteSession`, and `SiteCollection`. A session row is the
+SHA-256 of a cookie; the rows that must survive are the site user, its
+identities, and its collection. Compare counts after a restore:
 
 ```sql
 SELECT (SELECT count(*) FROM "Build") AS builds,
        (SELECT count(*) FROM "BuildFeatured") AS featured,
        (SELECT count(*) FROM "BuildFill") AS fills,
-       (SELECT count(*) FROM "CatalogSupplement") AS supplements;
+       (SELECT count(*) FROM "CatalogSupplement") AS supplements,
+       (SELECT count(*) FROM "SiteUser") AS site_users,
+       (SELECT count(*) FROM "SiteIdentity") AS identities,
+       (SELECT count(*) FROM "SiteCollection") AS collections;
 ```
 
 Also compare catalog **ids**, not only row counts. Builds and fills store wiki
-names, but a collection save from before the rebuild stored Ship and
-StarshipTrait ids. After a restore, these should match the dump, not a fresh
-import's 1..N order:
+names. Current collection entries store a wiki-name `catalogKey` (ships and
+starship traits by name; traits also type and environment; items also type),
+and loadouts store `shipKey` for the hull. Those keys win over the numeric id.
+A collection saved before the November 22, 2026 rebuild, and not yet repaired
+in the browser, still has Ship and StarshipTrait ids and no key. After a
+restore, these ids should match the dump, not a fresh import's 1..N order:
 
 ```sql
 SELECT id, name FROM "Ship" ORDER BY id LIMIT 5;

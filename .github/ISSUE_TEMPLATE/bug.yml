@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in the catalog, collection, builder, or share flow is wrong.
+description: Something in the catalog, collection, builds, pack simulator, sign-in, or share flow is wrong.
 title: "[Bug]: "
 body:
   - type: markdown
@@ -14,8 +14,11 @@ body:
       label: Area
       options:
         - Catalog (ships, items, traits, wiki data)
-        - Collection (accounts, captains, backup)
+        - Collection (accounts, captains, backup, server save)
+        - Builds (My Builds or Published)
         - Loadout builder
+        - Pack simulator
+        - Sign-in (Discord, Google, link, unlink, delete)
         - Share or Reddit export
         - Something else
     validations:
@@ -60,4 +63,5 @@ body:
       options:
         - label: This involves a shared build link
         - label: This involves collection backup or restore
+        - label: This involves site sign-in or a saved collection
         - label: I can attach a screenshot
