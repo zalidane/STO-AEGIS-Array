@@ -17,6 +17,11 @@ with a multi-day `Age`, so the [Image host](#image-host) Cache Rule works.
 Check with GET, not `curl -I`: Cloudflare reports HEAD requests as `DYNAMIC`
 even when the object is cached.
 
+Rechecked Dec 10, 2026: `/notifications/.env` is still 403. `/` still sends
+`max-age=0`, `CDN-Cache-Control: no-store`, and `cf-cache-status: DYNAMIC`.
+`www.aegisarray.com` returns 301 to `https://aegisarray.com/`.
+`GET /auth/providers` is `DYNAMIC` with `Cache-Control: private, no-store`.
+
 ## Free plan limits
 
 | Feature | Free plan |

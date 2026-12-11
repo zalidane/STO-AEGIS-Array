@@ -25,7 +25,7 @@ Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL sche
 | GET | `/auth/me` | Current site user, or `null`. |
 | POST | `/auth/signin/:provider` | CSRF-protected start. Returns the provider authorization URL. Signed out, a new provider id still creates its own site user. |
 | POST | `/auth/link/:provider` | Session and CSRF. Starts a link bound to that session. Same callback URL as sign-in. |
-| POST | `/auth/unlink/:provider` | Session and CSRF. Removes one identity when another remains. `409` `last_identity` for the last one. |
+| POST | `/auth/unlink/:provider` | Session and CSRF. Removes one identity when another remains. `409` `last_identity` for the last one. `404` `not_linked` when that provider is not on this site user. |
 | GET | `/auth/callback/:provider` | PKCE + `state` check. Sign-in sets the session cookie. A link keeps the current session. |
 | POST | `/auth/signout` | CSRF-protected. Deletes the session row. |
 | GET | `/auth/collection` | Signed-in site user's collection, or `null`. |
@@ -37,7 +37,7 @@ Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL sche
 ```text
 GraphQL/src/
 ├── server.ts             # Yoga HTTP server; /auth is handled before Yoga
-├── auth/                 # Site sign-in (Discord, Google, sessions, CSRF)
+├── auth/                 # Site sign-in (Discord, Google, link/unlink, sessions, CSRF)
 ├── schema/               # SDL (*.graphql), merged at startup
 ├── resolvers/            # Query + type resolvers
 └── logic/                # Search ranking, HTML decode, ship names, shared builds, STO news, request logging
@@ -74,8 +74,8 @@ Node’s test runner, from the repo root:
 npm run test:graphql
 ```
 
-Logic lives in `src/logic/*.ts` with colocated `*.test.ts` files.
+That script runs `src/logic/**/*.test.ts` and `src/auth/**/*.test.ts`.
 
 ## Deploy
 
-Railway service `GraphQL` (settings in the dashboard, no `railway.toml`). The pre-deploy command `npm run railway:predeploy` waits for Postgres, migrates, and imports changed committed JSON over the private network; the start command runs this package with `tsx` on `PORT` (Railway routes port 8080). `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`. Public URL: `https://sto-aegis-array-production.up.railway.app/graphql`. Details: [docs/railway-private-db.md](../docs/railway-private-db.md) and the [monorepo README](../README.md#railway-shared-monorepo).
+Railway service `GraphQL` (settings in the dashboard, no `railway.toml`). The pre-deploy command `npm run railway:predeploy` waits for Postgres, runs `prisma migrate deploy` (including `20261209120000_site_identity_one_provider`, the unique index that lets one site user link Discord and Google), and imports changed committed JSON over the private network. Linking adds no environment variable. Only Discord and Google are registered; Microsoft, Steam, and Epic are not. The monorepo README records the dashboard start command as `npm run migrate:deploy -w @sto-aegis/database && npm run start -w @sto-aegis/graphql`. The migrate prefix is redundant with pre-deploy. That dashboard string was not re-read for this note (there is no `railway.toml`). `npm run start` runs this package with `tsx` on `PORT` (Railway routes port 8080). `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`. Public URL: `https://sto-aegis-array-production.up.railway.app/graphql` (GET returned 200 on Dec 10, 2026). Details: [docs/railway-private-db.md](../docs/railway-private-db.md) and the [monorepo README](../README.md#railway-shared-monorepo).

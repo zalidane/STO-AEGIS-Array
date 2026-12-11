@@ -14,11 +14,14 @@ R2 is the complete copy.
 
 Checked Nov 22, 2026: a sample object returns 200 with `image/png`, the sync's
 `Cache-Control`, and the `X-Image-Credit` header; a foreign Referer gets 403
-(hotlink rule active). GET requests return `cf-cache-status: HIT` with a
-multi-day `Age`, so the "Cache image host" rule in
-[cloudflare-hardening.md](cloudflare-hardening.md) is caching. Test with GET
-(`curl -s -o /dev/null -D - <url>`), not `curl -I`: HEAD requests always show
-`DYNAMIC`.
+(hotlink rule active). That check also saw `cf-cache-status: HIT` with a
+multi-day `Age`. Rechecked Dec 10, 2026: the same ship render still returned
+200, `image/png`, the sync `Cache-Control`, and `X-Image-Credit`; a foreign
+Referer returned 403. The first GET was `MISS` and the next GET was `HIT`
+with a short `Age`, so the edge that answered was cold. The "Cache image
+host" rule in [cloudflare-hardening.md](cloudflare-hardening.md) is still
+caching. Test with GET (`curl -s -o /dev/null -D - <url>`), not `curl -I`:
+HEAD requests always show `DYNAMIC`.
 
 Object keys match the path after `/images`:
 

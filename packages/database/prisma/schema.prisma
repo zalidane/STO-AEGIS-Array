@@ -454,9 +454,11 @@ model ImportState {
 }
 
 /**
- * Optional site sign-in. Not an STO game account (those stay in the browser).
- * One site user can have many provider identities. Never merge identities by
- * email: email is not a column.
+ * Optional site sign-in. Not an STO game account.
+ * Game accounts, captains, and loadouts live in the collection document:
+ * localStorage when signed out, and SiteCollection when that site user saves.
+ * One site user can link one identity per provider (Discord and Google today).
+ * Never merge identities by email: email is not a column.
  */
 model SiteUser {
   id         String          @id @default(uuid())

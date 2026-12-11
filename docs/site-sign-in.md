@@ -8,7 +8,7 @@ Phases 1 and 2 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/
 
 - Discord OAuth 2.0 and Google OIDC, both authorization-code with PKCE and a `state` check.
 - Server-side sessions. The cookie is `httpOnly`, `SameSite=Lax`, and `Secure` when the public origin is `https`. It has no `Domain` attribute, so the browser binds it to the host that served it (`aegisarray.com` in production).
-- CSRF protection on sign-in, link, unlink, and sign-out (`X-CSRF-Token` must match an `httpOnly` cookie). Nothing is stored in `localStorage`.
+- CSRF protection on sign-in, link, unlink, sign-out, collection saves, and delete sign-in (`X-CSRF-Token` must match an `httpOnly` cookie). Nothing is stored in `localStorage`.
 - `GET /auth/me` returns the display name and linked providers. Provider user ids and email are not returned. Email is not stored. Identities are never merged by email.
 - While signed in, **Sign-in methods** can link another configured provider to this site user, so either sign-in opens the same saved collection. An identity that already belongs to a different site user is not attached, and neither collection is changed. Unlink removes one sign-in only when another remains. Delete sign-in is still the full removal.
 - Signed out, the app bar has one **Sign in** button. It opens a dialog that lists every provider `GET /auth/providers` returns, so a later provider shows up without a layout change. A provider is listed only when its client id and secret are set. If none are configured, or `AUTH_BASE_URL` is missing on a hosted deploy, that button is hidden and the API still starts. Privacy and Terms live in that dialog (they open in a new tab) and in the page footer.
@@ -50,9 +50,9 @@ The Vite dev server and `vite preview` (the VueUI start command on Railway) prox
 
 Catalog GraphQL stays on `VITE_GRAPHQL_URL`. It does not receive the session cookie. `me` is `GET /auth/me` on the site origin for that reason.
 
-`/auth` responses send `Cache-Control: private, no-store` and `CDN-Cache-Control: no-store`. The Vue preview host applies the same headers, including on the proxied response. Confirm after deploy that `https://aegisarray.com/auth/providers` is not edge-cached (`cf-cache-status` is `DYNAMIC` or `BYPASS`).
+`/auth` responses send `Cache-Control: private, no-store` and `CDN-Cache-Control: no-store`. The Vue preview host applies the same headers, including on the proxied response. `https://aegisarray.com/auth/providers` should not be edge-cached (`cf-cache-status` is `DYNAMIC` or `BYPASS`). Checked Dec 10, 2026: that GET was `DYNAMIC` with `private, no-store`, and the provider list was `discord` and `google`.
 
-`www.aegisarray.com` is a different host, so a host-only cookie set on the apex is not sent there. OAuth always redirects back to `AUTH_BASE_URL` (the apex). The separate Cloudflare redirect of `www` to the apex is still worth doing; it is not part of this change.
+`www.aegisarray.com` is a different host, so a host-only cookie set on the apex is not sent there. OAuth always redirects back to `AUTH_BASE_URL` (the apex). Cloudflare already redirects `www.aegisarray.com` to `https://aegisarray.com/` (301, checked Dec 10, 2026).
 
 ## Railway variables
 
@@ -68,7 +68,7 @@ Do not commit real secrets. Set these on the **GraphQL** service (Settings → V
 
 There is no session secret. The cookie value is a random token; Postgres stores only its SHA-256 hex as `SiteSession.id`.
 
-The **VueUI** service does not get client secrets. It already has `VITE_GRAPHQL_URL`. The proxy reads that at **process** start (`vite preview`), not only at build time, so the existing variable is enough. Redeploy VueUI so the new proxy is in the running server.
+The **VueUI** service does not get client secrets. It already has `VITE_GRAPHQL_URL`. The proxy reads that at **process** start (`vite preview`), not only at build time. Change that variable and restart VueUI so the hop follows the new origin. Sign-in and linking add no VueUI secret.
 
 Locally, put the same names in the repo-root `.env` (gitignored). Leave them unset to hide sign-in. The GraphQL process loads that file without overriding variables already in the environment.
 
@@ -135,7 +135,7 @@ The browser still talks only to its own origin. These routes are under `/auth`, 
 | PUT | `/auth/collection` | Session and `X-CSRF-Token`. Body `{ "payload", "formatVersion", "expectedVersion" }`. `expectedVersion: 0` creates version 1 when no row exists. A mismatch returns `409` `{ "error": "conflict", "collection" }` and does not write. A collection that still needs the pre-2026-11-22 catalog repair returns `422` `{ "error": "remap_pending" }` and does not write. |
 | POST | `/auth/delete` | Session and CSRF. Body `{ "confirm": "delete-site-user" }`. Deletes that site user (identities, sessions, and collection cascade) and clears the session cookie. |
 
-`payload` is the collection document (`CollectionState`), the same object that sits in the `collection` field of a backup file. `formatVersion` is that backup's format version (currently 2). `version` is only the concurrency counter.
+`payload` is the collection document (`CollectionState`), the same object that sits in the `collection` field of a backup file. `formatVersion` is that backup's format version (currently 2). `version` is only the concurrency counter. Entries store a wiki-name `catalogKey` (ships and starship traits by name; traits also type and environment; items also type). Loadout hulls store `shipKey`. Those keys win over the numeric catalog id. A save from before the November 22, 2026 id rebuild that has not been repaired still has ids and no key, which is the `remap_pending` case above.
 
 On sign-in the site compares this browser with the server copy and does not overwrite either one silently:
 
@@ -151,7 +151,7 @@ Run the collection repair in **each browser** that still has a pre-November 22, 
 
 ## Privacy policy and terms URLs
 
-After this deploys, paste these URLs into the provider consoles. Google requires a privacy policy URL before the consent screen can be published past Testing.
+These pages are on the site (`/privacy` and `/terms` both returned 200 on Dec 10, 2026). Paste the URLs into the provider consoles if they are not set there. Google requires a privacy policy URL before the consent screen can be published past Testing.
 
 | | URL |
 | --- | --- |
@@ -161,4 +161,9 @@ After this deploys, paste these URLs into the provider consoles. Google requires
 - Google Cloud Console → OAuth consent screen → App domain: Privacy policy, and Terms of service if you fill that field.
 - Discord Developer Portal → the application → Privacy Policy URL and Terms of Service URL.
 
-The pages are a plain-language draft. Discord and the GitHub repo are the contact paths on the privacy page. No new Railway variable is required for either page.
+The pages are a plain-language draft. Discord and the GitHub repo are the contact paths on the privacy page. No new Railway variable is required for either page. Linking is described there: a signed-in site user can link the other provider, unlink one when another remains, and is not merged with a different site user that already holds that identity.
+
+## Not built
+
+- Microsoft, Steam, and Epic sign-in are not registered. There are no env vars for them. [Issue #141](https://github.com/zalidane/STO-AEGIS-Array/issues/141) tracks that work ([issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6) phases 3 and 5). The Sign in dialog and Sign-in methods list only providers `GET /auth/providers` returns, so a later provider does not need a new layout.
+- Read-only collection sharing is not built ([issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6) phase 4). There is no `CollectionShare` model. Shared `/b/:code` links are loadout snapshots, not a collection.
