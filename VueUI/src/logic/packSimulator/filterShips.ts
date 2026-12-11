@@ -1,11 +1,12 @@
 import { normalizeCatalogSearchText } from "@/utils/normalizeCatalogSearch";
-import { TIER_BY_ID, shipRewards, type PackReward } from "./data";
+import { TIER_BY_ID, shipRewards } from "./data";
+import type { RewardDefinition } from "./types";
 
 /** Filter pack ship rewards for the Configuration target picker. */
 export function filterPackTargetShips(
   query: unknown,
-  ships: readonly PackReward[] = shipRewards(),
-): PackReward[] {
+  ships: readonly RewardDefinition[] = shipRewards(),
+): RewardDefinition[] {
   const q = normalizeCatalogSearchText(query);
   if (!q) return [...ships];
 
