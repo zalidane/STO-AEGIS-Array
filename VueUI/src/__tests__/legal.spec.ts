@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DISCLAIMER } from "@/logic/attribution";
 import { DISCORD_URL, GITHUB_URL } from "@/logic/about";
+import { COLLECTION_SHARE_VISIBILITY_NOTE } from "@/logic/collection/collectionShareCopy";
 import {
   LEGAL_UPDATED_LABEL,
   PRIVACY_SECTIONS,
@@ -49,6 +50,7 @@ describe("privacy policy", () => {
     expect(text).toMatch(/share link/);
     expect(text).toMatch(/view-only share link/);
     expect(text).toMatch(/does not include the site user id/);
+    expect(text).toContain(COLLECTION_SHARE_VISIBILITY_NOTE);
     expect(text).toMatch(/collection share row/);
     expect(text).toContain(DISCORD_URL);
     expect(text).toContain(GITHUB_URL);

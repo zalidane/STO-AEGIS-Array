@@ -8,6 +8,7 @@ import {
   sharedCollectionUrl,
   type CollectionShareStatus,
 } from "@/logic/collection/collectionShareClient";
+import { COLLECTION_SHARE_VISIBILITY_NOTE } from "@/logic/collection/collectionShareCopy";
 import {
   currentSiteSession,
   SITE_SESSION_EVENT,
@@ -138,6 +139,7 @@ onBeforeUnmount(() => {
       ships, items, traits, and bind. It is off until you turn it on. The page
       does not show your sign-in name, provider, or email.
     </p>
+    <p class="collection-share__visibility">{{ COLLECTION_SHARE_VISIBILITY_NOTE }}</p>
 
     <p v-if="!signedIn" class="collection-share__signed-out">
       Sharing needs sign-in, because the collection has to be saved on the
@@ -202,6 +204,7 @@ onBeforeUnmount(() => {
 }
 
 .collection-share__lede,
+.collection-share__visibility,
 .collection-share__signed-out,
 .collection-share__status {
   margin: 0 0 0.7rem;

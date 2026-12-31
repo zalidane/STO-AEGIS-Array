@@ -4,6 +4,8 @@ Site users can connect an AI agent to `https://aegisarray.com/mcp`. The GraphQL 
 
 Catalog tools need no sign-in. Collection tools take a view-only share code or the full `/c/<code>` URL. There is no new sign-in flow in this phase.
 
+Anyone with the link can see captain names and STO game account nicknames. These are just labels the site user typed into AEGIS. They can be anything and don't have to match an STO handle.
+
 Connect instructions for site users: `/docs/mcp`.
 
 ## Is the shared collection live?
