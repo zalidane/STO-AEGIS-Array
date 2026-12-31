@@ -16,6 +16,10 @@ import { createSwObtainResolver } from "./SwObtain.js";
 import { createShipTypeResolver } from "./ShipType.js";
 import { createBuildResolver } from "./Build.js";
 import { createStoNewsResolver } from "./StoNews.js";
+import {
+  createCollectionShareResolver,
+  type CollectionShareResolverDeps,
+} from "./CollectionShare.js";
 
 type ResolverMap = Record<string, Record<string, unknown>>;
 
@@ -29,7 +33,10 @@ function mergeResolvers(...parts: ResolverMap[]): ResolverMap {
   return merged;
 }
 
-export function createResolvers(prisma: PrismaClient) {
+export function createResolvers(
+  prisma: PrismaClient,
+  shares?: CollectionShareResolverDeps,
+) {
   return wrapResolversWithHtmlDecode({
     ...scalarResolvers,
     ...mergeResolvers(
@@ -53,6 +60,7 @@ export function createResolvers(prisma: PrismaClient) {
       createShipTypeResolver(prisma),
       createBuildResolver(prisma),
       createStoNewsResolver(),
+      ...(shares ? [createCollectionShareResolver(shares)] : []),
     ),
   });
 }
@@ -73,4 +81,5 @@ export {
   createShipTypeResolver,
   createBuildResolver,
   createStoNewsResolver,
+  createCollectionShareResolver,
 };

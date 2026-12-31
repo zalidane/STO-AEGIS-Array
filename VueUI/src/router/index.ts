@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import Home from "@/views/Home.vue";
 import Search from "@/views/Search.vue";
 import Collection from "@/views/Collection.vue";
+import SharedCollection from "@/views/SharedCollection.vue";
 import Builds from "@/views/Builds.vue";
 import SharedBuild from "@/views/SharedBuild.vue";
 import Ships from "@/views/Ships.vue";
@@ -68,6 +69,12 @@ const router = createRouter({
       name: "shared-build",
       component: SharedBuild,
       meta: { breadcrumb: "Shared Build" },
+    },
+    {
+      path: "/c/:code",
+      name: "shared-collection",
+      component: SharedCollection,
+      meta: { breadcrumb: "Shared Collection" },
     },
     {
       path: "/search",

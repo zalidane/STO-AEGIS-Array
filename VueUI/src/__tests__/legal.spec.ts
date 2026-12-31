@@ -18,7 +18,7 @@ describe("privacy policy", () => {
 
   it("describes only the data this version of the site stores", () => {
     expect(PRIVACY_TITLE).toBe("Privacy Policy");
-    expect(LEGAL_UPDATED_LABEL).toBe("December 9, 2026");
+    expect(LEGAL_UPDATED_LABEL).toBe("December 31, 2026");
     expect(text).toContain(LEGAL_UPDATED_LABEL);
     expect(text).toMatch(/Discord/);
     expect(text).toMatch(/Google/);
@@ -47,6 +47,9 @@ describe("privacy policy", () => {
     expect(text).toMatch(/neither collection is changed/);
     expect(text).toMatch(/unlink one sign-in/i);
     expect(text).toMatch(/share link/);
+    expect(text).toMatch(/view-only share link/);
+    expect(text).toMatch(/does not include the site user id/);
+    expect(text).toMatch(/collection share row/);
     expect(text).toContain(DISCORD_URL);
     expect(text).toContain(GITHUB_URL);
     expect(text).not.toMatch(/privacy contact email/);
@@ -66,6 +69,7 @@ describe("terms of service", () => {
     expect(text).toMatch(/as-is/);
     expect(text).toMatch(/do not have to sign in/i);
     expect(text).toMatch(/does not combine two site users/);
+    expect(text).toMatch(/view-only collection link/);
     expect(text).toMatch(/backups/i);
     expect(text).toMatch(/Do not abuse the service/);
     expect(text).toMatch(/discontinue/);

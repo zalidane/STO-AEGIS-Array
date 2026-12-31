@@ -1,0 +1,14 @@
+"""
+Read-only collection opened by a share code. The payload is CollectionState
+with site-user identity fields stripped. Unknown or revoked codes are null.
+"""
+type SharedCollection {
+  publicCode: String!
+  formatVersion: Int!
+  updatedAt: DateTime!
+  payload: JSON!
+}
+
+extend type Query {
+  sharedCollection(code: String!): SharedCollection
+}

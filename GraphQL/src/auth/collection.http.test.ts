@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { describe, it } from "node:test";
 import { createMemorySiteCollectionRepository } from "./collectionRepository.js";
+import { createMemoryCollectionShareRepository } from "./collectionShareRepository.js";
 import { CSRF_COOKIE, SESSION_COOKIE } from "./cookies.js";
 import { createSiteAuthHandler } from "./http.js";
 import { toSiteUserView } from "./identity.js";
@@ -146,15 +147,18 @@ async function withServer(
     jar: Map<string, string>;
     auth: AuthStore;
     collections: ReturnType<typeof createMemorySiteCollectionRepository>;
+    shares: ReturnType<typeof createMemoryCollectionShareRepository>;
   }) => Promise<void>,
 ) {
   const auth = memoryAuth();
   const collections = createMemorySiteCollectionRepository();
+  const shares = createMemoryCollectionShareRepository();
   const jar = new Map<string, string>();
   const handler = createSiteAuthHandler({
     config: { baseUrl: "https://aegisarray.com", secureCookies: true, providers: [] },
     repository: auth.repository,
     collections,
+    shares,
     now: () => now,
     logger: silent,
   });
@@ -181,7 +185,7 @@ async function withServer(
     return response;
   };
   try {
-    await run({ call, jar, auth, collections });
+    await run({ call, jar, auth, collections, shares });
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
@@ -359,7 +363,7 @@ describe("site collection HTTP", () => {
   });
 
   it("deletes only the signed-in site user, identities, sessions, and collection", async () => {
-    await withServer(async ({ call, jar, auth, collections }) => {
+    await withServer(async ({ call, jar, auth, collections, shares }) => {
       const tokenA = "e".repeat(43);
       const tokenB = "f".repeat(43);
       plantUser(auth, "user-a", tokenA);
@@ -391,6 +395,7 @@ describe("site collection HTTP", () => {
       assert.equal(jar.has(SESSION_COOKIE), false);
       assert.equal(collections.rows.has("user-a"), false);
       assert.equal(collections.rows.has("user-b"), true);
+      assert.equal(shares.rows.some((row) => row.userId === "user-a"), false);
       assert.equal([...auth.sessions.values()].some((row) => row.userId === "user-a"), false);
       assert.equal(auth.identities.some((row) => row.userId === "user-a"), false);
 

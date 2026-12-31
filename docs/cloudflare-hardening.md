@@ -152,7 +152,11 @@ an object whose size and MD5 are unchanged. Respect origin leaves
 
 HTML is not in these rules. The origin sends `CDN-Cache-Control: no-store`
 for the shell, so Cloudflare does not edge-cache `index.html` or SPA routes
-such as `/ships`.
+such as `/ships` or a view-only collection page `/c/:code`. The GraphQL
+`sharedCollection` query also sends `Cache-Control: private, no-store` and
+`CDN-Cache-Control: no-store`, so a revoked code cannot keep opening a cached
+copy. Catalog GraphQL is a different host from `aegisarray.com`; do not add a
+Cache Everything rule for `/graphql`.
 
 ## 4. Check
 

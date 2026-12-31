@@ -12,6 +12,7 @@ import {
 import AppBreadcrumbs from "@/components/shared/AppBreadcrumbs.vue";
 import CollectToggle from "@/components/collection/CollectToggle.vue";
 import CollectionBackup from "@/components/collection/CollectionBackup.vue";
+import CollectionShareSettings from "@/components/collection/CollectionShareSettings.vue";
 import { useCollectionStore } from "@/stores/collection";
 import {
   resolvedBindForEntry,
@@ -465,6 +466,7 @@ const sortToggleLabel = computed(() =>
         }}
       </p>
       <CollectionBackup />
+      <CollectionShareSettings />
       <CompareLaunch class="mt-3" />
     </header>
 

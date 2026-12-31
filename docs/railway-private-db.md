@@ -46,10 +46,11 @@ image, inside the private network:
    (15 × 2 s; `DB_WAIT_ATTEMPTS` / `DB_WAIT_INTERVAL_MS` override). It logs the
    host only, never the URL.
 2. `db:migrate` – `prisma migrate deploy` applies every migration not yet
-   recorded. That set includes the site-sign-in tables, `SiteCollection`, and
+   recorded. That set includes the site-sign-in tables, `SiteCollection`,
    `20261209120000_site_identity_one_provider` (unique on
    `SiteIdentity (userId, provider)` so one site user can link Discord and
-   Google). No separate linking command.
+   Google), and `20261231180000_add_collection_share`. No separate linking
+   or sharing command.
 3. `import:deploy` – `tsx src/main.ts import --deploy` in `Extractor/`:
    - uses only the platform `DATABASE_URL` (no `.env` files);
    - stores per-table hashes in the `ImportState` table, because the
@@ -145,9 +146,10 @@ pg_restore --clean --if-exists --no-owner --no-acl --dbname "<PUBLIC_URL>" sto.d
 Catalog tables are rebuilt from the committed JSON on every deploy, so the
 tables that matter in a restore are the user data: `Build`, `BuildFeatured`,
 `BuildFill`, `CatalogSupplement`, and the site-sign-in rows `SiteUser`,
-`SiteIdentity`, `SiteSession`, and `SiteCollection`. A session row is the
-SHA-256 of a cookie; the rows that must survive are the site user, its
-identities, and its collection. Compare counts after a restore:
+`SiteIdentity`, `SiteSession`, `SiteCollection`, and `CollectionShare`. A
+session row is the SHA-256 of a cookie; the rows that must survive are the
+site user, its identities, its collection, and any live share codes. Compare
+counts after a restore:
 
 ```sql
 SELECT (SELECT count(*) FROM "Build") AS builds,
@@ -156,7 +158,8 @@ SELECT (SELECT count(*) FROM "Build") AS builds,
        (SELECT count(*) FROM "CatalogSupplement") AS supplements,
        (SELECT count(*) FROM "SiteUser") AS site_users,
        (SELECT count(*) FROM "SiteIdentity") AS identities,
-       (SELECT count(*) FROM "SiteCollection") AS collections;
+       (SELECT count(*) FROM "SiteCollection") AS collections,
+       (SELECT count(*) FROM "CollectionShare") AS collection_shares;
 ```
 
 Also compare catalog **ids**, not only row counts. Builds and fills store wiki

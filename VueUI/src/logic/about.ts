@@ -79,6 +79,7 @@ export const ABOUT_SECTIONS: AboutSection[] = [
       "Signed in with Discord or Google, that collection is also saved for your site user on the server, so another browser can load it after you sign in. The first time this browser already has a collection, you are asked before anything is uploaded. If this browser and the server both have a collection and they differ, you choose which one to keep.",
       "Download a JSON backup from the Collection page either way. A backup is still the copy you control. Restoring one replaces what is stored in this browser.",
       "Clearing this site’s data or using a new browser starts from an empty collection until you sign in and load the server copy, or restore a backup. Shared build links store a snapshot of one loadout on the server so other people can open that link.",
+      "Signed in, you can turn on a view-only link to the saved collection so someone else can see captains, owned ships, items, traits, and bind. Sharing is off until you turn it on. You can copy the link, turn it off, or make a new one. Signed out, sharing is not available, because the collection stays in this browser.",
     ],
     links: [
       { label: "Collection", href: "/collection" },

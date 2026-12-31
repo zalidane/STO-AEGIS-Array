@@ -46,6 +46,30 @@ describe("site collection migration", () => {
   });
 });
 
+describe("collection share migration", () => {
+  const shareSql = readFileSync(
+    resolve(root, "packages/database/prisma/migrations/20261231180000_add_collection_share/migration.sql"),
+    "utf8",
+  );
+
+  it("only adds CollectionShare and cascades from SiteUser", () => {
+    assert.equal(shareSql.split('CREATE TABLE "CollectionShare"').length - 1, 1);
+    assert.match(shareSql, /"publicCode" TEXT NOT NULL/);
+    assert.match(shareSql, /"revokedAt" TIMESTAMP\(3\)/);
+    assert.match(shareSql, /CREATE UNIQUE INDEX "CollectionShare_publicCode_key"/);
+    assert.match(
+      shareSql,
+      /FOREIGN KEY \("userId"\) REFERENCES "SiteUser"\("id"\) ON DELETE CASCADE/,
+    );
+    for (const line of shareSql.split("\n")) {
+      assert.doesNotMatch(line.trim(), /^(DROP|TRUNCATE|DELETE FROM|UPDATE|INSERT)\b/i);
+    }
+    assert.doesNotMatch(shareSql, /ALTER TABLE "(?!CollectionShare)/);
+    assert.doesNotMatch(shareSql, /"Ship"|"Build"|"SiteIdentity"|"SiteSession"|"SiteCollection"/);
+    assert.doesNotMatch(shareSql, /\bemail\b/i);
+  });
+});
+
 describe("site identity provider uniqueness", () => {
   const sql = readFileSync(
     resolve(root, "packages/database/prisma/migrations/20261209120000_site_identity_one_provider/migration.sql"),

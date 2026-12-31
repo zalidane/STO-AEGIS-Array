@@ -1,0 +1,8 @@
+query SharedCollection($code: String!) {
+  sharedCollection(code: $code) {
+    publicCode
+    formatVersion
+    updatedAt
+    payload
+  }
+}

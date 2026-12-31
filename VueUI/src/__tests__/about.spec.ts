@@ -49,6 +49,8 @@ describe("about page copy", () => {
     expect(dataText).toMatch(/stay in this browser/);
     expect(dataText).toMatch(/saved for your site user/);
     expect(dataText).toMatch(/JSON backup/i);
+    expect(dataText).toMatch(/view-only link/);
+    expect(dataText).toMatch(/Sharing is off/);
     expect(dataText).not.toMatch(/user account/i);
     expect(data?.links.map((link) => link.href)).toEqual([
       "/collection",

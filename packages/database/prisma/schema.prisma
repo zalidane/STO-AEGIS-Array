@@ -461,11 +461,12 @@ model ImportState {
  * Never merge identities by email: email is not a column.
  */
 model SiteUser {
-  id         String          @id @default(uuid())
-  createdAt  DateTime        @default(now())
+  id         String            @id @default(uuid())
+  createdAt  DateTime          @default(now())
   identities SiteIdentity[]
   sessions   SiteSession[]
   collection SiteCollection?
+  shares     CollectionShare[]
 }
 
 model SiteIdentity {
@@ -508,4 +509,21 @@ model SiteCollection {
   version       Int      @default(1)
   updatedAt     DateTime @updatedAt
   user          SiteUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/**
+ * View-only collection link. Off until the site user turns it on.
+ * `publicCode` is a random unlisted code. `revokedAt` set means the code
+ * no longer opens the collection. Regenerating revokes the old row and
+ * inserts a new code. Deleting the site user cascades these rows.
+ */
+model CollectionShare {
+  id         String    @id @default(uuid())
+  userId     String
+  publicCode String    @unique
+  createdAt  DateTime  @default(now())
+  revokedAt  DateTime?
+  user       SiteUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
