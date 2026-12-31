@@ -1,0 +1,210 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import * as z from "zod/v4";
+import {
+  checkBuildTool,
+  getCollectionTool,
+  getItemTool,
+  getSetBonusTool,
+  getShipTool,
+  searchCatalogTool,
+  type McpToolDeps,
+  type ToolResult,
+} from "./tools.js";
+
+const kindSchema = z.enum(["ship", "item", "trait", "starshipTrait", "setBonus"]);
+
+export function createAegisMcpServer(deps: McpToolDeps): McpServer {
+  const server = new McpServer({
+    name: "aegis-array",
+    version: "1.0.0",
+  });
+
+  server.registerTool(
+    "search_catalog",
+    {
+      title: "Search catalog",
+      description:
+        "Search ships, items, traits, starship traits, or set bonuses. Filter by kind, faction, item or console type, damage type such as Radiation, and free text. Set ownedOnly with a collection share code or share URL to keep only rows that captain owns, including hull grants labeled from a ship. Results are paginated.",
+      inputSchema: z.object({
+        kind: kindSchema.optional().describe("Catalog kind. Defaults to item."),
+        text: z.string().optional().describe("Name or body text to match."),
+        faction: z.string().optional().describe("Ship faction, or item who-text."),
+        type: z
+          .string()
+          .optional()
+          .describe("Ship type such as Science Vessel, or item/console type such as science console."),
+        damageType: z
+          .string()
+          .optional()
+          .describe("Damage word to match in names and infobox text, for example Radiation or Phaser."),
+        ownedOnly: z.boolean().optional().describe("When true, keep only rows owned on the share."),
+        share: z
+          .string()
+          .optional()
+          .describe("Share code or https://aegisarray.com/c/<code> URL. Required when ownedOnly is true."),
+        captain: z.string().optional().describe("Captain name on the share. Defaults to the active captain."),
+        page: z.number().int().positive().optional(),
+        pageSize: z.number().int().positive().max(25).optional(),
+      }),
+    },
+    async (input) => toolResult(await searchCatalogTool(deps, input)),
+  );
+
+  server.registerTool(
+    "get_item",
+    {
+      title: "Get item",
+      description:
+        "Full item details: type, rarity, bind, equip limit, infobox stats, linked modifiers, and set-bonus membership. Look up by id or by name plus optional type.",
+      inputSchema: z.object({
+        id: z.number().int().optional(),
+        name: z.string().optional(),
+        type: z.string().optional(),
+      }),
+    },
+    async (input) => toolResult(await getItemTool(deps, input)),
+  );
+
+  server.registerTool(
+    "get_ship",
+    {
+      title: "Get ship",
+      description:
+        "Ship seating, specialization seats, weapon slots, console counts, hangars, secondary deflector, unique console, experimental weapon, starship traits, and upgrade slot notes.",
+      inputSchema: z.object({
+        id: z.number().int().optional(),
+        name: z.string().optional().describe("Wiki or display ship name."),
+      }),
+    },
+    async (input) => toolResult(await getShipTool(deps, input)),
+  );
+
+  server.registerTool(
+    "get_set_bonus",
+    {
+      title: "Get set bonus",
+      description: "Set bonus members, required piece count, passives, procs, and abilities.",
+      inputSchema: z.object({
+        id: z.number().int().optional(),
+        name: z.string().optional(),
+      }),
+    },
+    async (input) => toolResult(await getSetBonusTool(deps, input)),
+  );
+
+  server.registerTool(
+    "get_collection",
+    {
+      title: "Get shared collection",
+      description:
+        "Read a view-only collection share. Pass a share code or full /c/<code> URL. Returns captains and one tab of owned ships, traits, starship traits, or items, grouped like the share page. Hull-grant items and starship traits are labeled from <ship>. Unknown or revoked codes return not-found. No site-user identity is included.",
+      inputSchema: z.object({
+        share: z.string().describe("Share code or full share URL."),
+        captain: z.string().optional().describe("Captain name. Defaults to the active captain."),
+        tab: z
+          .enum([
+            "starships",
+            "starship-traits",
+            "traits",
+            "consoles",
+            "weapons",
+            "hangar-pets",
+            "ship-gear",
+            "ground",
+            "other-items",
+          ])
+          .optional(),
+        page: z.number().int().positive().optional(),
+        pageSize: z.number().int().positive().max(25).optional(),
+      }),
+    },
+    async (input) => toolResult(await getCollectionTool(deps, input), true),
+  );
+
+  server.registerTool(
+    "check_build",
+    {
+      title: "Check build",
+      description:
+        "Validate a proposed loadout against a ship's slots. Each fill names a slot id such as scienceConsole-0 or a slot label, plus an item or starship trait name. When a share is given, unowned rows are reported. Does not invent missing pieces.",
+      inputSchema: z.object({
+        ship: z.string().describe("Ship name."),
+        share: z.string().optional().describe("Share code or URL used to check ownership."),
+        captain: z.string().optional(),
+        slots: z
+          .array(
+            z.object({
+              slot: z.string().describe("Slot id such as foreWeapon-0, or a label such as Science 1."),
+              name: z.string(),
+              type: z.string().optional(),
+              kind: z.enum(["item", "starshipTrait"]).optional(),
+            }),
+          )
+          .max(40),
+      }),
+    },
+    async (input) => toolResult(await checkBuildTool(deps, input), Boolean(input.share)),
+  );
+
+  server.registerPrompt(
+    "build_ship",
+    {
+      title: "Build a ship from a collection",
+      description:
+        "Guide an agent through a ship build that uses only catalog lookups and one collection share.",
+      argsSchema: z.object({
+        share: z.string().describe("Collection share code or https://aegisarray.com/c/<code> URL."),
+        goal: z
+          .string()
+          .describe("What to build, for example a radiation-focused science vessel."),
+        captain: z.string().optional().describe("Captain name on the share."),
+      }),
+    },
+    ({ share, goal, captain }) => ({
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text: [
+              "You are helping a Star Trek Online player using AEGIS Array catalog tools.",
+              `Goal: ${goal}`,
+              `Collection share: ${share}`,
+              captain ? `Captain: ${captain}` : "Captain: use the active captain unless the share has a better fit.",
+              "Use only MCP tool results. Do not invent gear, slots, or ownership.",
+              "Steps:",
+              "1. Call get_collection with the share. List captains, then page the starships tab and pick a hull that matches the goal.",
+              "2. Call get_ship for that hull. Note seating, console counts, weapons, hangars, secondary deflector, unique console, and starship traits.",
+              "3. Call search_catalog with ownedOnly true, the same share, and filters for the goal: ship type, console or slot type, and damageType when the goal names a damage type such as Radiation.",
+              "4. Call get_item on the strongest owned candidates. Prefer pieces whose stats mention the goal damage type. Check get_set_bonus when an item lists a set.",
+              "5. Propose a loadout that fits the ship's slots. Call check_build with the share so unowned or illegal fills are reported.",
+              "6. Return the ship, captain, seated gear by slot, starship traits, and any catalog gaps that blocked a better answer, such as missing damage-type tags or missing modifiers.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+
+  return server;
+}
+
+function toolResult(result: ToolResult<unknown>, collection = false) {
+  if (!result.ok) {
+    return {
+      content: [{ type: "text" as const, text: JSON.stringify({ error: result.error }) }],
+      isError: true,
+    };
+  }
+  const payload = collection ? { cache: "no-store", ...asRecord(result.data) } : result.data;
+  return {
+    content: [{ type: "text" as const, text: JSON.stringify(payload) }],
+  };
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return value as Record<string, unknown>;
+  }
+  return { value };
+}

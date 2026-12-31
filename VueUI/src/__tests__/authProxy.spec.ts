@@ -14,4 +14,10 @@ describe("auth proxy", () => {
     );
     expect(authProxyOptions({}).changeOrigin).toBe(true);
   });
+
+  it("reuses the GraphQL origin for the MCP proxy target", () => {
+    expect(authProxyOptions({ VITE_GRAPHQL_URL: "https://example.test/graphql" }).target).toBe(
+      "https://example.test",
+    );
+  });
 });

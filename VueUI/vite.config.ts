@@ -10,6 +10,7 @@ import { staticHostPlugin } from "./server/staticHostPlugin";
 
 const authProxy = {
   "/auth": authProxyOptions(process.env),
+  "/mcp": authProxyOptions(process.env),
 };
 
 // https://vite.dev/config/

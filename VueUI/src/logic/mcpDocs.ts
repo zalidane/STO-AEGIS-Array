@@ -1,0 +1,89 @@
+export const MCP_DOCS_TITLE = "Connect an AI agent";
+export const MCP_ENDPOINT = "https://aegisarray.com/mcp";
+
+export type McpDocsSection = {
+  id: string;
+  title: string;
+  paragraphs: string[];
+  code?: string;
+};
+
+export function mcpDocsTitle(): string {
+  return MCP_DOCS_TITLE;
+}
+
+export const MCP_DOCS_LEDE =
+  "A site user can connect Claude, ChatGPT, Cursor, or another MCP client to AEGIS Array. The agent looks up catalog data and, when you give it a share link, your collection. The agent does the build reasoning.";
+
+export const MCP_DOCS_SECTIONS: McpDocsSection[] = [
+  {
+    id: "endpoint",
+    title: "Endpoint",
+    paragraphs: [
+      "Point the client at the Streamable HTTP endpoint below. Catalog tools work without signing in. Collection tools need a view-only share link, not a sign-in session.",
+    ],
+    code: MCP_ENDPOINT,
+  },
+  {
+    id: "share",
+    title: "Make a share link",
+    paragraphs: [
+      "Sign in, open Collection, and turn on the view-only share link. Copy the link, which looks like https://aegisarray.com/c/ followed by a short code. Sharing is off until you turn it on.",
+      "Paste that link, or just the code, into the agent. Anyone with a live link can read the shared collection. Turn the link off or make a new one from Collection when you want the old code to stop working. A revoked or unknown code returns not-found.",
+      "The share does not include site-user identity. Signed out, the collection stays in this browser and cannot be shared.",
+    ],
+  },
+  {
+    id: "claude",
+    title: "Claude",
+    paragraphs: [
+      "In Claude, add a custom connector or remote MCP server and use the endpoint URL. After it connects, paste a share link and ask for a build.",
+    ],
+    code: `{
+  "mcpServers": {
+    "aegis-array": {
+      "url": "https://aegisarray.com/mcp"
+    }
+  }
+}`,
+  },
+  {
+    id: "chatgpt",
+    title: "ChatGPT",
+    paragraphs: [
+      "In ChatGPT, add a remote MCP server or connector and set the server URL to the endpoint. Then ask it to use your share link.",
+    ],
+    code: "Server URL: https://aegisarray.com/mcp",
+  },
+  {
+    id: "cursor",
+    title: "Cursor",
+    paragraphs: [
+      "Add this to Cursor MCP settings. The same url field works for other Streamable HTTP clients.",
+    ],
+    code: `{
+  "mcpServers": {
+    "aegis-array": {
+      "url": "https://aegisarray.com/mcp"
+    }
+  }
+}`,
+  },
+  {
+    id: "prompts",
+    title: "Example prompts",
+    paragraphs: [
+      "Build me a radiation damage-focused science vessel using the equipment in my collection. Share link: https://aegisarray.com/c/<code>",
+      "Which of my owned science consoles mention Radiation, and which science vessel in this share has the most science console slots?",
+      "Check this loadout against the ship slots and my share: ...",
+    ],
+  },
+  {
+    id: "tools",
+    title: "What the agent can look up",
+    paragraphs: [
+      "search_catalog finds ships, items, traits, starship traits, and set bonuses. get_item, get_ship, and get_set_bonus return details. get_collection reads one captain from a share, grouped like the share page, including hull grants labeled from a ship. check_build reports gear that does not fit or is not owned.",
+      "The prompt build_ship walks an agent through those lookups. Responses are paginated so they stay small.",
+    ],
+  },
+];

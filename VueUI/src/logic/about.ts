@@ -83,6 +83,8 @@ export const ABOUT_SECTIONS: AboutSection[] = [
     ],
     links: [
       { label: "Collection", href: "/collection" },
+      { label: "Docs", href: "/docs" },
+      { label: "Connect an AI agent", href: "/docs/mcp" },
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms of Service", href: "/terms" },
     ],

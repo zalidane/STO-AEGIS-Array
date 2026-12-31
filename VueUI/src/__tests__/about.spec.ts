@@ -54,6 +54,8 @@ describe("about page copy", () => {
     expect(dataText).not.toMatch(/user account/i);
     expect(data?.links.map((link) => link.href)).toEqual([
       "/collection",
+      "/docs",
+      "/docs/mcp",
       "/privacy",
       "/terms",
     ]);
