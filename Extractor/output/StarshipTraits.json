@@ -158,7 +158,7 @@
   {
     "name": "Agonizing Discipline",
     "short": "Boff Ability Recharge from Uni Consoles, plus Skill Buffs/Debuffs",
-    "basic": "* Activating any Universal Console grants significant bonuses to your starship&#039;s stats, but at a cost.\n* This effect may only be triggered once every few seconds and will only trigger while in combat.",
+    "basic": "* Activating any Universal Console grants significant bonuses to your starship&#039;s stats, but at a cost.\n* This effect may only be triggered once every few seconds and will only trigger while in combat.\n* As part of the Terran Empire's ruthlessness, officers are motivated by the fear of pain as much as any reward. Officers who are tardy to a single shift may even be subjected to the agony booth. This cruelty leaves a lasting effect on the officers as they are ordered to maintain focus on weapon systems over anything else on the starship.",
     "detailed": "Each time you activate a Universal Console, reduce all active Bridge Officer Cooldowns by -5% and gain a stack of Motivational Agony (5 stack max) (refreshes on activation) for up to 30 sec. Each stack:\n* -5 Starship Perception\n* -5 Starship Restoration\n* -5 Starship Damage Control\n* -5 Starship Electro-Plasma System Flow\n* +30 Starship Hull Penetration\n* +30 Starship Shield Penetration\n* +30 Starship Energy Weapon Training\n* +30 Starship Projectile Weapons Training",
     "type": "crossfaction",
     "obtained": "*&lt;span title=&quot;Khitomer&quot;&gt;[[File:Faction Khitomer.png|16px|link=Cross-Faction Content]]&lt;/span&gt; [[Terran NX Intel Destroyer]]",
