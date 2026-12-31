@@ -25,6 +25,8 @@ import {
 } from "@/logic/loadout/catalogMap";
 import { captainTraitOwnershipKey } from "@/logic/loadout/captainTraits";
 import { ownedKeysIncludingHullGrants } from "@/logic/loadout/hullGrants";
+import { hullGrantsVisibleToActive } from "@/logic/collection/hullGrantOwnership";
+import { loadoutOwnershipKey } from "@/logic/loadout/setBonus";
 import type { LoadoutModifier } from "@/logic/loadout/slotModifiers";
 
 export function useLoadoutCatalog(shipId: MaybeRefOrGetter<number>) {
@@ -106,6 +108,13 @@ export function useLoadoutCatalog(shipId: MaybeRefOrGetter<number>) {
       traits: traitsResult.value?.starshipTraits ?? [],
       items: itemsResult.value?.infoboxes ?? [],
     });
+    for (const grant of hullGrantsVisibleToActive(state.value, {
+      ships: fleetShips.value,
+      starshipTraits: traitsResult.value?.starshipTraits ?? [],
+      items: itemsResult.value?.infoboxes ?? [],
+    })) {
+      keys.add(loadoutOwnershipKey(grant.kind, grant.catalogId));
+    }
     for (const id of visibleCatalogIds(state.value, "trait", bindForEntry)) {
       keys.add(captainTraitOwnershipKey("trait", id));
     }

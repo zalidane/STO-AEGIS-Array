@@ -11,6 +11,11 @@ import type {
   CollectionEntry,
   CollectionState,
 } from "@/logic/collection/types";
+import {
+  grantSourceLabel,
+  hullGrantsVisibleToCaptain,
+  type HullGrantCatalog,
+} from "@/logic/collection/hullGrantOwnership";
 
 export type SharedCollectionSnapshot = {
   publicCode: string;
@@ -77,11 +82,13 @@ export type SharedOwnedRow = {
   entry: CollectionEntry;
   ownerName: string;
   bind: BindScope;
+  grantLabel: string;
 };
 
 export function ownedRowsForCaptain(
   state: CollectionState,
   characterId: string | null,
+  catalog?: HullGrantCatalog,
 ): Record<CatalogKind, SharedOwnedRow[]> {
   const grouped = emptyKindMap();
   if (!characterId) return grouped;
@@ -100,7 +107,39 @@ export function ownedRowsForCaptain(
       entry,
       ownerName: names.get(entry.characterId) ?? "Captain",
       bind,
+      grantLabel: "",
     });
+  }
+  if (catalog) {
+    const seen = new Set(
+      COLLECTION_KIND_ORDER.flatMap((kind) =>
+        grouped[kind].map((row) => `${row.entry.kind}:${row.entry.catalogId}`),
+      ),
+    );
+    for (const grant of hullGrantsVisibleToCaptain(state, catalog, characterId)) {
+      const key = `${grant.kind}:${grant.catalogId}`;
+      const label = grantSourceLabel(grant.sourceShipNames);
+      if (seen.has(key)) {
+        for (const row of grouped[grant.kind]) {
+          if (row.entry.catalogId === grant.catalogId) row.grantLabel = label;
+        }
+        continue;
+      }
+      seen.add(key);
+      grouped[grant.kind].push({
+        entry: {
+          id: `grant:${grant.kind}:${grant.catalogId}:${grant.characterId}`,
+          characterId: grant.characterId,
+          kind: grant.kind,
+          catalogId: grant.catalogId,
+          collectedAt: "",
+          bind: grant.bind,
+        },
+        ownerName: names.get(grant.characterId) ?? "Captain",
+        bind: grant.bind,
+        grantLabel: label,
+      });
+    }
   }
   return grouped;
 }

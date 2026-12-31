@@ -5,6 +5,7 @@ import { useCollectionStore } from "@/stores/collection";
 import type { BindScope, CatalogKind } from "@/logic/collection/types";
 import { bindScopeChoiceCaption, bindScopeLabel } from "@/logic/collection/bind";
 import { listedForActiveCharacter } from "@/logic/collection/state";
+import { useHullGrantOwnership } from "@/composables/useHullGrantOwnership";
 import {
   bindChoiceFromCost,
   FALLBACK_BIND_CHOICE_PROMPT,
@@ -41,6 +42,11 @@ const props = defineProps<{
 
 const store = useCollectionStore();
 const { activeCharacter } = storeToRefs(store);
+const hullGrants = useHullGrantOwnership();
+const grant = computed(() => hullGrants.grantFor(props.kind, props.catalogId));
+const grantLabel = computed(() =>
+  grant.value ? hullGrants.sourceLabel(props.kind, props.catalogId) : "",
+);
 
 const createOpen = ref(false);
 const bindOpen = ref(false);
@@ -59,10 +65,11 @@ const status = computed(() =>
   store.statusFor(props.kind, props.catalogId, effectiveBind.value),
 );
 
-const showsCollected = computed(() =>
-  props.accountWide
-    ? listedForActiveCharacter(status.value)
-    : status.value.ownedByActive,
+const showsCollected = computed(
+  () =>
+    (props.accountWide
+      ? listedForActiveCharacter(status.value)
+      : status.value.ownedByActive) || grant.value != null,
 );
 
 const otherLabel = computed(() => {
@@ -72,6 +79,9 @@ const otherLabel = computed(() => {
 });
 
 const accountUnlockTitle = computed(() => {
+  if (grant.value && !status.value.ownedByActive) {
+    return `Collected. Comes ${grantLabel.value}.`;
+  }
   if (!props.accountWide || status.value.ownedByActive || !otherLabel.value) {
     return undefined;
   }
@@ -104,6 +114,7 @@ function toggle() {
     store.uncollect(props.kind, props.catalogId);
     return;
   }
+  if (grant.value) return;
   if (props.accountWide && status.value.otherAccountCopies.length > 0) {
     return;
   }
@@ -191,6 +202,7 @@ const dialogPrompt = computed(() => {
       </button>
       <span v-else class="collect-toggle__bind">{{ bindScopeLabel(effectiveBind) }}</span>
       <span v-if="otherLabel" class="collect-toggle__others">{{ otherLabel }}</span>
+      <span v-if="grantLabel && !status.ownedByActive" class="collect-toggle__others">{{ grantLabel }}</span>
     </div>
 
     <v-dialog v-model="createOpen" max-width="460" persistent>

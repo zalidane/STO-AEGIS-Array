@@ -150,7 +150,11 @@ function lookup(entry: CollectionEntry): { name: string; subtitle: string; image
 
 const groupedRows = computed(() => {
   if (!snapshot.value) return [];
-  const owned = ownedRowsForCaptain(snapshot.value.state, selectedCharacterId.value);
+  const owned = ownedRowsForCaptain(snapshot.value.state, selectedCharacterId.value, {
+    ships: shipsResult.value?.ships ?? [],
+    starshipTraits: starshipResult.value?.starshipTraits ?? [],
+    items: itemsResult.value?.infoboxes ?? [],
+  });
   return kindOrder().map((kind: CatalogKind) => ({
     kind,
     label: kindLabel(kind),
@@ -159,7 +163,7 @@ const groupedRows = computed(() => {
       return {
         key: row.entry.id,
         name: info.name,
-        subtitle: info.subtitle,
+        subtitle: row.grantLabel ? `${info.subtitle} · ${row.grantLabel}` : info.subtitle,
         imageSrc: info.imageSrc,
         to: info.to,
         bind: bindLabel(row.bind),
