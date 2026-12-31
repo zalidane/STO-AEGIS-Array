@@ -1,4 +1,15 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@vue/apollo-composable", async () => {
+  const { ref } = await import("vue");
+  return {
+    useQuery: () => ({
+      result: ref(null),
+      loading: ref(false),
+      error: ref(null),
+    }),
+  };
+});
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { createVuetify } from "vuetify";

@@ -2,7 +2,7 @@ import { DISCORD_URL, GITHUB_URL } from "@/logic/about";
 import { DISCLAIMER } from "@/logic/attribution";
 
 /** Shown on the privacy and terms pages. Antonio can change this when he revises the draft. */
-export const LEGAL_UPDATED_LABEL = "December 9, 2026";
+export const LEGAL_UPDATED_LABEL = "December 31, 2026";
 
 export type LegalLink = {
   label: string;
@@ -66,7 +66,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     paragraphs: [
       "After sign-in the site sets a cookie named aegis_session. It is httpOnly. On https it is Secure. SameSite is Lax. It has no Domain attribute, so the browser keeps it for the host that set it (aegisarray.com in production). The database stores the SHA-256 hash of the cookie value, not the raw token, plus when the session expires and which site user it belongs to.",
       "A session lasts 30 days and moves forward to a new 30 days after a day of use. Sign out deletes that session. Signing out does not delete the collection saved for the site user.",
-      "A second httpOnly cookie, aegis_csrf, holds a CSRF token so the site can check sign-out, linking or unlinking a sign-in, collection saves, and delete-sign-in. It is not used to follow you across other sites. During the hop to Discord or Google only, a short-lived httpOnly cookie holds the sign-in transaction, including whether the hop is a new sign-in or a link to the current site user, and is cleared when that hop finishes. A link is accepted only for the session that started it.",
+      "A second httpOnly cookie, aegis_csrf, holds a CSRF token so the site can check sign-out, linking or unlinking a sign-in, collection saves, turning a collection share link on or off, and delete-sign-in. It is not used to follow you across other sites. During the hop to Discord or Google only, a short-lived httpOnly cookie holds the sign-in transaction, including whether the hop is a new sign-in or a link to the current site user, and is cleared when that hop finishes. A link is accepted only for the session that started it.",
     ],
     links: [],
   },
@@ -75,7 +75,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     title: "Collection saved for a site user",
     paragraphs: [
       "When you are signed in, and only after you confirm the prompts, the collection JSON is stored in the database for that site user. It is the same shape as a collection backup: STO game accounts (name and platform), captains, which ships, items, and traits are collected, how each one is bound, and loadouts. A loadout can include a combat-parse summary you attached. The raw combat log file is not stored.",
-      "The saved collection is not public. A request returns only the signed-in site user's row. One device does not silently overwrite another: saves carry a version, and if the version does not match, the site asks you to choose. If this browser still needs the catalog-id repair from before November 22, 2026, the site will not upload the collection and will not replace the server copy.",
+      "The saved collection is not public unless you turn on a view-only share link. A signed-in request for your own collection returns only that site user's row. One device does not silently overwrite another: saves carry a version, and if the version does not match, the site asks you to choose. If this browser still needs the catalog-id repair from before November 22, 2026, the site will not upload the collection and will not replace the server copy.",
       "Entries the catalog repair could not match stay in the collection as unmapped rows (shown on the Collection page as Unknown / removed). They are stored that way. The site does not turn them into different catalog items.",
     ],
     links: [{ label: "About", href: "/about" }],
@@ -89,6 +89,15 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "This version of the site does not offer a way to delete a shared build. Delete sign-in does not remove share links, because those rows are not tied to the site user. The edit token remains in this browser until you clear site data.",
     ],
     links: [],
+  },
+  {
+    id: "collection-shares",
+    title: "View-only collection links",
+    paragraphs: [
+      "Sharing a collection is off until a signed-in site user turns it on. The site then stores a random public code for that site user. Anyone with the link can open a read-only view of the saved collection: STO game accounts, captains, owned ships, items, and traits, and bind. Captain names are part of that view. The view does not include the site user id, the sign-in provider, the provider user id, the display name, or email.",
+      "Turning sharing off, or making a new link, stops the old code from opening the collection. Opening a collection link does not change the viewer's own collection in this browser or on the server. Delete sign-in removes the site user and, with it, every collection share row.",
+    ],
+    links: [{ label: "Collection", href: "/collection" }],
   },
   {
     id: "hosting",
@@ -110,7 +119,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: "delete",
     title: "Deleting data and how to reach the operator",
     paragraphs: [
-      "Sign out ends the session in this browser and leaves the saved collection in place. While you are signed in, you can unlink one sign-in method when another is still linked. That does not delete the site user or the saved collection. Delete sign-in removes the site user. The database then removes every linked identity, the sessions, and the saved collection. The collection in this browser stays until you clear site data for this host.",
+      "Sign out ends the session in this browser and leaves the saved collection in place. While you are signed in, you can unlink one sign-in method when another is still linked. That does not delete the site user or the saved collection. Delete sign-in removes the site user. The database then removes every linked identity, the sessions, the saved collection, and any collection share links. The collection in this browser stays until you clear site data for this host.",
       `To ask about this data, or about something Delete sign-in does not remove (such as a shared build), use the Discord linked from the footer (${DISCORD_URL}) or open a GitHub issue on ${GITHUB_URL}.`,
       `Last updated ${LEGAL_UPDATED_LABEL}.`,
     ],
@@ -151,6 +160,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     paragraphs: [
       "You do not have to sign in. Every feature that works signed out keeps working signed out, with the collection stored in that browser.",
       "If you sign in, you are responsible for the collection you save and for keeping your own backups. The site asks before it replaces a collection, but a downloaded JSON backup is still the copy you control. Restoring a backup replaces what is stored in that browser.",
+      "A view-only collection link is optional and off by default. If you turn it on, anyone who has the link can see that saved collection until you turn it off or make a new link. Do not share a link you do not want other people to open.",
       "Linking another sign-in method adds it to the site user you are already signed in as. It does not combine two site users or two saved collections. If that sign-in already belongs to a different site user, it stays there.",
     ],
     links: [

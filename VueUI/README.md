@@ -4,7 +4,7 @@ Vue 3 catalog, collection tracker, ship loadout builder, and pack simulator for 
 
 **Live site:** [https://aegisarray.com](https://aegisarray.com)
 
-Signed out, the collection (STO game accounts, captains, owned ships, items, and traits, and loadouts) stays in `localStorage`. Signed in with Discord or Google, that same document can be saved for the site user. The site asks before it replaces either copy. Published (shared) builds are a separate API snapshot, keyed by ship name. There is no read-only collection share link.
+Signed out, the collection (STO game accounts, captains, owned ships, items, and traits, and loadouts) stays in `localStorage`. Signed in with Discord or Google, that same document can be saved for the site user. The site asks before it replaces either copy. A signed-in site user can turn on a view-only `/c/:code` link to that saved collection. Published (shared) builds are a separate API snapshot, keyed by ship name.
 
 
 ## Run
@@ -36,13 +36,13 @@ The Discord invite defaults to `https://discord.gg/2jTgb9HnY`. Set `VITE_DISCORD
 
 - **Catalog** — ships (binder + details), items, traits, starship traits, tray skills. Reputations and specializations share `/reputations` (sidebar title "Reputations and Specializations"). Masteries (`/masteries`), modifiers (`/modifiers`), and ship types (`/ship-types`) stay routed and are not in the sidebar.
 - **Search** — `/search` tabs over GraphQL `search(text:)` (name vs item body-text hits)
-- **Collection** — `/collection`. Entries keep a wiki-name `catalogKey` (ships and starship traits by name; traits also type and environment; items also type) that wins over the numeric catalog id. Loadout hulls use `shipKey` the same way. Signed out, the document is `localStorage`. Signed in, it syncs with `GET`/`PUT /auth/collection` (`409` on a version conflict, `422` if the pre-2026-11-22 catalog repair is still pending).
+- **Collection** — `/collection`. Entries keep a wiki-name `catalogKey` (ships and starship traits by name; traits also type and environment; items also type) that wins over the numeric catalog id. Loadout hulls use `shipKey` the same way. Signed out, the document is `localStorage`. Signed in, it syncs with `GET`/`PUT /auth/collection` (`409` on a version conflict, `422` if the pre-2026-11-22 catalog repair is still pending). Sharing is off until the signed-in site user turns on a view-only link. `/c/:code` shows that collection without signing in and does not change the viewer's own collection.
 - **Builds** — `/builds` has **My Builds** (loadouts in the collection for the active captain) and **Published**. `/loadouts` redirects to `/builds?tab=mine`. The editor is still `/ships/:id/loadout` (hull slots, captain traits, quality/mark, set bonuses, granted unique console / experimental weapon).
 - **Share** — publish a loadout to get a `/b/:code` link (unlisted or listed). The edit token stays in this browser. Build of the day is on the home page (`buildOfTheDay`), not a tab of `/builds`.
 - **Sign in** — optional Discord and Google. The header **Sign in** button opens a dialog of whatever `GET /auth/providers` returns. Signed in, the app bar shows the display name, **Sign-in methods**, Sign out, and Delete sign-in. **Sign-in methods** links the other configured provider onto this site user, or unlinks one when another remains. An identity that already belongs to a different site user is not attached, and neither collection is changed. Delete sign-in removes the site user, the linked identities, the sessions, and the saved collection. The browser copy stays. `/privacy` and `/terms` open from the sign-in dialog and the footer.
 - **Also** — ship advanced search and compare (`/ships/advanced`, `/ships/compare`), pack simulator (`/pack-simulator`, a local simulator for the 60th Anniversary Starship Icons Prize Pack; it does not write the collection), official STO news (`/news`), About and attributions
 
-Microsoft, Steam, and Epic sign-in are not implemented ([issue #141](https://github.com/zalidane/STO-AEGIS-Array/issues/141)). A read-only collection link is not implemented ([issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6) phase 4).
+Microsoft, Steam, and Epic sign-in are not implemented ([issue #141](https://github.com/zalidane/STO-AEGIS-Array/issues/141)).
 
 Hull slots use wiki Tac/Eng/Sci counts plus optional extras (T5-U career console, T5-X/X2 or T6-X/X2, Commander Miracle Worker universal). Each loadout can hide or lock unused extras and hide quality/mark/suffix pickers. Universal consoles never take suffix mods; career consoles do when listed in Modifiers `available`.
 

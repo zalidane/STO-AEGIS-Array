@@ -12,11 +12,16 @@ import {
 import AppBreadcrumbs from "@/components/shared/AppBreadcrumbs.vue";
 import CollectToggle from "@/components/collection/CollectToggle.vue";
 import CollectionBackup from "@/components/collection/CollectionBackup.vue";
+import CollectionShareSettings from "@/components/collection/CollectionShareSettings.vue";
 import { useCollectionStore } from "@/stores/collection";
 import {
   resolvedBindForEntry,
   visibleEntriesForActiveCharacter,
 } from "@/logic/collection/state";
+import {
+  grantSourceLabel,
+  hullGrantsVisibleToActive,
+} from "@/logic/collection/hullGrantOwnership";
 import {
   allowsAccountUnlockFromCatalog,
   bindChoicePromptFromCatalog,
@@ -114,6 +119,8 @@ type Row = {
   ownerName: string;
   ship: ShipHullPreview | null;
   resolved: boolean;
+  grantLabel: string;
+  grantOnly: boolean;
 };
 
 function lookupName(
@@ -221,14 +228,36 @@ const catalogIndex = computed(() =>
 const allRows = computed<Row[]>(() => {
   const sources = catalogSources.value;
   const index = catalogIndex.value;
-  const visible = visibleEntriesForActiveCharacter(state.value, (entry) =>
+  const bindForEntry = (entry: (typeof state.value.entries)[number]) =>
     resolvedBindForEntry(
       entry,
       bindScopeFromCatalog(sources, entry.kind, entry.catalogId),
-    ),
+    );
+  const visible = visibleEntriesForActiveCharacter(state.value, bindForEntry);
+  const grants = hullGrantsVisibleToActive(state.value, {
+    ships: sources.ships,
+    starshipTraits: sources.starshipTraits,
+    items: sources.items,
+  });
+  const grantByKey = new Map(
+    grants.map((grant) => [`${grant.kind}:${grant.catalogId}`, grant]),
   );
+  const storedKeys = new Set(
+    visible.map((entry) => `${entry.kind}:${entry.catalogId}`),
+  );
+  const grantEntries = grants
+    .filter((grant) => !storedKeys.has(`${grant.kind}:${grant.catalogId}`))
+    .map((grant) => ({
+      id: `grant:${grant.kind}:${grant.catalogId}:${grant.characterId}`,
+      characterId: grant.characterId,
+      kind: grant.kind,
+      catalogId: grant.catalogId,
+      collectedAt: "",
+      bind: grant.bind,
+    }));
 
-  return visible.map((entry) => {
+  const listed: CollectionEntry[] = [...visible, ...grantEntries];
+  return listed.map((entry) => {
     const resolution = catalogLoaded(entry.kind)
       ? resolveCatalogRef(entry.kind, entry.catalogId, entry.catalogKey, index)
       : { status: "resolved" as const, id: entry.catalogId };
@@ -246,11 +275,13 @@ const allRows = computed<Row[]>(() => {
       (character) => character.id === entry.characterId,
     );
     const catalogBind = bindScopeFromCatalog(sources, entry.kind, catalogId);
+    const grant = grantByKey.get(`${entry.kind}:${catalogId}`);
+    const grantLabel = grant ? grantSourceLabel(grant.sourceShipNames) : "";
     return {
       entry,
       catalogId,
       name: info.name,
-      subtitle: info.subtitle,
+      subtitle: grantLabel ? `${info.subtitle} · ${grantLabel}` : info.subtitle,
       to: detailsPath(entry.kind, catalogId),
       imageSrc: info.imageSrc,
       bind: resolvedBindForEntry(entry, catalogBind),
@@ -268,6 +299,8 @@ const allRows = computed<Row[]>(() => {
       ownerName: owner?.name ?? "Unknown captain",
       ship: info.ship,
       resolved,
+      grantLabel,
+      grantOnly: entry.id.startsWith("grant:"),
     };
   });
 });
@@ -465,6 +498,7 @@ const sortToggleLabel = computed(() =>
         }}
       </p>
       <CollectionBackup />
+      <CollectionShareSettings />
       <CompareLaunch class="mt-3" />
     </header>
 
@@ -634,12 +668,16 @@ const sortToggleLabel = computed(() =>
               </v-btn>
             </div>
             <CollectToggle
+              v-if="!row.grantOnly"
               :kind="row.entry.kind"
               :catalog-id="row.catalogId"
               :bind="row.bind"
               :allow-account-unlock="row.allowAccountUnlock"
               :bind-choice-prompt="row.bindChoicePrompt"
             />
+            <span v-else class="collection-row__grant">
+              Comes with ship · {{ row.bind === "account" ? "Account" : row.bind === "character" ? "Character" : "Unknown bind" }}
+            </span>
           </div>
         </RouterLink>
       </div>

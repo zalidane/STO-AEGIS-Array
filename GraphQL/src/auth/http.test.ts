@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { describe, it } from "node:test";
 import { CSRF_COOKIE, OAUTH_COOKIE, SESSION_COOKIE } from "./cookies.js";
 import { createMemorySiteCollectionRepository } from "./collectionRepository.js";
+import { createMemoryCollectionShareRepository } from "./collectionShareRepository.js";
 import { createSiteAuthHandler, isSiteAuthPath } from "./http.js";
 import { IdentityConflictError, toSiteUserView } from "./identity.js";
 import { hashSessionToken } from "./session.js";
@@ -166,6 +167,7 @@ async function withServer(
     },
     repository,
     collections,
+    shares: createMemoryCollectionShareRepository(),
     now: () => now,
     logger: silent,
   });
@@ -207,6 +209,7 @@ describe("site auth HTTP", () => {
     config: { baseUrl: null, secureCookies: false, providers: [] },
     repository,
     collections: createMemorySiteCollectionRepository(),
+    shares: createMemoryCollectionShareRepository(),
     now: () => now,
     logger: silent,
   });

@@ -8,13 +8,21 @@ import {
   bindChoiceFromGrantingShips,
 } from "./bindChoice";
 import type { BindScope, CatalogKind } from "./types";
+import {
+  shipsGrantingCatalogItem,
+  type HullGrantCatalog,
+} from "./hullGrantOwnership";
 
 export type CatalogBindShip = {
   id: number;
   cost?: string | null;
   name?: string | null;
+  wikiName?: string | null;
   displayPrefix?: string | null;
+  abilities?: string | null;
+  uniconsole?: string | null;
   uniconsoleId?: number | null;
+  experimentalWeapon?: string | null;
   experimentalWeaponId?: number | null;
 };
 
@@ -22,6 +30,7 @@ export type CatalogBindStarshipTrait = {
   id: number;
   obtained?: string | null;
   ships?: Array<{
+    id?: number;
     cost?: string | null;
     name?: string | null;
     displayPrefix?: string | null;
@@ -30,6 +39,9 @@ export type CatalogBindStarshipTrait = {
 
 export type CatalogBindItem = {
   id: number;
+  name?: string | null;
+  type?: string | null;
+  who?: string | null;
   boundto?: string | null;
 };
 
@@ -53,6 +65,23 @@ function grantingShipHulls(
     return trait?.ships ?? [];
   }
   if (kind === "item") {
+    const catalog: HullGrantCatalog = {
+      ships: sources.ships,
+      starshipTraits: sources.starshipTraits.map((trait) => ({
+        id: trait.id,
+        ships: (trait.ships ?? [])
+          .filter((ship): ship is { id: number } => typeof ship.id === "number")
+          .map((ship) => ({ id: ship.id })),
+      })),
+      items: sources.items.map((item) => ({
+        id: item.id,
+        name: item.name ?? "",
+        type: item.type,
+        who: item.who,
+      })),
+    };
+    const granted = shipsGrantingCatalogItem(catalog, "item", catalogId);
+    if (granted.length > 0) return granted;
     return sources.ships.filter(
       (ship) =>
         ship.uniconsoleId === catalogId ||

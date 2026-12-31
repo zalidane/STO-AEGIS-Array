@@ -17,7 +17,7 @@ npm run dev:graphql       # http://localhost:4000/graphql
 
 ## Site sign-in
 
-Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL schema). The browser reaches it through the Vue origin so the session cookie is first-party. `GET /auth/me` returns `{ siteUser: null }` when signed out, or a display name and linked providers. Provider user ids are stored and are not returned. Email is not stored or returned. Signing out deletes the session row. A signed-in site user can link another configured provider onto the same site user, or unlink one when another remains. An identity that already belongs to a different site user is refused, and neither collection is changed. A signed-in site user can read and save their own collection at `/auth/collection`. Full setup, redirect URIs, and Railway variables: [docs/site-sign-in.md](../docs/site-sign-in.md).
+Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL schema). The browser reaches it through the Vue origin so the session cookie is first-party. `GET /auth/me` returns `{ siteUser: null }` when signed out, or a display name and linked providers. Provider user ids are stored and are not returned. Email is not stored or returned. Signing out deletes the session row. A signed-in site user can link another configured provider onto the same site user, or unlink one when another remains. An identity that already belongs to a different site user is refused, and neither collection is changed. A signed-in site user can read and save their own collection at `/auth/collection`, and turn a view-only share link on or off under `/auth/collection-share`. Anyone with a live code can read GraphQL `sharedCollection(code:)`. That query does not return site-user identity fields, and its responses are `private, no-store`. Full setup, redirect URIs, and Railway variables: [docs/site-sign-in.md](../docs/site-sign-in.md).
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -30,7 +30,11 @@ Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL sche
 | POST | `/auth/signout` | CSRF-protected. Deletes the session row. |
 | GET | `/auth/collection` | Signed-in site user's collection, or `null`. |
 | PUT | `/auth/collection` | CSRF-protected save with a version check. `409` on conflict, `422` if the catalog repair is still pending. |
-| POST | `/auth/delete` | CSRF-protected. Deletes the site user and, by cascade, identities, sessions, and the collection. |
+| POST | `/auth/delete` | CSRF-protected. Deletes the site user and, by cascade, identities, sessions, the collection, and shares. |
+| GET | `/auth/collection-share` | Signed-in share status, or `null` when sharing is off. |
+| POST | `/auth/collection-share` | CSRF-protected. Turns sharing on. Needs a saved collection. |
+| POST | `/auth/collection-share/revoke` | CSRF-protected. Turns sharing off. |
+| POST | `/auth/collection-share/regenerate` | CSRF-protected. New code; the old one stops working. |
 
 ## Layout
 
@@ -58,6 +62,7 @@ List / by-id / by-name (or compound key) for:
 | GwObtain / SwObtain | ground / space obtain tables |
 | Search | `search(text:)` |
 | Shared builds | `sharedBuild(code:)`, `publicBuilds(...)`, `buildOfTheDay`, `catalogUsage(...)` |
+| Shared collections | `sharedCollection(code:)` — read-only CollectionState for a live share code; `null` when unknown or revoked |
 | STO news | `stoNews(limit:)` (Arc Games RSS, falling back to Arc's JSON news API; cached in memory) |
 
 Mutations (shared builds): `publishBuild`, `updateBuild`, and `unlistBuild`. Publishing returns an `editToken`; only its hash is stored (`Build.editTokenHash`), and later edits or unlisting need that token. Builds are keyed by ship **name**, not Cargo id, so a re-import cannot orphan them.
@@ -78,4 +83,4 @@ That script runs `src/logic/**/*.test.ts` and `src/auth/**/*.test.ts`.
 
 ## Deploy
 
-Railway service `GraphQL` (settings in the dashboard, no `railway.toml`). The pre-deploy command `npm run railway:predeploy` waits for Postgres, runs `prisma migrate deploy` (including `20261209120000_site_identity_one_provider`, the unique index that lets one site user link Discord and Google), and imports changed committed JSON over the private network. Linking adds no environment variable. Only Discord and Google are registered; Microsoft, Steam, and Epic are not. The monorepo README records the dashboard start command as `npm run migrate:deploy -w @sto-aegis/database && npm run start -w @sto-aegis/graphql`. The migrate prefix is redundant with pre-deploy. That dashboard string was not re-read for this note (there is no `railway.toml`). `npm run start` runs this package with `tsx` on `PORT` (Railway routes port 8080). `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`. Public URL: `https://sto-aegis-array-production.up.railway.app/graphql` (GET returned 200 on Dec 10, 2026). Details: [docs/railway-private-db.md](../docs/railway-private-db.md) and the [monorepo README](../README.md#railway-shared-monorepo).
+Railway service `GraphQL` (settings in the dashboard, no `railway.toml`). The pre-deploy command `npm run railway:predeploy` waits for Postgres, runs `prisma migrate deploy` (including `20261209120000_site_identity_one_provider`, the unique index that lets one site user link Discord and Google, and `20261231180000_add_collection_share`), and imports changed committed JSON over the private network. Linking and collection sharing add no environment variable. Only Discord and Google are registered; Microsoft, Steam, and Epic are not. The monorepo README records the dashboard start command as `npm run migrate:deploy -w @sto-aegis/database && npm run start -w @sto-aegis/graphql`. The migrate prefix is redundant with pre-deploy. That dashboard string was not re-read for this note (there is no `railway.toml`). `npm run start` runs this package with `tsx` on `PORT` (Railway routes port 8080). `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`. Public URL: `https://sto-aegis-array-production.up.railway.app/graphql` (GET returned 200 on Dec 10, 2026). Details: [docs/railway-private-db.md](../docs/railway-private-db.md) and the [monorepo README](../README.md#railway-shared-monorepo).

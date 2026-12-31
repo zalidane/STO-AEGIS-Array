@@ -1,6 +1,6 @@
 # Optional site sign-in
 
-Phases 1 and 2 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6), and linking from [issue #142](https://github.com/zalidane/STO-AEGIS-Array/issues/142): a visitor can sign in with Discord or Google, a signed-in site user can save their collection on the server, and they can link the other provider to that same site user. Signing in is optional. Signed-out visitors keep using `localStorage` exactly as before.
+Phases 1, 2, and 4 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6), and linking from [issue #142](https://github.com/zalidane/STO-AEGIS-Array/issues/142): a visitor can sign in with Discord or Google, a signed-in site user can save their collection on the server, link the other provider to that same site user, and turn on a view-only collection link. Signing in is optional. Signed-out visitors keep using `localStorage` exactly as before.
 
 "Account" in this app means an STO game account (PC, Steam, and the rest). The new concept is a **site user**. Code, routes, and the button say **sign in** / **sign out**.
 
@@ -8,12 +8,12 @@ Phases 1 and 2 of [issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/
 
 - Discord OAuth 2.0 and Google OIDC, both authorization-code with PKCE and a `state` check.
 - Server-side sessions. The cookie is `httpOnly`, `SameSite=Lax`, and `Secure` when the public origin is `https`. It has no `Domain` attribute, so the browser binds it to the host that served it (`aegisarray.com` in production).
-- CSRF protection on sign-in, link, unlink, sign-out, collection saves, and delete sign-in (`X-CSRF-Token` must match an `httpOnly` cookie). Nothing is stored in `localStorage`.
+- CSRF protection on sign-in, link, unlink, sign-out, collection saves, collection share changes, and delete sign-in (`X-CSRF-Token` must match an `httpOnly` cookie). Nothing is stored in `localStorage`.
 - `GET /auth/me` returns the display name and linked providers. Provider user ids and email are not returned. Email is not stored. Identities are never merged by email.
 - While signed in, **Sign-in methods** can link another configured provider to this site user, so either sign-in opens the same saved collection. An identity that already belongs to a different site user is not attached, and neither collection is changed. Unlink removes one sign-in only when another remains. Delete sign-in is still the full removal.
 - Signed out, the app bar has one **Sign in** button. It opens a dialog that lists every provider `GET /auth/providers` returns, so a later provider shows up without a layout change. A provider is listed only when its client id and secret are set. If none are configured, or `AUTH_BASE_URL` is missing on a hosted deploy, that button is hidden and the API still starts. Privacy and Terms live in that dialog (they open in a new tab) and in the page footer.
 
-Sessions last 30 days, slide forward after a day of use, and sign-out deletes that session row. Sign-out does not delete the saved collection. **Delete sign-in** does: it removes the site user, and the database cascade removes every linked identity, the sessions, and the `SiteCollection` row. The copy in the browser stays. Unlink does not do that. It removes one provider identity when at least one other identity remains, and it leaves the site user, the session, and the collection in place. The last identity cannot be unlinked.
+Sessions last 30 days, slide forward after a day of use, and sign-out deletes that session row. Sign-out does not delete the saved collection. **Delete sign-in** does: it removes the site user, and the database cascade removes every linked identity, the sessions, the `SiteCollection` row, and every `CollectionShare` row. The copy in the browser stays. Unlink does not do that. It removes one provider identity when at least one other identity remains, and it leaves the site user, the session, the collection, and any share link in place. The last identity cannot be unlinked.
 
 ## Linking another sign-in
 
@@ -106,7 +106,7 @@ Scopes requested at runtime: Discord `identify` only; Google `openid` and `profi
 
 ## Database
 
-The migration `20261129180000_add_site_sign_in` creates `SiteUser`, `SiteIdentity`, and `SiteSession` only. `20261129200000_add_site_collection` adds `SiteCollection` only (`userId` primary key, `payload` JSON, `formatVersion`, `version`, `updatedAt`), with `ON DELETE CASCADE` from `SiteUser`. `20261209120000_site_identity_one_provider` adds a unique index on `SiteIdentity (userId, provider)` so one site user can link Discord and Google, and cannot hold two identities for the same provider. It does not rewrite existing rows. None of these migrations alter catalog or build tables. `SiteIdentity` is also unique on `(provider, providerUserId)`.
+The migration `20261129180000_add_site_sign_in` creates `SiteUser`, `SiteIdentity`, and `SiteSession` only. `20261129200000_add_site_collection` adds `SiteCollection` only (`userId` primary key, `payload` JSON, `formatVersion`, `version`, `updatedAt`), with `ON DELETE CASCADE` from `SiteUser`. `20261209120000_site_identity_one_provider` adds a unique index on `SiteIdentity (userId, provider)` so one site user can link Discord and Google, and cannot hold two identities for the same provider. `20261231180000_add_collection_share` adds `CollectionShare` only (`id`, `userId`, unique `publicCode`, `createdAt`, `revokedAt`), with `ON DELETE CASCADE` from `SiteUser`. It does not rewrite existing rows. None of these migrations alter catalog or build tables. `SiteIdentity` is also unique on `(provider, providerUserId)`.
 
 GraphQL's existing pre-deploy command already applies it:
 
@@ -133,7 +133,11 @@ The browser still talks only to its own origin. These routes are under `/auth`, 
 | --- | --- | --- |
 | GET | `/auth/collection` | Session required. `{ "collection": null }` or `{ "collection": { "payload", "formatVersion", "version", "updatedAt" } }`. Only the signed-in site user's row. |
 | PUT | `/auth/collection` | Session and `X-CSRF-Token`. Body `{ "payload", "formatVersion", "expectedVersion" }`. `expectedVersion: 0` creates version 1 when no row exists. A mismatch returns `409` `{ "error": "conflict", "collection" }` and does not write. A collection that still needs the pre-2026-11-22 catalog repair returns `422` `{ "error": "remap_pending" }` and does not write. |
-| POST | `/auth/delete` | Session and CSRF. Body `{ "confirm": "delete-site-user" }`. Deletes that site user (identities, sessions, and collection cascade) and clears the session cookie. |
+| POST | `/auth/delete` | Session and CSRF. Body `{ "confirm": "delete-site-user" }`. Deletes that site user (identities, sessions, collection, and shares cascade) and clears the session cookie. |
+| GET | `/auth/collection-share` | Session required. `{ "share": null }` when sharing is off, or `{ "share": { "publicCode", "createdAt" } }`. |
+| POST | `/auth/collection-share` | Session and CSRF. Turns sharing on. Idempotent if a live code already exists. `409` `{ "error": "no_collection" }` when this site user has no saved collection. |
+| POST | `/auth/collection-share/revoke` | Session and CSRF. Turns sharing off. The old code stops opening the collection. |
+| POST | `/auth/collection-share/regenerate` | Session and CSRF. Revokes the current code and mints a new one. |
 
 `payload` is the collection document (`CollectionState`), the same object that sits in the `collection` field of a backup file. `formatVersion` is that backup's format version (currently 2). `version` is only the concurrency counter. Entries store a wiki-name `catalogKey` (ships and starship traits by name; traits also type and environment; items also type). Loadout hulls store `shipKey`. Those keys win over the numeric catalog id. A save from before the November 22, 2026 id rebuild that has not been repaired still has ids and no key, which is the `remap_pending` case above.
 
@@ -161,9 +165,19 @@ These pages are on the site (`/privacy` and `/terms` both returned 200 on Dec 10
 - Google Cloud Console → OAuth consent screen → App domain: Privacy policy, and Terms of service if you fill that field.
 - Discord Developer Portal → the application → Privacy Policy URL and Terms of Service URL.
 
-The pages are a plain-language draft. Discord and the GitHub repo are the contact paths on the privacy page. No new Railway variable is required for either page. Linking is described there: a signed-in site user can link the other provider, unlink one when another remains, and is not merged with a different site user that already holds that identity.
+The pages are a plain-language draft. Discord and the GitHub repo are the contact paths on the privacy page. No new Railway variable is required for either page. Linking is described there: a signed-in site user can link the other provider, unlink one when another remains, and is not merged with a different site user that already holds that identity. Collection share links are described there too.
+
+## View-only collection link
+
+Sharing is off until the signed-in site user turns it on from the Collection page. Signed-out visitors keep the current `localStorage` collection and cannot create a link, because the collection has to be on the server. No new Railway variable and no new Vue proxy path: owner actions stay under `/auth`, and the public page is `/c/:code`.
+
+The public code is 12 characters from the same alphabet as `Build.publicCode` (no `0/O/1/l/I`). Anyone with a live code can open `/c/:code` without signing in. The page reads GraphQL `sharedCollection(code:)`. That query returns CollectionState needed for build advice (game accounts, captain names, owned ships/items/traits, bind). It does not return the site user id, provider, provider user id, display name, or email. Unknown or revoked codes return `null`, and the page shows a not-found state. Opening the link does not write the viewer's local or server collection.
+
+`sharedCollection` responses send `Cache-Control: private, no-store` and `CDN-Cache-Control: no-store`. `/auth` responses already send those headers. The Vue shell for `/c/:code` is the same SPA document as `/`, which is not edge-cached. Lookups are capped per client address on each GraphQL instance.
+
+There is no "compare with my collection" control. The public page is a separate read-only view.
 
 ## Not built
 
 - Microsoft, Steam, and Epic sign-in are not registered. There are no env vars for them. [Issue #141](https://github.com/zalidane/STO-AEGIS-Array/issues/141) tracks that work ([issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6) phases 3 and 5). The Sign in dialog and Sign-in methods list only providers `GET /auth/providers` returns, so a later provider does not need a new layout.
-- Read-only collection sharing is not built ([issue #6](https://github.com/zalidane/STO-AEGIS-Array/issues/6) phase 4). There is no `CollectionShare` model. Shared `/b/:code` links are loadout snapshots, not a collection.
+- Shared `/b/:code` links are loadout snapshots, not a collection. A published build still does not record `ownerUserId`.

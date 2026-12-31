@@ -15,6 +15,10 @@ import {
 } from "./cookies.js";
 import type { SiteCollectionRepository } from "./collectionRepository.js";
 import {
+  publicActiveShare,
+  type CollectionShareRepository,
+} from "./collectionShareRepository.js";
+import {
   isDeleteConfirmation,
   MAX_COLLECTION_BYTES,
   parseCollectionSaveBody,
@@ -58,6 +62,7 @@ export function createSiteAuthHandler(options: {
   config: SiteAuthConfig;
   repository: SiteAuthRepository;
   collections: SiteCollectionRepository;
+  shares: CollectionShareRepository;
   now?: () => Date;
   logger?: Logger;
 }): (req: IncomingMessage, res: ServerResponse) => Promise<boolean> {
@@ -80,6 +85,7 @@ export function createSiteAuthHandler(options: {
         config: options.config,
         repository: options.repository,
         collections: options.collections,
+        shares: options.shares,
         now,
         log,
         policy,
@@ -101,6 +107,7 @@ type Dispatch = {
   config: SiteAuthConfig;
   repository: SiteAuthRepository;
   collections: SiteCollectionRepository;
+  shares: CollectionShareRepository;
   now: () => Date;
   log: Logger;
   policy: { secure: boolean };
@@ -146,6 +153,9 @@ async function dispatch(ctx: Dispatch): Promise<void> {
   }
 
   if (path === "/auth/collection") return collectionRoute(ctx);
+  if (path === "/auth/collection-share") return collectionShareRoute(ctx);
+  if (path === "/auth/collection-share/revoke") return revokeCollectionShare(ctx);
+  if (path === "/auth/collection-share/regenerate") return regenerateCollectionShare(ctx);
   if (path === "/auth/delete") return deleteSiteUser(ctx);
 
   sendJson(res, 404, { error: "not_found" }, []);
@@ -551,6 +561,95 @@ async function putCollection(ctx: Dispatch): Promise<void> {
   sendJson(ctx.res, 200, { collection: publicCollection(result.collection) }, auth.outgoing);
 }
 
+async function collectionShareRoute(ctx: Dispatch): Promise<void> {
+  if (ctx.method === "GET") return getCollectionShare(ctx);
+  if (ctx.method === "POST") return enableCollectionShare(ctx);
+  methodNotAllowed(ctx.res, "GET, POST");
+}
+
+async function getCollectionShare(ctx: Dispatch): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  const auth = await authenticated(ctx, cookies);
+  if (!auth) return;
+  const row = await ctx.shares.findActiveByUserId(auth.userId);
+  sendJson(ctx.res, 200, { share: publicShareBody(row) }, auth.outgoing);
+}
+
+async function enableCollectionShare(ctx: Dispatch): Promise<void> {
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  if (!csrfOk(ctx.req, cookies)) {
+    sendJson(ctx.res, 403, { error: "csrf" }, []);
+    return;
+  }
+  const auth = await authenticated(ctx, cookies);
+  if (!auth) return;
+  const collection = await ctx.collections.findByUserId(auth.userId);
+  if (!collection) {
+    sendJson(ctx.res, 409, { error: "no_collection" }, auth.outgoing);
+    return;
+  }
+  const row = await ctx.shares.enable(auth.userId, ctx.now());
+  ctx.log.info({ msg: "collection_share_enabled" });
+  sendJson(ctx.res, 200, { share: publicShareBody(row) }, auth.outgoing);
+}
+
+async function revokeCollectionShare(ctx: Dispatch): Promise<void> {
+  if (ctx.method !== "POST") {
+    methodNotAllowed(ctx.res, "POST");
+    return;
+  }
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  if (!csrfOk(ctx.req, cookies)) {
+    sendJson(ctx.res, 403, { error: "csrf" }, []);
+    return;
+  }
+  const auth = await authenticated(ctx, cookies);
+  if (!auth) return;
+  await ctx.shares.revokeActive(auth.userId, ctx.now());
+  ctx.log.info({ msg: "collection_share_revoked" });
+  sendJson(ctx.res, 200, { share: null }, auth.outgoing);
+}
+
+async function regenerateCollectionShare(ctx: Dispatch): Promise<void> {
+  if (ctx.method !== "POST") {
+    methodNotAllowed(ctx.res, "POST");
+    return;
+  }
+  const cookies = readCookies(headerValue(ctx.req.headers.cookie));
+  if (!csrfOk(ctx.req, cookies)) {
+    sendJson(ctx.res, 403, { error: "csrf" }, []);
+    return;
+  }
+  const auth = await authenticated(ctx, cookies);
+  if (!auth) return;
+  const collection = await ctx.collections.findByUserId(auth.userId);
+  if (!collection) {
+    sendJson(ctx.res, 409, { error: "no_collection" }, auth.outgoing);
+    return;
+  }
+  const row = await ctx.shares.regenerate(auth.userId, ctx.now());
+  ctx.log.info({ msg: "collection_share_regenerated" });
+  sendJson(ctx.res, 200, { share: publicShareBody(row) }, auth.outgoing);
+}
+
+function publicShareBody(
+  row: { publicCode: string; createdAt: Date; revokedAt: Date | null } | null,
+): Record<string, unknown> | null {
+  const active = publicActiveShare(
+    row
+      ? {
+          id: "",
+          userId: "",
+          publicCode: row.publicCode,
+          createdAt: row.createdAt,
+          revokedAt: row.revokedAt,
+        }
+      : null,
+  );
+  if (!active) return null;
+  return { publicCode: active.publicCode, createdAt: active.createdAt.toISOString() };
+}
+
 async function deleteSiteUser(ctx: Dispatch): Promise<void> {
   if (ctx.method !== "POST") {
     methodNotAllowed(ctx.res, "POST");
@@ -570,6 +669,7 @@ async function deleteSiteUser(ctx: Dispatch): Promise<void> {
   }
   await ctx.repository.deleteUser(auth.userId);
   await ctx.collections.deleteForUser(auth.userId);
+  await ctx.shares.deleteForUser(auth.userId);
   ctx.log.info({ msg: "site_user_deleted" });
   sendJson(ctx.res, 200, { ok: true }, [clearSessionCookie(ctx.policy)]);
 }
