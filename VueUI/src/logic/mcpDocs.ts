@@ -1,3 +1,5 @@
+import { COLLECTION_SHARE_VISIBILITY_NOTE } from "@/logic/collection/collectionShareCopy";
+
 export const MCP_DOCS_TITLE = "Connect an AI agent";
 export const MCP_ENDPOINT = "https://aegisarray.com/mcp";
 
@@ -31,6 +33,7 @@ export const MCP_DOCS_SECTIONS: McpDocsSection[] = [
       "Sign in, open Collection, and turn on the view-only share link. Copy the link, which looks like https://aegisarray.com/c/ followed by a short code. Sharing is off until you turn it on.",
       "Paste that link, or just the code, into the agent. Anyone with a live link can read the shared collection. Turn the link off or make a new one from Collection when you want the old code to stop working. A revoked or unknown code returns not-found.",
       "The share does not include site-user identity. Signed out, the collection stays in this browser and cannot be shared.",
+      COLLECTION_SHARE_VISIBILITY_NOTE,
     ],
   },
   {

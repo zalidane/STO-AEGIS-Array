@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { COLLECTION_SHARE_VISIBILITY_NOTE } from "@/logic/collection/collectionShareCopy";
 import {
   MCP_DOCS_LEDE,
   MCP_DOCS_SECTIONS,
@@ -25,7 +26,8 @@ describe("MCP docs copy", () => {
     expect(text).toMatch(/MCP responses are not cached/);
     expect(text).toMatch(/Signed-in edits save automatically/);
     expect(text).toMatch(/refresh my collection and rebuild/);
-    expect(text).not.toMatch(/\baccount\b/i);
+    expect(text).toContain(COLLECTION_SHARE_VISIBILITY_NOTE);
+    expect(text.replace(/STO game accounts?/gi, "")).not.toMatch(/\baccount\b/i);
     expect(text).not.toMatch(/price/i);
     expect(MCP_DOCS_SECTIONS.map((section) => section.id)).toEqual([
       "endpoint",
