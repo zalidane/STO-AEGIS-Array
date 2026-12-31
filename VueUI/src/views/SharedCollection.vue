@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useQuery } from "@vue/apollo-composable";
 import {
   InfoboxesDocument,
@@ -17,7 +17,6 @@ import {
   captainsForAccount,
   defaultSharedAccountId,
   defaultSharedCharacterId,
-  kindLabel,
   kindOrder,
   ownedRowsForCaptain,
   parseSharedCollection,
@@ -27,6 +26,13 @@ import {
   resolveCatalogRef,
 } from "@/logic/collection/catalogKey";
 import { displayInfoboxType } from "@/logic/collection/itemBrowser";
+import {
+  buildSharedTabs,
+  resolveSharedSubtab,
+  resolveSharedTab,
+  rowsForSharedSubtab,
+  type SharedTabSourceRow,
+} from "@/logic/collection/sharedCollectionTabs";
 import type { CatalogKind, CollectionEntry } from "@/logic/collection/types";
 import { getShipImageUrl } from "@/utils/shipImage";
 import {
@@ -36,6 +42,7 @@ import {
 } from "@/utils/wikiImage";
 
 const route = useRoute();
+const router = useRouter();
 const code = computed(() => String(route.params.code ?? ""));
 
 const { result, loading, error } = useQuery(
@@ -43,14 +50,21 @@ const { result, loading, error } = useQuery(
   () => ({ code: code.value }),
   { fetchPolicy: "network-only" },
 );
-const { result: shipsResult } = useQuery(ShipsDocument);
-const { result: traitsResult } = useQuery(TraitsDocument);
-const { result: starshipResult } = useQuery(StarshipTraitsDocument);
-const { result: itemsResult } = useQuery(InfoboxesDocument);
+const { result: shipsResult, loading: shipsLoading } = useQuery(ShipsDocument);
+const { result: traitsResult, loading: traitsLoading } = useQuery(TraitsDocument);
+const { result: starshipResult, loading: starshipLoading } = useQuery(StarshipTraitsDocument);
+const { result: itemsResult, loading: itemsLoading } = useQuery(InfoboxesDocument);
 
 const snapshot = computed(() => parseSharedCollection(result.value?.sharedCollection ?? null));
 const missing = computed(
   () => !loading.value && !error.value && result.value != null && snapshot.value == null,
+);
+const catalogReady = computed(
+  () =>
+    !shipsLoading.value &&
+    !traitsLoading.value &&
+    !starshipLoading.value &&
+    !itemsLoading.value,
 );
 
 const selectedAccountId = ref<string | null>(null);
@@ -90,8 +104,7 @@ const catalogIndex = computed(() =>
   }),
 );
 
-type DisplayRow = {
-  key: string;
+type DisplayRow = SharedTabSourceRow & {
   name: string;
   subtitle: string;
   imageSrc: string | null;
@@ -101,7 +114,18 @@ type DisplayRow = {
   ownedBySelected: boolean;
 };
 
-function lookup(entry: CollectionEntry): { name: string; subtitle: string; imageSrc: string | null; to: string | null } {
+function lookup(entry: CollectionEntry): {
+  name: string;
+  subtitle: string;
+  imageSrc: string | null;
+  to: string | null;
+  itemType?: string | null;
+  traitEnvironment?: string | null;
+  starshipTraitType?: string | null;
+  faction?: string | null;
+  factionLede?: string | null;
+  facSort?: string | null;
+} {
   const resolved = resolveCatalogRef(entry.kind, entry.catalogId, entry.catalogKey, catalogIndex.value);
   if (resolved.status === "orphan") {
     return {
@@ -119,6 +143,9 @@ function lookup(entry: CollectionEntry): { name: string; subtitle: string; image
       subtitle: ship?.type ?? "Ship",
       imageSrc: getShipImageUrl(ship?.image),
       to: ship ? `/ships/${ship.id}` : null,
+      faction: ship?.faction,
+      factionLede: ship?.factionLede,
+      facSort: ship?.facSort,
     };
   }
   if (entry.kind === "trait") {
@@ -128,6 +155,7 @@ function lookup(entry: CollectionEntry): { name: string; subtitle: string; image
       subtitle: [trait?.type, trait?.environment].filter(Boolean).join(" · ") || "Trait",
       imageSrc: getTraitImageUrl(trait?.name, trait?.iconName),
       to: trait ? `/traits/${trait.id}` : null,
+      traitEnvironment: trait?.environment,
     };
   }
   if (entry.kind === "starshipTrait") {
@@ -137,6 +165,7 @@ function lookup(entry: CollectionEntry): { name: string; subtitle: string; image
       subtitle: trait?.type ?? "Starship trait",
       imageSrc: getStarshipTraitImageUrl(trait?.name, trait?.iconName),
       to: trait ? `/starship-traits/${trait.id}` : null,
+      starshipTraitType: trait?.type,
     };
   }
   const item = itemsResult.value?.infoboxes.find((row) => row.id === id);
@@ -145,23 +174,23 @@ function lookup(entry: CollectionEntry): { name: string; subtitle: string; image
     subtitle: displayInfoboxType(item?.type) || "Item",
     imageSrc: getItemImageUrl(item?.image, item?.name),
     to: item ? `/items?id=${item.id}` : null,
+    itemType: item?.type,
   };
 }
 
-const groupedRows = computed(() => {
+const displayRows = computed<DisplayRow[]>(() => {
   if (!snapshot.value) return [];
   const owned = ownedRowsForCaptain(snapshot.value.state, selectedCharacterId.value, {
     ships: shipsResult.value?.ships ?? [],
     starshipTraits: starshipResult.value?.starshipTraits ?? [],
     items: itemsResult.value?.infoboxes ?? [],
   });
-  return kindOrder().map((kind: CatalogKind) => ({
-    kind,
-    label: kindLabel(kind),
-    rows: owned[kind].map((row): DisplayRow => {
+  return kindOrder().flatMap((kind: CatalogKind) =>
+    owned[kind].map((row): DisplayRow => {
       const info = lookup(row.entry);
       return {
         key: row.entry.id,
+        kind: row.entry.kind,
         name: info.name,
         subtitle: row.grantLabel ? `${info.subtitle} · ${row.grantLabel}` : info.subtitle,
         imageSrc: info.imageSrc,
@@ -169,10 +198,86 @@ const groupedRows = computed(() => {
         bind: bindLabel(row.bind),
         ownerName: row.ownerName,
         ownedBySelected: row.entry.characterId === selectedCharacterId.value,
+        itemType: info.itemType,
+        traitEnvironment: info.traitEnvironment,
+        starshipTraitType: info.starshipTraitType,
+        faction: info.faction,
+        factionLede: info.factionLede,
+        facSort: info.facSort,
       };
     }),
-  }));
+  );
 });
+
+const tabs = computed(() => buildSharedTabs(displayRows.value));
+
+const activeTabId = computed(() =>
+  resolveSharedTab(queryValue("tab"), tabs.value.map((tab) => tab.id)),
+);
+
+const activeTab = computed(
+  () => tabs.value.find((tab) => tab.id === activeTabId.value) ?? null,
+);
+
+const activeSubtabId = computed(() =>
+  resolveSharedSubtab(
+    queryValue("sub"),
+    activeTab.value?.subtabs.map((tab) => tab.id) ?? [],
+  ),
+);
+
+const visibleRows = computed(() =>
+  [...rowsForSharedSubtab(activeTab.value ?? undefined, activeSubtabId.value)].sort(
+    (left, right) => left.name.localeCompare(right.name),
+  ),
+);
+
+function queryValue(key: string): string {
+  const raw = route.query[key];
+  return typeof raw === "string" ? raw : "";
+}
+
+function selectTab(tabId: string) {
+  if (!tabId || tabId === queryValue("tab")) return;
+  const tab = tabs.value.find((entry) => entry.id === tabId);
+  const sub = resolveSharedSubtab("all", tab?.subtabs.map((entry) => entry.id) ?? []);
+  void router.push({
+    query: {
+      ...route.query,
+      tab: tabId,
+      ...(sub ? { sub } : {}),
+    },
+  });
+}
+
+function selectSubtab(subId: string) {
+  if (!subId || subId === queryValue("sub")) return;
+  void router.push({
+    query: {
+      ...route.query,
+      tab: activeTabId.value ?? undefined,
+      sub: subId,
+    },
+  });
+}
+
+watch(
+  [activeTabId, activeSubtabId, () => tabs.value.length, catalogReady],
+  () => {
+    if (!catalogReady.value || !activeTabId.value) return;
+    const tab = queryValue("tab");
+    const sub = queryValue("sub");
+    const subMatches = !activeSubtabId.value || sub === activeSubtabId.value;
+    if (tab === activeTabId.value && subMatches) return;
+    void router.replace({
+      query: {
+        ...route.query,
+        tab: activeTabId.value,
+        ...(activeSubtabId.value ? { sub: activeSubtabId.value } : {}),
+      },
+    });
+  },
+);
 
 function selectAccount(id: string) {
   selectedAccountId.value = id;
@@ -196,7 +301,7 @@ function selectCaptain(id: string) {
       </p>
     </header>
 
-    <LoadingPanel v-if="loading" />
+    <LoadingPanel v-if="loading || (snapshot && !catalogReady)" />
     <v-alert v-else-if="error" type="warning">Could not load that collection link.</v-alert>
     <v-alert v-else-if="missing || !snapshot" type="warning">
       That collection link was not found. It may have been turned off or replaced.
@@ -238,13 +343,42 @@ function selectCaptain(id: string) {
         </div>
       </div>
 
-      <section v-for="group in groupedRows" :key="group.kind" class="shared-collection__group">
-        <h2>{{ group.label }} <span>{{ group.rows.length }}</span></h2>
-        <p v-if="group.rows.length === 0" class="shared-collection__empty">Nothing collected.</p>
-        <div v-else class="shared-collection__list">
+      <p v-if="tabs.length === 0" class="shared-collection__empty">Nothing collected.</p>
+      <template v-else>
+        <v-tabs
+          :model-value="activeTabId"
+          color="primary"
+          bg-color="transparent"
+          show-arrows
+          class="shared-collection__tabs"
+          @update:model-value="selectTab(String($event))"
+        >
+          <v-tab v-for="tab in tabs" :key="tab.id" :value="tab.id">
+            {{ tab.label }}
+            <span class="shared-collection__count">{{ tab.count }}</span>
+          </v-tab>
+        </v-tabs>
+
+        <v-tabs
+          v-if="(activeTab?.subtabs.length ?? 0) > 1"
+          :model-value="activeSubtabId"
+          color="primary"
+          bg-color="transparent"
+          show-arrows
+          density="compact"
+          class="shared-collection__subtabs"
+          @update:model-value="selectSubtab(String($event))"
+        >
+          <v-tab v-for="subtab in activeTab?.subtabs ?? []" :key="subtab.id" :value="subtab.id">
+            {{ subtab.label }}
+            <span class="shared-collection__count">{{ subtab.rows.length }}</span>
+          </v-tab>
+        </v-tabs>
+
+        <div class="shared-collection__list">
           <component
             :is="row.to ? 'RouterLink' : 'div'"
-            v-for="row in group.rows"
+            v-for="row in visibleRows"
             :key="row.key"
             :to="row.to ?? undefined"
             class="shared-collection__row"
@@ -259,7 +393,7 @@ function selectCaptain(id: string) {
             </div>
           </component>
         </div>
-      </section>
+      </template>
     </template>
   </v-container>
 </template>
@@ -316,19 +450,15 @@ function selectCaptain(id: string) {
   gap: 0.4rem;
 }
 
-.shared-collection__group {
-  margin-bottom: 1.2rem;
+.shared-collection__tabs,
+.shared-collection__subtabs {
+  margin-bottom: 0.75rem;
 }
 
-.shared-collection__group h2 {
-  font-size: 1rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.shared-collection__group h2 span {
-  color: rgba(255, 255, 255, 0.5);
-  font-weight: 400;
+.shared-collection__count {
+  margin-left: 0.35rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.85em;
 }
 
 .shared-collection__list {
