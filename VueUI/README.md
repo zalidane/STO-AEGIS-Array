@@ -19,7 +19,7 @@ npm run dev:vue           # http://localhost:5173 (Vite HMR)
 
 The API URL defaults to `http://localhost:4000/graphql`. Override with `VITE_GRAPHQL_URL` (required at **build** time on Railway).
 
-Site sign-in calls same-origin `/auth/...`. The dev server and `vite preview` proxy that prefix to the GraphQL origin (`VITE_GRAPHQL_URL`, or `http://127.0.0.1:4000` locally) so the session cookie is first-party. The **Sign in** button hides itself when `/auth/providers` lists no providers. Signed in, **Sign-in methods** links or unlinks another configured provider on that same site user (either sign-in then opens the same saved collection). Microsoft, Steam, and Epic are not offered. See [docs/site-sign-in.md](../docs/site-sign-in.md).
+Site sign-in calls same-origin `/auth/...`. The dev server and `vite preview` proxy that prefix, and `/mcp`, to the GraphQL origin (`VITE_GRAPHQL_URL`, or `http://127.0.0.1:4000` locally) so the session cookie is first-party and the MCP endpoint is `https://aegisarray.com/mcp`. The **Sign in** button hides itself when `/auth/providers` lists no providers. Signed in, **Sign-in methods** links or unlinks another configured provider on that same site user (either sign-in then opens the same saved collection). Microsoft, Steam, and Epic are not offered. See [docs/site-sign-in.md](../docs/site-sign-in.md).
 
 Wiki image URLs default to `/images/...`. Set `VITE_IMAGE_BASE_URL` (production: `https://img.aegisarray.com`, no trailing slash) to load them from object storage. It is inlined at **build** time. Leave it unset for local dev: the image host's hotlink rule blocks `localhost` referers. See [`docs/image-hosting.md`](../docs/image-hosting.md).
 

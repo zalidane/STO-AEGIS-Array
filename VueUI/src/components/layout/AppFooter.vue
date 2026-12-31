@@ -34,6 +34,8 @@ const railwayReferralUrl = computed(() =>
     <p class="app-footer__links">
       <RouterLink to="/about">About</RouterLink>
       <span class="app-footer__sep" aria-hidden="true">·</span>
+      <RouterLink to="/docs">Docs</RouterLink>
+      <span class="app-footer__sep" aria-hidden="true">·</span>
       <RouterLink to="/privacy">Privacy</RouterLink>
       <span class="app-footer__sep" aria-hidden="true">·</span>
       <RouterLink to="/terms">Terms</RouterLink>

@@ -15,6 +15,8 @@ npm run dev:graphql       # http://localhost:4000/graphql
 
 `PORT` defaults to `4000`. GraphiQL is served at `/graphql`. Schema files under `src/schema/` are loaded at process start; restart the server after editing `.graphql` files.
 
+Read-only MCP lives at `/mcp` on this same process (Streamable HTTP). Catalog tools are anonymous. Collection tools take a share code or `https://aegisarray.com/c/<code>` URL. The Vue origin proxies `/mcp` the same way it proxies `/auth`. Connect instructions: site page `/docs/mcp`.
+
 ## Site sign-in
 
 Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL schema). The browser reaches it through the Vue origin so the session cookie is first-party. `GET /auth/me` returns `{ siteUser: null }` when signed out, or a display name and linked providers. Provider user ids are stored and are not returned. Email is not stored or returned. Signing out deletes the session row. A signed-in site user can link another configured provider onto the same site user, or unlink one when another remains. An identity that already belongs to a different site user is refused, and neither collection is changed. A signed-in site user can read and save their own collection at `/auth/collection`, and turn a view-only share link on or off under `/auth/collection-share`. Anyone with a live code can read GraphQL `sharedCollection(code:)`. That query does not return site-user identity fields, and its responses are `private, no-store`. Full setup, redirect URIs, and Railway variables: [docs/site-sign-in.md](../docs/site-sign-in.md).
@@ -40,8 +42,9 @@ Optional Discord and Google sign-in lives under `/auth` (not in the GraphQL sche
 
 ```text
 GraphQL/src/
-├── server.ts             # Yoga HTTP server; /auth is handled before Yoga
+├── server.ts             # Yoga HTTP server; /auth and /mcp are handled before Yoga
 ├── auth/                 # Site sign-in (Discord, Google, link/unlink, sessions, CSRF)
+├── mcp/                  # Read-only MCP tools, share-code collection reads, Streamable HTTP
 ├── schema/               # SDL (*.graphql), merged at startup
 ├── resolvers/            # Query + type resolvers
 └── logic/                # Search ranking, HTML decode, ship names, shared builds, STO news, request logging
@@ -79,7 +82,7 @@ Node’s test runner, from the repo root:
 npm run test:graphql
 ```
 
-That script runs `src/logic/**/*.test.ts` and `src/auth/**/*.test.ts`.
+That script runs `src/logic/**/*.test.ts`, `src/auth/**/*.test.ts`, and `src/mcp/**/*.test.ts`.
 
 ## Deploy
 

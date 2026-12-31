@@ -52,7 +52,7 @@ npm run dev:vue              # http://localhost:5173
 
 Set `VITE_GRAPHQL_URL` only when the API is not at `http://localhost:4000/graphql`.
 
-Optional site sign-in (Discord and Google) is off until its env vars are set. The Vite dev server proxies `/auth` to GraphQL so the session cookie stays on `localhost`. A signed-in site user can link the other configured provider from **Sign-in methods** so either sign-in opens the same saved collection. That uses the same variables; there is no linking secret. A signed-in site user can also turn on a view-only collection link (`/c/:code`). Microsoft, Steam, and Epic sign-in are not implemented. Setup: [docs/site-sign-in.md](docs/site-sign-in.md).
+Optional site sign-in (Discord and Google) is off until its env vars are set. The Vite dev server proxies `/auth` and `/mcp` to GraphQL so the session cookie stays on `localhost` and agents can reach `https://aegisarray.com/mcp`. A signed-in site user can link the other configured provider from **Sign-in methods** so either sign-in opens the same saved collection. That uses the same variables; there is no linking secret. A signed-in site user can also turn on a view-only collection link (`/c/:code`). Microsoft, Steam, and Epic sign-in are not implemented. Setup: [docs/site-sign-in.md](docs/site-sign-in.md).
 
 `VITE_DISCORD_URL` and `VITE_RAILWAY_REFERRAL_CODE` are optional VueUI build-time variables (same `VITE_` inlining as the API URL). Leave the Discord variable unset to keep `https://discord.gg/2jTgb9HnY`. Leave the referral code unset to hide the footer "Hosted on Railway" link. When the code is set, that link is `https://railway.com?referralCode=<code>`. On Railway, set both on the **VueUI** service. See [`.env.example`](.env.example).
 

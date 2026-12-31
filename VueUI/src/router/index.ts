@@ -28,6 +28,8 @@ import ShipTypes from "@/views/ShipTypes.vue";
 import ShipTypeDetails from "@/views/ShipTypeDetails.vue";
 import Attributions from "@/views/Attributions.vue";
 import About from "@/views/About.vue";
+import Docs from "@/views/Docs.vue";
+import McpDocs from "@/views/McpDocs.vue";
 import Privacy from "@/views/Privacy.vue";
 import Terms from "@/views/Terms.vue";
 import PackSimulator from "@/views/PackSimulator.vue";
@@ -238,6 +240,18 @@ const router = createRouter({
       name: "about",
       component: About,
       meta: { breadcrumb: "About" },
+    },
+    {
+      path: "/docs",
+      name: "docs",
+      component: Docs,
+      meta: { breadcrumb: "Docs" },
+    },
+    {
+      path: "/docs/mcp",
+      name: "docs-mcp",
+      component: McpDocs,
+      meta: { breadcrumb: "Connect an AI agent", parent: "/docs" },
     },
     {
       path: "/attributions",

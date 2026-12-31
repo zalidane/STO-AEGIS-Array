@@ -30,6 +30,7 @@ describe("AppFooter", () => {
     expect(wrapper.text()).toContain("Discord");
     expect(wrapper.text()).toContain("Full attributions");
     expect(wrapper.find('a[href="/about"]').exists()).toBe(true);
+    expect(wrapper.find('a[href="/docs"]').exists()).toBe(true);
     expect(wrapper.find('a[href="/privacy"]').exists()).toBe(true);
     expect(wrapper.find('a[href="/terms"]').exists()).toBe(true);
     const discord = wrapper.find(`a[href="${DISCORD_URL}"]`);

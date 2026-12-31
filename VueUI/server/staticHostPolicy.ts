@@ -182,6 +182,12 @@ export function cacheHeadersForUrl(url: string | undefined): HeaderMap {
       "CDN-Cache-Control": "no-store",
     };
   }
+  if (lower === "/mcp" || lower.startsWith("/mcp/")) {
+    return {
+      "Cache-Control": "private, no-store",
+      "CDN-Cache-Control": "no-store",
+    };
+  }
   if (IMAGE_EXTENSIONS.has(extensionOf(lower))) {
     return {
       "Cache-Control": STATIC_IMAGE_CACHE_CONTROL,

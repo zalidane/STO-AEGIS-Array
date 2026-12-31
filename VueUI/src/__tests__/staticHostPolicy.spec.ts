@@ -92,6 +92,10 @@ describe("cacheHeadersForUrl", () => {
       "Cache-Control": "private, no-store",
       "CDN-Cache-Control": "no-store",
     });
+    expect(cacheHeadersForUrl("/mcp")).toMatchObject({
+      "Cache-Control": "private, no-store",
+      "CDN-Cache-Control": "no-store",
+    });
     expect(DOCUMENT_CACHE_CONTROL).not.toContain("immutable");
   });
 

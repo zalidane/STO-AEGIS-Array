@@ -14,12 +14,19 @@ import {
   withRequestLogging,
 } from "./logic/requestLogging.js";
 import { createShareCachePlugin } from "./logic/shareCacheHeaders.js";
+import { createMcpHttpHandler } from "./mcp/http.js";
+import { createPrismaMcpCatalog } from "./mcp/prismaCatalog.js";
 
 const { prisma } = createPrismaClient();
 loadRootEnvFile();
 
 const collections = createPrismaSiteCollectionRepository(prisma);
 const shares = createPrismaCollectionShareRepository(prisma);
+const mcp = createMcpHttpHandler({
+  catalog: createPrismaMcpCatalog(prisma),
+  shares,
+  collections,
+});
 
 const handleSiteAuth = createSiteAuthHandler({
   config: loadSiteAuthConfig(process.env),
@@ -42,6 +49,7 @@ const yoga = createYoga({
 const server = createServer(
   withRequestLogging(async (req, res) => {
     if (await handleSiteAuth(req, res)) return;
+    if (await mcp.handle(req, res)) return;
     yoga(req, res);
   }),
 );
@@ -53,5 +61,6 @@ server.listen(port, "0.0.0.0", () => {
     host: "0.0.0.0",
     port,
     path: "/graphql",
+    mcp: "/mcp",
   });
 });
