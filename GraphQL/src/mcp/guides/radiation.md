@@ -34,196 +34,262 @@ catalogRefs:
   - kind: item
     name: Console - Universal - Entangled Quantum Bombardment
   - kind: item
-    name: Console - Universal - Polaron Particle Inverter
+    name: Console - Universal - Neutronic Eddy Generator
   - kind: item
-    name: Console - Universal - Dampening Wave Emitter
+    name: Console - Universal - Directed Dilithium Resonance Destabilizer
   - kind: item
-    name: Console - Universal - Theta Radiation Vents
+    name: Console - Universal - Temporal Vortex Probe
+  - kind: item
+    name: Console - Universal - Dragonsblood Flame Reactor
+  - kind: item
+    name: Console - Universal - Tholian Crystaline Interlacer
+  - kind: item
+    name: Console - Tactical - Fek'ihri Torment Engine Mk XII
+  - kind: item
+    name: Console - Tactical - Counter-Command Multi-Conduit Energy Relay
   - kind: item
     name: Console - Science - Particle Generator
   - kind: item
     name: Console - Science - Exotic Particle Focuser
   - kind: item
-    name: Console - Science - Exotic Particle Field Exciter
-  - kind: item
     name: Console - Advanced Science - Exotic Particle Amplifier
-  - kind: item
-    name: Console - Science - Flow Capacitor
-  - kind: item
-    name: Console - Tactical - Fek'ihri Torment Engine Mk XII
   - kind: item
     name: Deteriorating Secondary Deflector
   - kind: item
     name: Inhibiting Secondary Deflector
   - kind: item
+    name: Focused Particle Cannon
+  - kind: item
+    name: Alliance Hypercannon
+  - kind: item
     name: Neutronic Torpedo Launcher Mk XII
   - kind: item
-    name: Thoron Infused Quantum Torpedo Launcher
+    name: Terran Task Force Photon Torpedo Launcher Mk XII
+  - kind: item
+    name: Enhanced Bio-Molecular Photon Torpedo Launcher Mk XII
+  - kind: item
+    name: Advanced Radiant Quantum Torpedo Launcher Mk XII
+  - kind: item
+    name: Gravimetric Photon Torpedo Launcher
+  - kind: item
+    name: Particle Emission Plasma Torpedo Launcher Mk XII [CrtD] [CrtH]
+  - kind: item
+    name: Dark Matter Quantum Torpedo Launcher Mk XII [CrtH]x2 [Dmg]
   - kind: traySkill
     name: Gravity Well
   - kind: traySkill
     name: Tyken's Rift
   - kind: traySkill
-    name: Charged Particle Burst
+    name: Subspace Vortex
+  - kind: traySkill
+    name: Photonic Shockwave
   - kind: traySkill
     name: Destabilizing Resonance Beam
+  - kind: traySkill
+    name: Charged Particle Burst
   - kind: traySkill
     name: Tachyon Beam
   - kind: traySkill
     name: Aceton Beam
   - kind: traySkill
+    name: Endothermic Inhibitor Beam
+  - kind: traySkill
     name: Hyperonic Radiation
   - kind: traySkill
+    name: Destabilize Warp Core
+  - kind: traySkill
+    name: Structural Integrity Collapse
+  - kind: traySkill
     name: Kemocite-Laced Weaponry
+  - kind: traySkill
+    name: Photonic Officer
+  - kind: traySkill
+    name: Chronometric Inversion Field
+  - kind: traySkill
+    name: Very Cold In Space
+  - kind: traySkill
+    name: Ionic Turbulence
   - kind: starshipTrait
     name: Temporal Anchor
   - kind: starshipTrait
-    name: Theta Radiation Infused Evasive Maneuvers
-  - kind: starshipTrait
-    name: Improved Weaponized Emitters
-  - kind: starshipTrait
-    name: Kemocite Overload
-  - kind: starshipTrait
-    name: Leaking Radiation Signature
-  - kind: starshipTrait
-    name: S.I.F. Burst
-  - kind: starshipTrait
     name: Five Magicks
   - kind: starshipTrait
-    name: Virulence Mastery
+    name: Spore-Infused Anomalies
   - kind: trait
     name: Radiant Detonation Matrix
+  - kind: trait
+    name: Particle Manipulator
+  - kind: trait
+    name: Unconventional Systems
 ---
 
 # Radiation damage
 
-Status: draft. Claims below come from AEGIS catalog text unless marked **verify**.
+Status: draft. Summaries below are in AEGIS wording. Short source tags match the Sources section. Unresolved claims stay marked **verify** and point at an open question.
+
+Read `damage-mechanics` before comparing two radiation pieces. Radiation is an element. Exotic describes the source, not the element. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage); [exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
 
 ## What this build is
 
-A radiation build tries to deal Radiation damage, usually through science and exotic sources rather than a weapon energy type such as Phaser or Disruptor.
+A radiation build tries to deal Radiation damage. That damage can be exotic or non-exotic depending on the source. Exotic radiation is increased by Exotic Particle Generator. Non-exotic radiation, including many weapon procs, is not. A `+Radiation` bonus can raise both, if the bonus is not limited to weapons or to exotics. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
 
-Catalog text that actually says Radiation includes:
+EPG normally adds Category 1 damage on exotic effects: about 0.5% Cat1 per point. EPG, `+Exotic`, matching `+Radiation`, and applicable `+All` share Cat1. `+Bonus Exotic` shares Cat2 with critical hits. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt))
 
-- Universal consoles whose click or passive deals Radiation damage, or whose passive says `+% Radiation Damage`. Examples: `Console - Universal - Genesis Seed` (`+28.5% Radiation Damage`), `Console - Universal - Reactive Radiometric Shielding` (`+25% Radiation Damage`), `Console - Universal - Radiation Bombardment Matrix` (cone AoE Radiation damage), `Console - Universal - Destabilized Dimensional Rip` (`+12.8% Radiation Damage`).
-- Secondary deflectors `Deteriorating Secondary Deflector` and `Inhibiting Secondary Deflector`, whose catalog text says they deal Radiation damage to affected targets.
-- Torpedoes that add Radiation on top of kinetic damage: `Neutronic Torpedo Launcher Mk XII` (Radiation damage near the impact) and `Thoron Infused Quantum Torpedo Launcher` (chance to apply Unstable Thoron Radiation).
-- Bridge officer ability `Hyperonic Radiation` (`AoE Radiation DoT`) and `Aceton Beam` (`Radiation DoT`).
-- Starship traits whose short text mentions Radiation, including `Temporal Anchor` (`Gravity Well deals bonus Radiation Dmg`).
+These science powers are exotic, but they are not radiation:
 
-`Gravity Well` catalog text says kinetic damage, not Radiation. It is still a common science control power, and `Temporal Anchor` is what adds Radiation to it.
+- Kinetic: `Tyken's Rift`, `Gravity Well`, `Subspace Vortex`, `Photonic Shockwave`. Catalog tray text for `Tyken's Rift` and `Gravity Well` also says Kinetic. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); AEGIS `TraySkill.json`, 2026-11-22)
+- Physical: `Destabilizing Resonance Beam` and the Temporal Operative damage abilities listed by STOBetter. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [w_drb, last revision 2019-06-30](https://sto.fandom.com/wiki/Ability:_Destabilizing_Resonance_Beam))
 
-There is no catalog weapon whose type is "Radiation Beam Array". Energy weapons stay their own damage type unless a specific proc says Radiation. **verify:** whether any owned beam or cannon in the current catalog deals Radiation as its primary damage.
+They still belong on a radiation science ship when they control targets, trigger `Deteriorating Secondary Deflector`, or pick up radiation from a trait such as `Temporal Anchor`. `Gravity Well` itself is kinetic. `Temporal Anchor` is what adds radiation to it. (AEGIS catalog, 2026-11-22; [w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
 
-Science consoles in this catalog generally do not say Radiation. They still matter when they raise Exotic Particle Generator or Exotic Damage, because many radiation sources are exotic science powers or console clicks. **verify:** which radiation console clicks scale with Exotic Particle Generator in the current game, not only in older notes.
+`Five Magicks` is five damage elements, not five bridge officer powers: Fire, Cold, Electrical, Radiation, and Psionic. Only Radiation among those five is radiation. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
 
-## Ships and seating
+## Radiation sources
 
-Prefer a hull whose `get_ship` result shows:
+Prefer sources whose catalog or cited text actually says Radiation.
 
-- type containing Science, such as Science Vessel, Multi-Mission Science Vessel, Science Dreadnought, or Science Carrier
-- `secondaryDeflector: true`, so a deteriorating or inhibiting secondary deflector can be seated
-- several science console slots
-- Lt. Commander or Commander Science seating, so higher ranks of science powers fit
+Secondary deflectors:
 
-Intel, Temporal Operative, Command, Miracle Worker, or Pilot seats can help if the owned hull has them. Do not assume every science vessel has those specializations. Read `seats` and `specializations` from `get_ship`.
+- `Deteriorating Secondary Deflector` deals radiation to affected targets. STOBetter treats it as central to budget science builds. Listed triggers include `Charged Particle Burst`, `Destabilizing Resonance Beam`, `Tachyon Beam`, and `Tyken's Rift`. The triggering ability can be a different element. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); AEGIS catalog, 2026-11-22)
+- `Inhibiting Secondary Deflector` also deals radiation in catalog text. `Ionic Turbulence` triggers Inhibiting rather than Deteriorating. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); AEGIS catalog, 2026-11-22)
 
-Sensor Analysis is a ship ability on some science hulls. **verify:** whether the chosen hull's `abilities` text includes Sensor Analysis before recommending it.
+Bridge officer radiation, from catalog tray text and STOBetter:
 
-A science carrier can still run this plan, but hangar pets are a separate choice and are not required for the radiation core.
+- `Aceton Beam` and `Endothermic Inhibitor Beam`: Engineering, single-target radiation damage over time. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); AEGIS `TraySkill.json`, 2026-11-22)
+- `Hyperonic Radiation`: catalog short text `AoE Radiation DoT`.
+- `Destabilize Warp Core`: catalog short text `Radiation DoT`.
+- `Kemocite-Laced Weaponry`: catalog short text says extra radiation damage on weapons. The wiki classifies weapon radiation procs as non-exotic. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
 
-## Stat priorities
-
-From catalog wording, not from a DPS sim:
-
-1. Exotic Particle Generator, because catalog science consoles say it improves Exotic Damage.
-2. Radiation Damage percent, when a console passive says `+% Radiation Damage`.
-3. Control Expertise, if the build leans on control powers such as Gravity Well. **verify:** current Control Expertise scaling.
-4. Drain Expertise, if the build uses drain powers or `Console - Science - Flow Capacitor`. Drain is related, not the same as Radiation.
-5. Critical chance and severity, as a general damage help. Do not invent crit values.
-
-## Bridge officer abilities
-
-Seat these only when `search_catalog` or a tray-skill lookup finds the exact catalog name, and only if the hull seating can use that rank. This catalog stores tray skills by name; rank availability is not fully checked by `check_build`.
-
-Candidates whose catalog text supports the plan:
-
-- `Hyperonic Radiation` — AoE Radiation DoT
-- `Aceton Beam` — Radiation DoT
-- `Gravity Well` — science control; Radiation only if a trait such as `Temporal Anchor` adds it
-- `Tyken's Rift` — science rift power. **verify:** current damage type in game; catalog short text was not re-read for this draft
-- `Charged Particle Burst` — catalog text says shield damage and cloak disable, not Radiation
-- `Destabilizing Resonance Beam` — catalog text says AoE damage and debuff. **verify:** damage type
-- `Tachyon Beam` — catalog text says drain shields
-- `Kemocite-Laced Weaponry` — pairs with starship trait `Kemocite Overload` (`AoE Radiation Explosion from Beam Overload`)
-
-## Gear candidates
-
-Use exact catalog names. Prefer owned copies.
-
-Consoles that catalog text ties to Radiation or exotic damage:
-
-- `Console - Universal - Genesis Seed`
-- `Console - Universal - Reactive Radiometric Shielding`
-- `Console - Universal - Destabilized Dimensional Rip`
-- `Console - Universal - Radiation Bombardment Matrix`
-- `Console - Universal - Delphic Tear Generator` (`+20% Bonus Exotic Damage`)
-- `Console - Universal - Entangled Quantum Bombardment` (catalog text includes Radiation Damage)
-- `Console - Universal - Polaron Particle Inverter` (catalog text includes Radiation)
-- `Console - Universal - Dampening Wave Emitter` (catalog text includes Radiation DoT)
-- `Console - Universal - Theta Radiation Vents` (Theta Radiation Cloud; catalog text is mostly debuffs)
-- `Console - Science - Particle Generator`
-- `Console - Science - Exotic Particle Focuser`
-- `Console - Science - Exotic Particle Field Exciter`
-- `Console - Advanced Science - Exotic Particle Amplifier`
-- `Console - Tactical - Fek'ihri Torment Engine Mk XII` (catalog text includes increased Radiation Damage)
-
-Deflectors:
-
-- `Deteriorating Secondary Deflector`
-- `Inhibiting Secondary Deflector`
+`Structural Integrity Collapse`: STOBetter's repository labels it Radiation. The wiki and AEGIS tray text label it Physical. Prefer Physical until a current tooltip is checked. **verify:** open question 6. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [w_sic, last revision 2018-08-25](https://sto.fandom.com/wiki/Ability:_Structural_Integrity_Collapse); AEGIS `TraySkill.json`, 2026-11-22)
 
 Weapons:
 
-- `Neutronic Torpedo Launcher Mk XII`
-- `Thoron Infused Quantum Torpedo Launcher`
+- No standard beam, cannon, or turret in the checked AEGIS catalog deals Radiation as its main hit. Thoron-Infused, Bio-Molecular, Withering, and Diffusive Tetryon weapons keep another main type and add a radiation effect. **verify:** open question 8, because the sources do not prove that no such weapon exists. (AEGIS catalog, 2026-11-22; [w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
+- Experimental weapons are different. `Focused Particle Cannon` deals radiation as its main damage and scales with EPG and Auxiliary Power. `Alliance Hypercannon` shows radiation on its catalog damage line, but the wiki lists it among non-exotic radiation sources. ([w_focused, last revision 2024-07-05](https://sto.fandom.com/wiki/Focused_Particle_Cannon); [w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage); AEGIS catalog, 2026-11-22)
+- Radiation torpedoes are covered in the torpedoes guide. Their radiation effects are treated as non-exotic. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
 
-Starship traits:
+## Console scaling
 
-- `Temporal Anchor`
-- `Theta Radiation Infused Evasive Maneuvers`
-- `Improved Weaponized Emitters`
-- `Kemocite Overload`
-- `Leaking Radiation Signature`
-- `S.I.F. Burst`
-- `Five Magicks` — **verify:** which of the five magicks are Radiation
-- `Virulence Mastery`
+Apply EPG or exotic bonuses only to an effect that accepts them.
 
-Personal or reputation trait:
+- `Console - Universal - Radiation Bombardment Matrix`: radiation cone pulses, plus a resistance debuff. Passive `+15%` exotic damage. STOBetter says the pulses scale with EPG, `+Exotic`, and `+Bonus Exotic`, and not with Auxiliary Power. The published pulse formula uses `0.5 × EPG`, which does not match the usual `0.005 × EPG` rule. Do not plug that coefficient into a calculator. **verify:** open question 4. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
+- `Console - Universal - Delphic Tear Generator`: repeated radiation cone pulses. STOBetter says standard Cat1 and Cat2 scaling, including EPG and Auxiliary Power. Passive listing conflicts: the repository says turn rate and shields; the October 2025 mechanics notes and the local catalog say `+20% Bonus Exotic Damage` and `+5% Critical Severity`. Prefer the later catalog and mechanics listing, and still **verify:** open question 5. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt); AEGIS catalog, 2026-11-22)
+- `Console - Universal - Genesis Seed`: radiation effect, then a kinetic explosion. Passive `+28.5% Radiation Damage` is Cat1 and helps other radiation, including the secondary deflector. STOBetter says the active scales with EPG as a separate multiplier and does **not** scale with `+Exotic`, `+Bonus Exotic`, or Auxiliary Power. Published equations use `EPG × 0.05`, which conflicts with the usual 0.5% rule. **verify:** open question 4. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [re13, 2022-02-01](https://www.reddit.com/r/stobuilds/comments/sifud4/revisiting_exotics_13_blooming_planets_yeeting/))
+- `Console - Universal - Destabilized Dimensional Rip`: wiki places it under exotic radiation. No tested formula was in the notes. **verify:** open question 1. ([w_ddr, last revision 2022-12-21](https://sto.fandom.com/wiki/Console_-_Universal_-_Destabilized_Dimensional_Rip))
+- `Console - Universal - Reactive Radiometric Shielding`: pulses radiation based on resisted energy damage, with a listed cap. Wiki lists no modifying skills. Passive `+Radiation` still helps other radiation. **verify:** open question 2. ([w_rrsa, last revision 2022-08-22](https://sto.fandom.com/wiki/Ability:_Reactive_Radiometric_Shielding))
+- Other radiation actives that STOBetter lists with EPG scaling: `Console - Universal - Entangled Quantum Bombardment`, `Console - Universal - Neutronic Eddy Generator`, `Console - Universal - Tholian Crystaline Interlacer`, and `Console - Universal - Directed Dilithium Resonance Destabilizer`. Directed Dilithium shares the `EPG × 0.05` coefficient conflict. **verify:** open question 4. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
+- `Console - Universal - Temporal Vortex Probe` is listed as radiation by STOBetter. Scaling was not separately tested in the notes. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
+- `Console - Tactical - Fek'ihri Torment Engine Mk XII` and `Console - Tactical - Counter-Command Multi-Conduit Energy Relay`: wiki says they increase both exotic and non-exotic radiation. **verify:** open question 19 for which current `+Radiation` bonuses distinguish the two. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
+- `Console - Universal - Dragonsblood Flame Reactor`: STOBetter says `+20%` bonus damage to several types, including Radiation. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
 
-- `Radiant Detonation Matrix` — catalog short text says chance to inflict AoE Damage and Remove Buffs. **verify:** that this AoE is Radiation
+Science consoles such as `Console - Science - Particle Generator` raise EPG. They help exotic radiation. They do not by themselves turn a non-exotic radiation proc into an EPG effect.
 
-Sets: this catalog currently has only six set-bonus rows, none of them a dedicated radiation set. Do not invent set bonuses that are missing from `get_set_bonus`.
+October 2026 STOBetter notes say high-end exotic builds gained more from strong active consoles and console cooldown reduction than from stacking more passive EPG. Budget and passive builds remain viable. ([mb20, 2026-10-09](https://www.reddit.com/r/stobuilds/comments/1x236xn/mathbusters_29_console_cooldowns_and_clicky/); [exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
+
+## Ships, seating, and specializations
+
+Prefer a hull whose `get_ship` result shows:
+
+- a science type
+- `secondaryDeflector: true`
+- several science console slots
+- Commander Science seating when available, so `Gravity Well III` can fit ([exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
+
+Temporal is the preferred exotic specialization. Recommend a Temporal, Intel, Pilot, Miracle Worker, or Command ability only when `get_ship` shows that seat. Temporal damage abilities are Physical and generally use exotic scaling. `Chronometric Inversion Field` is a priority when the seat exists. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
+
+Intel's `Ionic Turbulence` is a resistance debuff, not radiation damage. `Very Cold In Space` is a science control power in the tray catalog. Miracle Worker's main exotic value is often the extra console slot, and `Destabilize Warp Core` is a radiation option. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
+
+Sensor Analysis is an innate toggle on many science hulls. `get_ship` returns `abilities`. Recommend Sensor Analysis only when that text includes it. The wiki's older hull-only description is outdated; the Reddit categories wiki says it now acts as a Cat2 bonus to outgoing damage. **verify:** open question 17 for whether that Cat2 bonus still covers exotic radiation. ([w_sensor1, last revision 2021-12-11](https://sto.fandom.com/wiki/Ability:_Sensor_Analysis); [cats, legacy wiki, notes through 2020](https://www.reddit.com/r/stobuilds/wiki/math/damage_categories/))
+
+## Stat priorities
+
+1. Exotic Particle Generator, for exotic radiation only.
+2. `+Radiation Damage`, Cat1, for radiation that accepts that bonus.
+3. `+Exotic` and `+Bonus Exotic`, only when the effect scales with exotic damage. Genesis Seed's active is a counterexample.
+4. Control Expertise, to group enemies and strengthen control. It is not a general radiation-damage multiplier in the formulas reviewed. Take enough to control, then prefer EPG-heavy science modifiers. **verify:** open questions 10 and 11 for any later rework or radius cap. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt); [ctrlwiki, undated](https://sto.fandom.com/wiki/Skill:_Starship_Control_Expertise); [exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
+5. Drain Expertise, for drains and some shield effects. For `Tyken's Rift`, Drain Expertise affects the power drain and EPG affects the kinetic damage over time. ([w_tyken, last revision 2020-12-26](https://sto.fandom.com/wiki/Ability:_Tyken%27s_Rift); [exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
+6. General critical chance and severity, for exotic damage that can crit. Weapon-only crit bonuses do not apply to exotics. `Particle Manipulator` grants exotic crit from EPG. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt))
+
+`Charged Particle Burst` deals shield damage and scales with Drain Expertise and Auxiliary Power, not EPG. Its science use is triggering Deteriorating Secondary Deflector on several targets. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
+
+## Traits
+
+- `Temporal Anchor`: Gravity Well deals bonus radiation.
+- `Five Magicks`: Radiation is one of the five elements.
+- `Spore-Infused Anomalies`: mentioned with Intel seating and Ionic Turbulence. ([exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
+- `Unconventional Systems`: reduces active universal-console cooldowns when a control ability is used. ([mb19, 2026-09-30](https://www.reddit.com/r/stobuilds/comments/1wu47xd/mathbusters_28_console_cooldowns_and_clicky/))
+- `Radiant Detonation Matrix`: reputation trait, not a console. Wiki says directed energy weapons can deal area radiation and that the proc does not benefit from EPG because it needs a weapon activation. **verify:** open question 3. ([w_rdm, last revision 2022-07-16](https://sto.fandom.com/wiki/Trait:_Radiant_Detonation_Matrix); [w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
+
+## Torpedoes
+
+For a performance exotic science build, December 2025 STOBetter guidance prefers `Gravimetric Photon Torpedo Launcher` and `Particle Emission Plasma Torpedo Launcher Mk XII [CrtD] [CrtH]`, whose secondary effects scale with EPG, plus `Dark Matter Quantum Torpedo Launcher Mk XII [CrtH]x2 [Dmg]` as a usual third option. Those secondary effects are Kinetic or Plasma, not Radiation. Treat radiation-proc torpedoes as thematic unless newer evidence says otherwise. **verify:** open question 9. ([exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
+
+Radiation-proc examples in the catalog: `Neutronic Torpedo Launcher Mk XII`, `Terran Task Force Photon Torpedo Launcher Mk XII`, `Enhanced Bio-Molecular Photon Torpedo Launcher Mk XII`, `Advanced Radiant Quantum Torpedo Launcher Mk XII`. The 2020 torpedo analysis did not list EPG scaling for those radiation effects. That ranking is likely outdated. ([ted1, 2020-12-11](https://www.reddit.com/r/stobuilds/comments/kb590j/torpedo_effects_and_damage_1_photons_and_quantums/))
 
 ## What to avoid
 
-- Do not treat every `search_catalog` hit for `damageType: Radiation` as a radiation piece. The filter is a text match. Read `get_item` stats.
-- Do not fill science slots with cannons or beams just because they appeared in a Radiation text search.
-- Do not seat cannons on a hull whose `get_ship` result has `weapons.cannons: false`.
-- Do not recommend unowned gear unless the site user asked. If you mention an unowned upgrade, label it unowned.
-- Do not invent missing set bonuses, modifiers, or unique consoles.
+- Do not call `Tyken's Rift`, `Gravity Well`, `Subspace Vortex`, `Photonic Shockwave`, or `Destabilizing Resonance Beam` radiation damage.
+- Do not treat every `damageType: Radiation` search hit as a radiation weapon. Read `get_item`.
+- Do not seat cannons on a hull with `weapons.cannons: false`.
+- Do not recommend unowned gear unless asked. Label it unowned when you do.
+- Do not invent set bonuses missing from `get_set_bonus`.
+- Do not use conflicted EPG coefficients from published console formulas in a calculator.
 
 ## search_catalog hints
 
-Run these with `ownedOnly: true` and the share when building from a collection:
+Use `ownedOnly: true` and the share when building from a collection:
 
-1. `{ "kind": "ship", "type": "Science Vessel" }` and also `Science` if the first page is thin.
-2. `{ "kind": "item", "damageType": "Radiation", "ownedOnly": true }` then `get_item` on each hit.
+1. `{ "kind": "ship", "type": "Science" }`
+2. `{ "kind": "item", "damageType": "Radiation", "ownedOnly": true }` then `get_item`
 3. `{ "kind": "item", "type": "universal console", "damageType": "Radiation", "ownedOnly": true }`
-4. `{ "kind": "item", "type": "science console", "ownedOnly": true }` then keep Particle Generator / Exotic Particle pieces.
+4. `{ "kind": "item", "type": "science console", "ownedOnly": true }` then keep EPG / exotic pieces
 5. `{ "kind": "item", "type": "secondary deflector", "ownedOnly": true }`
-6. `{ "kind": "item", "text": "Torpedo", "ownedOnly": true }` then keep launchers whose `get_item` text mentions Radiation.
-7. `{ "kind": "starshipTrait", "damageType": "Radiation", "ownedOnly": true }`
-8. `{ "kind": "trait", "text": "Radiant", "ownedOnly": true }`
+6. `{ "kind": "item", "type": "experimental weapon", "ownedOnly": true }` then keep radiation mains
+7. `{ "kind": "item", "text": "Torpedo", "ownedOnly": true }` then read secondary effects
+8. `{ "kind": "starshipTrait", "text": "Radiation", "ownedOnly": true }`
+9. `{ "kind": "trait", "text": "Radiant", "ownedOnly": true }`
 
-After picking a hull, call `get_ship`, seat only owned fitting gear, and finish with `check_build`.
+Tray skills are not yet a `search_catalog` kind. Use the exact names in this guide and the tray catalog notes. Then `get_ship`, seat owned fitting gear, and `check_build`.
+
+## Open questions
+
+Keep this guide draft until these are resolved. Combat-log checks should change one stat at a time. ([academy, September 2026](http://stoacademy.com/guides/build-planner-dps))
+
+1. Destabilized Dimensional Rip click scaling.
+2. Reactive Radiometric Shielding pulse scaling.
+3. Radiant Detonation Matrix: current radiation and EPG behavior.
+4. Genesis Seed, Directed Dilithium, and Radiation Bombardment Matrix EPG coefficients and units.
+5. Current Delphic Tear Generator passive.
+6. Structural Integrity Collapse damage type.
+7. Aceton Beam preload units.
+8. Any beam or cannon whose main hit is Radiation.
+9. Whether radiation-proc torpedoes scale with EPG, and whether they compete with Gravimetric and Particle Emission Plasma.
+10. Control Expertise rework, if any.
+11. Control Expertise ceiling for Gravity Well radius.
+17. Sensor Analysis as Cat2 on exotic radiation today.
+19. Which `+Radiation` bonuses distinguish exotic from non-exotic radiation.
+
+## Sources
+
+Accessed 2026-12-31 unless a revision date is given.
+
+- [w_rad](https://sto.fandom.com/wiki/Radiation_Damage) — last revision 2024-02-26
+- [exotics](https://www.stobetter.com/guides/revisiting-exotics) — live repository, accessed 2026-12-31; some sections older than others
+- [mech](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt) — October 2025
+- [exotic-basics](https://www.stobetter.com/new-f2p/exotic-basics) — December 2025
+- [w_drb](https://sto.fandom.com/wiki/Ability:_Destabilizing_Resonance_Beam) — last revision 2019-06-30; older page
+- [w_sic](https://sto.fandom.com/wiki/Ability:_Structural_Integrity_Collapse) — last revision 2018-08-25; older page
+- [w_ddr](https://sto.fandom.com/wiki/Console_-_Universal_-_Destabilized_Dimensional_Rip) — last revision 2022-12-21
+- [w_rrsa](https://sto.fandom.com/wiki/Ability:_Reactive_Radiometric_Shielding) — last revision 2022-08-22
+- [w_rdm](https://sto.fandom.com/wiki/Trait:_Radiant_Detonation_Matrix) — last revision 2022-07-16
+- [w_focused](https://sto.fandom.com/wiki/Focused_Particle_Cannon) — last revision 2024-07-05
+- [w_tyken](https://sto.fandom.com/wiki/Ability:_Tyken%27s_Rift) — last revision 2020-12-26; older page
+- [w_sensor1](https://sto.fandom.com/wiki/Ability:_Sensor_Analysis) — last revision 2021-12-11
+- [cats](https://www.reddit.com/r/stobuilds/wiki/math/damage_categories/) — legacy wiki, notes through 2020; outdated entries remain
+- [ctrlwiki](https://sto.fandom.com/wiki/Skill:_Starship_Control_Expertise) — undated; page says part of the ability list needs updating
+- [re13](https://www.reddit.com/r/stobuilds/comments/sifud4/revisiting_exotics_13_blooming_planets_yeeting/) — 2022-02-01
+- [ted1](https://www.reddit.com/r/stobuilds/comments/kb590j/torpedo_effects_and_damage_1_photons_and_quantums/) — 2020-12-11; likely outdated rankings
+- [mb19](https://www.reddit.com/r/stobuilds/comments/1wu47xd/mathbusters_28_console_cooldowns_and_clicky/) — 2026-09-30
+- [mb20](https://www.reddit.com/r/stobuilds/comments/1x236xn/mathbusters_29_console_cooldowns_and_clicky/) — 2026-10-09
+- [academy](http://stoacademy.com/guides/build-planner-dps) — published 2026-09-08, updated 2026-09-28
+- AEGIS Extractor JSON, local commit dated 2026-11-22

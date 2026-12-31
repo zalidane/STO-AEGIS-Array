@@ -8,7 +8,7 @@ Anyone with the link can see captain names and STO game account nicknames. These
 
 Connect instructions for site users: `/docs/mcp`. Build-guide notes: `/docs/guides`.
 
-Agents should call `get_build_guide` when a request names a damage type or playstyle. `radiation` resolves to the draft radiation guide.
+Agents should call `get_build_guide` when a request names a damage type or playstyle. `radiation` resolves to the draft radiation guide. For general comparisons, `damage-mechanics` or `mechanics` resolves to the draft mechanics guide.
 
 ## Is the shared collection live?
 

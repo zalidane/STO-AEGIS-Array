@@ -14,6 +14,13 @@ describe("build guides", () => {
     assert.equal(getBuildGuide("exotic radiation")?.id, "radiation");
     assert.match(radiation?.body ?? "", /search_catalog/);
     assert.match(radiation?.body ?? "", /verify/);
+    assert.match(radiation?.body ?? "", /open question/);
+    assert.match(radiation?.body ?? "", /https:\/\//);
+    assert.equal(getBuildGuide("mechanics")?.id, "damage-mechanics");
+    assert.equal(getBuildGuide("torpedo")?.id, "torpedoes");
+    const mechanics = getBuildGuide("damage-mechanics");
+    assert.match(mechanics?.body ?? "", /1 \+ CrtC/);
+    assert.match(mechanics?.body ?? "", /## Sources/);
   });
 
   it("resolves every referenced catalog name in the committed extractor JSON", () => {

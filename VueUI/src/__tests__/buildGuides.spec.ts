@@ -10,9 +10,14 @@ describe("build guides page copy", () => {
     expect(buildGuidesTitle()).toBe("Build guides");
     expect(BUILD_GUIDES_LEDE).toMatch(/agent/i);
     expect(BUILD_GUIDES_LEDE).not.toMatch(/\baccount\b/i);
-    expect(PUBLIC_BUILD_GUIDES.map((guide) => guide.id)).toEqual(["radiation"]);
+    expect(PUBLIC_BUILD_GUIDES.map((guide) => guide.id)).toEqual([
+      "radiation",
+      "damage-mechanics",
+      "torpedoes",
+    ]);
     expect(PUBLIC_BUILD_GUIDES[0]?.status).toBe("draft");
     expect(PUBLIC_BUILD_GUIDES[0]?.aliases).toContain("radiation");
     expect(PUBLIC_BUILD_GUIDES[0]?.summary).toMatch(/Radiation/);
+    expect(PUBLIC_BUILD_GUIDES[1]?.summary).toMatch(/category/i);
   });
 });

@@ -40,6 +40,7 @@ describe("MCP docs copy", () => {
       "tools",
     ]);
     expect(text).toMatch(/get_build_guide/);
+    expect(text).toMatch(/damage-mechanics/);
     expect(text).toMatch(/Build guides/);
   });
 });

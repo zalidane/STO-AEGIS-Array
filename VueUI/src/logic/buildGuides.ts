@@ -22,6 +22,22 @@ export const PUBLIC_BUILD_GUIDES: PublicBuildGuide[] = [
     status: "draft",
     aliases: ["radiation", "rad", "exotic radiation"],
     summary:
-      "Radiation is usually exotic or science damage, radiation consoles, secondary deflectors, and a few torpedo procs. Prefer a science hull with a secondary deflector. Search owned gear, then read item stats, because a Radiation text match is not a damage-type tag.",
+      "Radiation can be exotic or non-exotic depending on the source. Exotic radiation gains Category 1 damage from Exotic Particle Generator. Tyken's Rift and Gravity Well are kinetic exotic powers, not radiation. Prefer a science hull with a secondary deflector, then read item stats, because a Radiation text match is not a damage-type tag.",
+  },
+  {
+    id: "damage-mechanics",
+    title: "Damage mechanics",
+    status: "draft",
+    aliases: ["mechanics", "damage categories", "crit"],
+    summary:
+      "Bonuses add inside a category and multiply across categories. Use this when comparing two items, including crit chance and severity, accuracy overflow, armor penetration, and the one energy-type rule for type-specific consoles.",
+  },
+  {
+    id: "torpedoes",
+    title: "Torpedoes",
+    status: "draft",
+    aliases: ["torpedo", "projectile"],
+    summary:
+      "Torpedo secondary effects differ more than standard energy weapons. Radiation-proc torpedoes are thematic. Exotic science guidance prefers Gravimetric and Particle Emission Plasma launchers, whose secondary effects scale with Exotic Particle Generator.",
   },
 ];

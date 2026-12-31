@@ -70,6 +70,7 @@ describe("MCP HTTP", () => {
       const serverInfo = initialized.result.serverInfo as { name: string };
       assert.equal(serverInfo.name, "aegis-array");
       assert.match(String(initialized.result.instructions ?? ""), /get_build_guide/);
+      assert.match(String(initialized.result.instructions ?? ""), /damage-mechanics/);
 
       const tools = await mcpRpc(base, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
       const toolBody = await readRpc(tools);
