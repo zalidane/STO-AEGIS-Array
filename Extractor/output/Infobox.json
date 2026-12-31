@@ -206468,7 +206468,7 @@
     "text11": null,
     "text12": null,
     "equiplimit": "1",
-    "image": null
+    "image": "Console_-_Universal_-_Terran_Conquest_Barrage_icon.png"
   },
   {
     "name": "Console - Universal - Contagious Inhibitor",
@@ -206515,7 +206515,7 @@
     "text11": null,
     "text12": null,
     "equiplimit": "1",
-    "image": null
+    "image": "Console_-_Universal_-_Contagious_Inhibitor_icon.png"
   },
   {
     "name": "Experimental Terran Battery Coil",
@@ -206562,6 +206562,6 @@
     "text11": null,
     "text12": null,
     "equiplimit": "0",
-    "image": null
+    "image": "Experimental_Terran_Battery_Coil_icon.png"
   }
 ]
