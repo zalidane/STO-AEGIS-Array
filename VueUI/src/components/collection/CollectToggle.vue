@@ -42,8 +42,16 @@ const props = defineProps<{
 
 const store = useCollectionStore();
 const { activeCharacter } = storeToRefs(store);
-const hullGrants = useHullGrantOwnership();
-const grant = computed(() => hullGrants.grantFor(props.kind, props.catalogId));
+const needsHullGrants = computed(
+  () => props.kind === "item" || props.kind === "starshipTrait",
+);
+const needsGrantItems = computed(() => props.kind === "item");
+const hullGrants = useHullGrantOwnership(needsHullGrants, needsGrantItems);
+const grant = computed(() =>
+  needsHullGrants.value
+    ? hullGrants.grantFor(props.kind, props.catalogId)
+    : null,
+);
 const grantLabel = computed(() =>
   grant.value ? hullGrants.sourceLabel(props.kind, props.catalogId) : "",
 );

@@ -8,10 +8,7 @@ import {
   bindChoiceFromGrantingShips,
 } from "./bindChoice";
 import type { BindScope, CatalogKind } from "./types";
-import {
-  shipsGrantingCatalogItem,
-  type HullGrantCatalog,
-} from "./hullGrantOwnership";
+import { shipsGrantingCatalogItem } from "./hullGrantOwnership";
 
 export type CatalogBindShip = {
   id: number;
@@ -65,22 +62,7 @@ function grantingShipHulls(
     return trait?.ships ?? [];
   }
   if (kind === "item") {
-    const catalog: HullGrantCatalog = {
-      ships: sources.ships,
-      starshipTraits: sources.starshipTraits.map((trait) => ({
-        id: trait.id,
-        ships: (trait.ships ?? [])
-          .filter((ship): ship is { id: number } => typeof ship.id === "number")
-          .map((ship) => ({ id: ship.id })),
-      })),
-      items: sources.items.map((item) => ({
-        id: item.id,
-        name: item.name ?? "",
-        type: item.type,
-        who: item.who,
-      })),
-    };
-    const granted = shipsGrantingCatalogItem(catalog, "item", catalogId);
+    const granted = shipsGrantingCatalogItem(sources, "item", catalogId);
     if (granted.length > 0) return granted;
     return sources.ships.filter(
       (ship) =>

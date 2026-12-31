@@ -9,11 +9,6 @@ import type {
   CollectionEntry,
   CollectionState,
 } from "@/logic/collection/types";
-import {
-  experimentalWeaponIdsFromOwnedShips,
-  starshipTraitIdsFromOwnedShips,
-  uniqueConsoleIdsFromOwnedShips,
-} from "@/logic/loadout/hullGrants";
 import { sameStoAccount } from "@/logic/collection/accounts";
 
 export type HullGrantShip = {
@@ -30,12 +25,12 @@ export type HullGrantShip = {
 
 export type HullGrantTrait = {
   id: number;
-  ships?: ReadonlyArray<{ id: number }>;
+  ships?: ReadonlyArray<{ id?: number }>;
 };
 
 export type HullGrantItem = {
   id: number;
-  name: string;
+  name?: string | null;
   type?: string | null;
   who?: string | null;
 };
@@ -55,6 +50,18 @@ export type DerivedHullGrant = {
   sourceShipNames: string[];
 };
 
+type GrantRef = { kind: "item" | "starshipTrait"; catalogId: number };
+
+type HullGrantIndex = {
+  grantsByShipId: Map<number, GrantRef[]>;
+  shipsByGrant: Map<string, HullGrantShip[]>;
+};
+
+const indexByShips = new WeakMap<
+  object,
+  WeakMap<object, WeakMap<object, HullGrantIndex>>
+>();
+
 export function grantSourceLabel(names: readonly string[]): string {
   const unique = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
   if (unique.length === 0) return "";
@@ -69,6 +76,7 @@ export function derivedHullGrants(
   state: CollectionState,
   catalog: HullGrantCatalog,
 ): DerivedHullGrant[] {
+  const index = hullGrantIndex(catalog);
   const shipsById = new Map(catalog.ships.map((ship) => [ship.id, ship]));
   const grants = new Map<string, DerivedHullGrant>();
 
@@ -77,7 +85,7 @@ export function derivedHullGrants(
     const ship = shipsById.get(entry.catalogId);
     if (!ship) continue;
     const bind = resolvedBindForEntry(entry, bindScopeFromShipCost(ship.cost));
-    for (const granted of grantsFromShip(ship, catalog)) {
+    for (const granted of index.grantsByShipId.get(ship.id) ?? []) {
       const key = `${granted.kind}:${granted.catalogId}:${entry.characterId}`;
       const existing = grants.get(key);
       const shipName = ship.name?.trim() || `Ship #${ship.id}`;
@@ -143,11 +151,7 @@ export function shipsGrantingCatalogItem(
   catalogId: number,
 ): HullGrantShip[] {
   if (kind !== "item" && kind !== "starshipTrait") return [];
-  return catalog.ships.filter((ship) =>
-    grantsFromShip(ship, catalog).some(
-      (grant) => grant.kind === kind && grant.catalogId === catalogId,
-    ),
-  );
+  return hullGrantIndex(catalog).shipsByGrant.get(`${kind}:${catalogId}`) ?? [];
 }
 
 /** Catalog grant fields this derivation reads. */
@@ -168,67 +172,152 @@ export const HULL_GRANT_CATALOG_GAPS = [
   "SwObtain.ships records where a weapon family drops, not what a hull unlocks.",
 ] as const;
 
-function grantsFromShip(
-  ship: HullGrantShip,
-  catalog: HullGrantCatalog,
-): Array<{ kind: "item" | "starshipTrait"; catalogId: number }> {
-  const owned = new Set([ship.id]);
-  const items: Array<{ kind: "item" | "starshipTrait"; catalogId: number }> = [];
-  for (const id of uniqueConsoleIdsFromOwnedShips(catalog.ships, owned, catalog.items)) {
-    items.push({ kind: "item", catalogId: id });
+function hullGrantIndex(catalog: HullGrantCatalog): HullGrantIndex {
+  let byTraits = indexByShips.get(catalog.ships);
+  if (!byTraits) {
+    byTraits = new WeakMap();
+    indexByShips.set(catalog.ships, byTraits);
   }
-  for (const id of experimentalWeaponIdsFromOwnedShips(
-    catalog.ships,
-    owned,
-    catalog.items,
-  )) {
-    items.push({ kind: "item", catalogId: id });
+  let byItems = byTraits.get(catalog.starshipTraits);
+  if (!byItems) {
+    byItems = new WeakMap();
+    byTraits.set(catalog.starshipTraits, byItems);
   }
-  for (const id of starshipTraitIdsFromOwnedShips(catalog.starshipTraits, owned)) {
-    items.push({ kind: "starshipTrait", catalogId: id });
-  }
-  for (const id of launchAbilityItemIds(ship, catalog.items)) {
-    items.push({ kind: "item", catalogId: id });
-  }
-  for (const id of exactWhoItemIds(ship, catalog.items)) {
-    items.push({ kind: "item", catalogId: id });
-  }
-  return dedupeGrants(items);
+  const cached = byItems.get(catalog.items);
+  if (cached) return cached;
+  const index = buildHullGrantIndex(catalog);
+  byItems.set(catalog.items, index);
+  return index;
 }
 
-function launchAbilityItemIds(
+function buildHullGrantIndex(catalog: HullGrantCatalog): HullGrantIndex {
+  const itemIdByName = new Map<string, number>();
+  const itemsByName = new Map<string, HullGrantItem[]>();
+  const itemsByWho = new Map<string, HullGrantItem[]>();
+  for (const item of catalog.items) {
+    const name = normalize(item.name);
+    if (name && !itemIdByName.has(name)) itemIdByName.set(name, item.id);
+    if (name) pushMap(itemsByName, name, item);
+    if (isUpgradeHangar(item.name ?? "")) continue;
+    const who = normalize(item.who);
+    if (!who || who.includes(",") || who.startsWith("any ")) continue;
+    pushMap(itemsByWho, who, item);
+  }
+
+  const traitsByShipId = new Map<number, number[]>();
+  for (const trait of catalog.starshipTraits) {
+    for (const ship of trait.ships ?? []) {
+      if (typeof ship.id !== "number") continue;
+      const list = traitsByShipId.get(ship.id) ?? [];
+      list.push(trait.id);
+      traitsByShipId.set(ship.id, list);
+    }
+  }
+
+  const grantsByShipId = new Map<number, GrantRef[]>();
+  const shipsByGrant = new Map<string, HullGrantShip[]>();
+  for (const ship of catalog.ships) {
+    const grants = grantsFromShip(ship, {
+      itemIdByName,
+      itemsByName,
+      itemsByWho,
+      traitIds: traitsByShipId.get(ship.id) ?? [],
+    });
+    grantsByShipId.set(ship.id, grants);
+    for (const grant of grants) {
+      pushMap(shipsByGrant, `${grant.kind}:${grant.catalogId}`, ship);
+    }
+  }
+  return { grantsByShipId, shipsByGrant };
+}
+
+function grantsFromShip(
   ship: HullGrantShip,
-  items: ReadonlyArray<HullGrantItem>,
-): number[] {
-  const ids: number[] = [];
+  index: {
+    itemIdByName: Map<string, number>;
+    itemsByName: Map<string, HullGrantItem[]>;
+    itemsByWho: Map<string, HullGrantItem[]>;
+    traitIds: number[];
+  },
+): GrantRef[] {
+  const grants: GrantRef[] = [];
+  const consoleId = grantItemId(
+    ship.uniconsoleId,
+    ship.uniconsole,
+    index.itemIdByName,
+  );
+  if (consoleId != null) grants.push({ kind: "item", catalogId: consoleId });
+  const weaponId = grantItemId(
+    ship.experimentalWeaponId,
+    ship.experimentalWeapon,
+    index.itemIdByName,
+  );
+  if (weaponId != null) grants.push({ kind: "item", catalogId: weaponId });
+  for (const id of index.traitIds) {
+    grants.push({ kind: "starshipTrait", catalogId: id });
+  }
   for (const ability of splitAbilities(ship.abilities)) {
     const launched = launchTarget(ability);
     if (!launched) continue;
-    for (const item of items) {
-      if (itemMatchesLaunch(item, launched)) ids.push(item.id);
+    for (const item of launchItems(launched, index.itemsByName)) {
+      grants.push({ kind: "item", catalogId: item.id });
     }
   }
-  return ids;
+  for (const name of shipNames(ship)) {
+    for (const item of index.itemsByWho.get(name) ?? []) {
+      grants.push({ kind: "item", catalogId: item.id });
+    }
+  }
+  return dedupeGrants(grants);
 }
 
-function exactWhoItemIds(
-  ship: HullGrantShip,
-  items: ReadonlyArray<HullGrantItem>,
-): number[] {
-  const names = shipNames(ship);
-  if (names.size === 0) return [];
-  const ids: number[] = [];
-  for (const item of items) {
-    if (isUpgradeHangar(item.name)) continue;
-    const who = normalize(item.who);
-    if (!who || who.includes(",") || who.startsWith("any ")) continue;
-    if (names.has(who)) ids.push(item.id);
+function grantItemId(
+  linkedId: number | null | undefined,
+  named: string | null | undefined,
+  itemIdByName: Map<string, number>,
+): number | null {
+  if (linkedId != null) return linkedId;
+  const key = normalize(named);
+  if (!key) return null;
+  return itemIdByName.get(key) ?? null;
+}
+
+function launchItems(
+  launched: string,
+  itemsByName: Map<string, HullGrantItem[]>,
+): HullGrantItem[] {
+  const target = normalize(launched);
+  if (!target) return [];
+  const names = new Set<string>([
+    target,
+    `hangar - ${target}`,
+    `hangar - ${target}s`,
+  ]);
+  if (target.endsWith("s")) names.add(target.slice(0, -1));
+  const hangar = `hangar - ${target}`;
+  if (hangar.endsWith("s")) names.add(hangar.slice(0, -1));
+
+  const found: HullGrantItem[] = [];
+  const seen = new Set<number>();
+  for (const name of names) {
+    for (const item of itemsByName.get(name) ?? []) {
+      if (seen.has(item.id) || !itemMatchesLaunch(item, launched)) continue;
+      seen.add(item.id);
+      found.push(item);
+    }
   }
-  return ids;
+  // Plural hangar names such as "Hangar - Obelisk Swarmers" are covered by the
+  // generated names above. Also accept a bare item whose name plus "s" matches.
+  for (const item of itemsByName.get(`${target}s`) ?? []) {
+    if (seen.has(item.id) || !itemMatchesLaunch(item, launched)) continue;
+    seen.add(item.id);
+    found.push(item);
+  }
+  return found;
 }
 
 function itemMatchesLaunch(item: HullGrantItem, launched: string): boolean {
-  if (isUpgradeHangar(item.name)) return false;
+  if (isUpgradeHangar(item.name ?? "")) return false;
   const itemName = normalize(item.name);
   const target = normalize(launched);
   if (!itemName || !target) return false;
@@ -270,11 +359,9 @@ function normalize(value: string | null | undefined): string {
   return (value ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-function dedupeGrants(
-  grants: Array<{ kind: "item" | "starshipTrait"; catalogId: number }>,
-): Array<{ kind: "item" | "starshipTrait"; catalogId: number }> {
+function dedupeGrants(grants: GrantRef[]): GrantRef[] {
   const seen = new Set<string>();
-  const next: Array<{ kind: "item" | "starshipTrait"; catalogId: number }> = [];
+  const next: GrantRef[] = [];
   for (const grant of grants) {
     const key = `${grant.kind}:${grant.catalogId}`;
     if (seen.has(key)) continue;
@@ -282,6 +369,12 @@ function dedupeGrants(
     next.push(grant);
   }
   return next;
+}
+
+function pushMap<K, V>(map: Map<K, V[]>, key: K, value: V) {
+  const list = map.get(key);
+  if (list) list.push(value);
+  else map.set(key, [value]);
 }
 
 /** Stored entries plus grant rows the active captain can see. */

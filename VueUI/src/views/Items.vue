@@ -32,8 +32,12 @@ const { result, loading, error } = useQuery(InfoboxesDocument);
 useAlignItemCatalog(() => result.value?.infoboxes);
 const { result: shipsResult } = useQuery(ShipsDocument);
 
+const EMPTY_SHIPS: never[] = [];
+const EMPTY_TRAITS: never[] = [];
+const EMPTY_ITEMS: never[] = [];
+
 const equipment = computed(() =>
-  filterEquipmentInfoboxes(result.value?.infoboxes ?? []),
+  filterEquipmentInfoboxes(result.value?.infoboxes ?? EMPTY_ITEMS),
 );
 
 const preferredSelectedId = computed(() => {
@@ -47,8 +51,8 @@ const preferredSelectedId = computed(() => {
 const bindById = computed(() => {
   const map = new Map<number, BindScope>();
   const sources = {
-    ships: shipsResult.value?.ships ?? [],
-    starshipTraits: [],
+    ships: shipsResult.value?.ships ?? EMPTY_SHIPS,
+    starshipTraits: EMPTY_TRAITS,
     items: equipment.value,
   };
   for (const item of equipment.value) {
@@ -68,8 +72,8 @@ function collectBindFor(item: TraitBrowserItem): BindScope {
 function collectAccountUnlockFor(item: TraitBrowserItem): boolean {
   return allowsAccountUnlockFromCatalog(
     {
-      ships: shipsResult.value?.ships ?? [],
-      starshipTraits: [],
+      ships: shipsResult.value?.ships ?? EMPTY_SHIPS,
+      starshipTraits: EMPTY_TRAITS,
       items: equipment.value,
     },
     "item",
@@ -80,8 +84,8 @@ function collectAccountUnlockFor(item: TraitBrowserItem): boolean {
 function collectBindChoicePromptFor(item: TraitBrowserItem): string {
   return bindChoicePromptFromCatalog(
     {
-      ships: shipsResult.value?.ships ?? [],
-      starshipTraits: [],
+      ships: shipsResult.value?.ships ?? EMPTY_SHIPS,
+      starshipTraits: EMPTY_TRAITS,
       items: equipment.value,
     },
     "item",

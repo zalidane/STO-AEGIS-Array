@@ -1,4 +1,4 @@
-import { computed } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useQuery } from "@vue/apollo-composable";
 import { storeToRefs } from "pinia";
 import {
@@ -15,20 +15,41 @@ import {
 } from "@/logic/collection/hullGrantOwnership";
 import type { CatalogKind } from "@/logic/collection/types";
 
-export function useHullGrantOwnership() {
+const EMPTY_SHIPS: HullGrantCatalog["ships"] = [];
+const EMPTY_TRAITS: HullGrantCatalog["starshipTraits"] = [];
+const EMPTY_ITEMS: HullGrantCatalog["items"] = [];
+
+export function useHullGrantOwnership(
+  enabled: MaybeRefOrGetter<boolean> = true,
+  needsItems: MaybeRefOrGetter<boolean> = true,
+) {
   const store = useCollectionStore();
   const { state } = storeToRefs(store);
-  const { result: shipsResult } = useQuery(ShipsDocument);
-  const { result: starshipResult } = useQuery(StarshipTraitsDocument);
-  const { result: itemsResult } = useQuery(InfoboxesDocument);
+  const active = computed(() => toValue(enabled));
+  const loadItems = computed(() => active.value && toValue(needsItems));
+  const queryOptions = () => ({ enabled: active.value });
+  const itemQueryOptions = () => ({ enabled: loadItems.value });
+  const { result: shipsResult } = useQuery(ShipsDocument, undefined, queryOptions);
+  const { result: starshipResult } = useQuery(
+    StarshipTraitsDocument,
+    undefined,
+    queryOptions,
+  );
+  const { result: itemsResult } = useQuery(
+    InfoboxesDocument,
+    undefined,
+    itemQueryOptions,
+  );
 
   const catalog = computed<HullGrantCatalog>(() => ({
-    ships: shipsResult.value?.ships ?? [],
-    starshipTraits: starshipResult.value?.starshipTraits ?? [],
-    items: itemsResult.value?.infoboxes ?? [],
+    ships: shipsResult.value?.ships ?? EMPTY_SHIPS,
+    starshipTraits: starshipResult.value?.starshipTraits ?? EMPTY_TRAITS,
+    items: itemsResult.value?.infoboxes ?? EMPTY_ITEMS,
   }));
 
-  const grants = computed(() => hullGrantsVisibleToActive(state.value, catalog.value));
+  const grants = computed(() =>
+    active.value ? hullGrantsVisibleToActive(state.value, catalog.value) : [],
+  );
 
   function grantFor(kind: CatalogKind, catalogId: number) {
     return grantForCatalogId(grants.value, kind, catalogId);
