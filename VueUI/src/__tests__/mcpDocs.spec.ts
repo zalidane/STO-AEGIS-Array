@@ -20,11 +20,17 @@ describe("MCP docs copy", () => {
     expect(text).toMatch(/Sign in/);
     expect(text).toMatch(/share link/);
     expect(text).toMatch(/Radiation/);
+    expect(text).toMatch(/Is the shared collection live/);
+    expect(text).toMatch(/points at the site user/);
+    expect(text).toMatch(/MCP responses are not cached/);
+    expect(text).toMatch(/Signed-in edits save automatically/);
+    expect(text).toMatch(/refresh my collection and rebuild/);
     expect(text).not.toMatch(/\baccount\b/i);
     expect(text).not.toMatch(/price/i);
     expect(MCP_DOCS_SECTIONS.map((section) => section.id)).toEqual([
       "endpoint",
       "share",
+      "live",
       "claude",
       "chatgpt",
       "cursor",

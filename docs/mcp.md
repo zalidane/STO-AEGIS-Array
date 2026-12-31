@@ -6,6 +6,14 @@ Catalog tools need no sign-in. Collection tools take a view-only share code or t
 
 Connect instructions for site users: `/docs/mcp`.
 
+## Is the shared collection live?
+
+The share link is live: it is only a code that points at the site user. Each time an agent calls a collection tool, the server reads the current saved collection, so changes show up on the next call. MCP responses are not cached.
+
+Current means the last save. Signed-in edits save automatically.
+
+An agent already in a conversation keeps what it read earlier, so after changing your collection, ask it to re-read your collection (for example, `refresh my collection and rebuild`).
+
 ## What you should see after deploy
 
 - GraphQL and VueUI both redeploy. No new Railway service and no new environment variable.

@@ -34,6 +34,15 @@ export const MCP_DOCS_SECTIONS: McpDocsSection[] = [
     ],
   },
   {
+    id: "live",
+    title: "Is the shared collection live?",
+    paragraphs: [
+      "The share link is live: it is only a code that points at the site user. Each time an agent calls a collection tool, the server reads the current saved collection, so changes show up on the next call. MCP responses are not cached.",
+      "Current means the last save. Signed-in edits save automatically.",
+      "An agent already in a conversation keeps what it read earlier, so after changing your collection, ask it to re-read your collection (for example, 'refresh my collection and rebuild').",
+    ],
+  },
+  {
     id: "claude",
     title: "Claude",
     paragraphs: [

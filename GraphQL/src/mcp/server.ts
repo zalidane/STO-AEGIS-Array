@@ -97,7 +97,7 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
     {
       title: "Get shared collection",
       description:
-        "Read a view-only collection share. Pass a share code or full /c/<code> URL. Returns captains and one tab of owned ships, traits, starship traits, or items, grouped like the share page. Hull-grant items and starship traits are labeled from <ship>. Unknown or revoked codes return not-found. No site-user identity is included.",
+        "Read a view-only collection share. Pass a share code or full /c/<code> URL. Returns captains and one tab of owned ships, traits, starship traits, or items, grouped like the share page. Hull-grant items and starship traits are labeled from <ship>. Results reflect the live saved collection and should be re-fetched after the user says they changed it. Unknown or revoked codes return not-found. No site-user identity is included.",
       inputSchema: z.object({
         share: z.string().describe("Share code or full share URL."),
         captain: z.string().optional().describe("Captain name. Defaults to the active captain."),
