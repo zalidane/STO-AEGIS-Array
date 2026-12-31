@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { unresolvedCatalogRefs } from "./guideCatalog.js";
+import { getBuildGuide, listBuildGuides, loadBuildGuides } from "./guides.js";
+
+describe("build guides", () => {
+  it("loads the draft radiation guide and resolves aliases", () => {
+    const listed = listBuildGuides();
+    assert.equal(listed.some((guide) => guide.id === "radiation"), true);
+    const radiation = getBuildGuide("radiation");
+    assert.ok(radiation);
+    assert.equal(radiation?.status, "draft");
+    assert.equal(getBuildGuide("rad")?.id, "radiation");
+    assert.equal(getBuildGuide("exotic radiation")?.id, "radiation");
+    assert.match(radiation?.body ?? "", /search_catalog/);
+    assert.match(radiation?.body ?? "", /verify/);
+  });
+
+  it("resolves every referenced catalog name in the committed extractor JSON", () => {
+    const missing = loadBuildGuides().flatMap((guide) =>
+      unresolvedCatalogRefs(guide.catalogRefs).map((ref) => `${guide.id}:${ref.kind}:${ref.name}`),
+    );
+    assert.deepEqual(missing, []);
+  });
+});

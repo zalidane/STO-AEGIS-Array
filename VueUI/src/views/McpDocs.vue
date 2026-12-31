@@ -20,6 +20,9 @@ const title = mcpDocsTitle();
       </p>
       <h1 class="mcp-docs-header__title">{{ title }}</h1>
       <p class="mcp-docs-header__lede">{{ MCP_DOCS_LEDE }}</p>
+      <p class="mcp-docs-header__lede">
+        <RouterLink to="/docs/guides">Build guides</RouterLink>
+      </p>
     </header>
 
     <section

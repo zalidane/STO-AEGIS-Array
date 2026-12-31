@@ -39,5 +39,7 @@ describe("MCP docs copy", () => {
       "prompts",
       "tools",
     ]);
+    expect(text).toMatch(/get_build_guide/);
+    expect(text).toMatch(/Build guides/);
   });
 });
