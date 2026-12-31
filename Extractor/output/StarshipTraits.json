@@ -156,6 +156,18 @@
     "tag3": null
   },
   {
+    "name": "Agonizing Discipline",
+    "short": "Boff Ability Recharge from Uni Consoles, plus Skill Buffs/Debuffs",
+    "basic": "* Activating any Universal Console grants significant bonuses to your starship&#039;s stats, but at a cost.\n* This effect may only be triggered once every few seconds and will only trigger while in combat.",
+    "detailed": "Each time you activate a Universal Console, reduce all active Bridge Officer Cooldowns by -5% and gain a stack of Motivational Agony (5 stack max) (refreshes on activation) for up to 30 sec. Each stack:\n* -5 Starship Perception\n* -5 Starship Restoration\n* -5 Starship Damage Control\n* -5 Starship Electro-Plasma System Flow\n* +30 Starship Hull Penetration\n* +30 Starship Shield Penetration\n* +30 Starship Energy Weapon Training\n* +30 Starship Projectile Weapons Training",
+    "type": "crossfaction",
+    "obtained": "*&lt;span title=&quot;Khitomer&quot;&gt;[[File:Faction Khitomer.png|16px|link=Cross-Faction Content]]&lt;/span&gt; [[Terran NX Intel Destroyer]]",
+    "icon name": null,
+    "tag": null,
+    "tag2": null,
+    "tag3": null
+  },
+  {
     "name": "Algorithmic Energy Weapon Lensing",
     "short": "Bonus Energy Weapon Damage at Medium Range",
     "basic": "* By fusing local gravimetric sensors with the weapon assembly, some of the work of lensing directed energy weapons can be offloaded onto warps in local spacetime, working with the topography instead of through it. This improves performance generally and especially in the medium range regime.\n* Starfleet Error Code: ##INVALID_CODE ERR PARSING @╣v◙5##@╣v◙5##464Y15┴¢ª┴é@@@δ↓LÑm????###├x6zα┘▄9N464Y15┴¢ª┴é@@@δ↓LÑm????###├x6zα┘▄9N@justδ↓LaÑm???seat?##6strappedzα┘▄to anN464impulse enginem????###├x6zα┘▄9N@δ↓##464Y1i5┴¢ªchoose┴é@@meδ↓LÑm????###├x6zα┘▄9N464Y15┴¢ª┴é@@@δ↓LÑmbeautiful????###├flowerx??##6zα┘▄9N433774LÑm????###├x6zα┘▄9N@δ↓##464Y15┴¢ª┴é@@@δ↓LÑm????###├x6\n: ??##6#├x6zα┘▄9N@δ↓##464Y15┴¢ª┴é@@@δ↓LÑm????###├x6I WILL BURNY15┴¢??  ??##6zα┘▄9N464LÑm????###├x6zα┘▄9N@δ↓##464Y15┴¢??###├x6YOUR HEARTÑm????##  429Y15┴¢ª┴é@@@δ↓LÑm????###├x6IN A FIRE↓##433 &lt;small&gt;&#039;&quot;`UNIQ--nowiki-00000009-QINU`&quot;&#039;[[w:Sic|&#039;&#039;sic&#039;&#039;]]&#039;&quot;`UNIQ--nowiki-0000000A-QINU`&quot;&#039;&lt;/small&gt;",
@@ -1566,6 +1578,18 @@
     "detailed": "* Manually redistributing shields grants +__% Critical Severity based on Forward Shield Capacity for 30 sec (Max +35% at 60,000 Shield Capacity)",
     "type": "faction-specific",
     "obtained": "*&lt;span title=&quot;Federation only&quot;&gt;[[File:Faction Federation.png|16px|link=Starfleet-only]]&lt;/span&gt; [[Protostar Temporal Science Spearhead]]",
+    "icon name": null,
+    "tag": null,
+    "tag2": null,
+    "tag3": null
+  },
+  {
+    "name": "High Engagement Tension",
+    "short": "Haste and Recharge Buffs from Each Foe Damaged",
+    "basic": "* Whenever you damage an enemy for the first time, you will receive a stacking bonus to speed up various subsystems aboard your ship. Once you have received this benefit from any particular foe, it will not trigger again, meaning that in order to reap the highest benefit, you must engage in target-rich environments and utilize multi-target abilities to spread around your damage to as many foes as possible.\n* This effect may only trigger a maximum of once every 0.25sec. All stacks will be refreshed on subsequent applications.",
+    "detailed": "* On First Damage to a Foe: \n** -2.5% Recharge Time for Bridge Officer, Captain, and Universal Console Abilities\n** +1% Weapon Firing Cycle Haste for 120 sec (Max 20 stacks, refreshes)",
+    "type": "faction-specific",
+    "obtained": "*&lt;span title=&quot;Federation only&quot;&gt;[[File:Faction Federation.png|16px|link=Starfleet-only]]&lt;/span&gt; [[Legendary Sphinx Command Destroyer]]\n*&lt;span title=&quot;Klingon only&quot;&gt;[[File:Faction Klingon.png|16px|link=Klingon-only]]&lt;/span&gt; [[Legendary K&#039;tara Command Destroyer]]\n*&lt;span title=&quot;Romulan only&quot;&gt;[[File:Faction Romulan Republic.png|16px|link=Romulan Republic-only]]&lt;/span&gt; [[Legendary Valaere Warbird Command Destroyer]]\n*&lt;span title=&quot;Dominion&quot;&gt;[[File:Faction Dominion.png|16px|link=Dominion-only]]&lt;/span&gt; [[Legendary Jem&#039;Hadar Vanguard Command Destroyer]]\n* Once earned, this trait is an account-unlock.",
     "icon name": null,
     "tag": null,
     "tag2": null,
@@ -4284,6 +4308,18 @@
     "tag3": null
   },
   {
+    "name": "Virulence Mastery",
+    "short": "Addt&#039;l Radiation Damage from applying DOTs",
+    "basic": "* Create an extra burst of Radiation Damage each time one of your DOT effects cause damage to an enemy within 10km of your ship. Each time this triggers, there is a small chance of disabling the target&#039;s Shields Subsystems for a brief time. Once an enemy has had their Shields disabled in this way, they cannot be taken offline for 10sec (20sec vs. Players).\n* The additional damage can only trigger a maximum of 5 times per second, and can be increased using Exotic Particle Generators skill. The duration of the Shields Offline effect can be increased with investment into Drain Expertise skill.",
+    "detailed": "Whenever a DOT you own deals damage to a Foe:\n* ___ Radiation Damage (max 5x/sec)\n* 10% chance: Shields Subsystem Offline for _ sec",
+    "type": "crossfaction",
+    "obtained": "*&lt;span title=&quot;Khitomer&quot;&gt;[[File:Faction Khitomer.png|16px|link=Cross-Faction Content]]&lt;/span&gt; [[Tarellian Miracle Worker Heavy Cruiser]]",
+    "icon name": null,
+    "tag": null,
+    "tag2": null,
+    "tag3": null
+  },
+  {
     "name": "Voth Carrier Synergies",
     "short": "Tac and Eng abilities buff self &amp; pets",
     "basic": "*While this trait is slotted, your Engineering Bridge Officer abilities will increase the healing you receive for a short duration, and grant your pets a short duration Immunity Shield, making them immune to all damage up to a certain threshold. Additionally, your Tactical Bridge Officer Abilities will enable increase your outgoing damage for a short duration and enable Aceton Mode on your hangar pets, causing them to drain the power levels of nearby foes, and deal radiation damage to all foes in an area after a short duration.",
@@ -4349,7 +4385,7 @@
     "basic": "*Each time a directed energy weapon is activated on your ship, you will shunt a small amount of power to your projectile emitters. This is represented by building up stacks of Weapon System Synergy. Upon reaching 10 stacks, your projectile weapons will become primed and deal additional damage and shield bleedthrough for several seconds. After this expires there is a short lockout window before you can begin building up Weapon System Synergy stacks again.",
     "detailed": "*On activation of Energy Weapons, gain 1 stack of &#039;&#039;Weapon System Synergy&#039;&#039;\n*After 10 stacks, Projectile Weapons gain +25% Damage and +50% Shield Bleedthrough for 10sec\n*Upon expiration, cannot gain stack again for 20sec",
     "type": "crossfaction",
-    "obtained": "*&lt;span title=&quot;Federation only&quot;&gt;[[File:Faction Federation.png|16px|link=Starfleet-only]]&lt;/span&gt; [[Manticore Heavy Destroyer]]\n*&lt;span title=&quot;Klingon only&quot;&gt;[[File:Faction Klingon.png|16px|link=Klingon-only]]&lt;/span&gt; [[Duvqu&#039; Heavy Destroyer]]\n*&lt;span title=&quot;Romulan only&quot;&gt;[[File:Faction Romulan Republic.png|16px|link=Romulan Republic-only]]&lt;/span&gt; [[Dinaes Warbird Destroyer]]\n*&lt;span title=&quot;Dominion&quot;&gt;[[File:Faction Dominion.png|16px|link=Dominion-only]]&lt;/span&gt; [[Jem&#039;Hadar Vanguard Heavy Destroyer]]",
+    "obtained": "*&lt;span title=&quot;Federation only&quot;&gt;[[File:Faction Federation.png|16px|link=Starfleet-only]]&lt;/span&gt; [[Manticore Heavy Destroyer]], [[Legendary Sphinx Command Destroyer]]\n*&lt;span title=&quot;Klingon only&quot;&gt;[[File:Faction Klingon.png|16px|link=Klingon-only]]&lt;/span&gt; [[Duvqu&#039; Heavy Destroyer]], [[Legendary K&#039;tara Command Destroyer]]\n*&lt;span title=&quot;Romulan only&quot;&gt;[[File:Faction Romulan Republic.png|16px|link=Romulan Republic-only]]&lt;/span&gt; [[Dinaes Warbird Destroyer]], [[Legendary Valaere Warbird Command Destroyer]]\n*&lt;span title=&quot;Dominion&quot;&gt;[[File:Faction Dominion.png|16px|link=Dominion-only]]&lt;/span&gt; [[Jem&#039;Hadar Vanguard Heavy Destroyer]], [[Legendary Jem&#039;Hadar Vanguard Command Destroyer]]",
     "icon name": null,
     "tag": null,
     "tag2": null,
