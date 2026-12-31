@@ -26,6 +26,10 @@ watch(
     :src="src"
     :alt="alt"
     class="wiki-icon"
+    loading="lazy"
+    decoding="async"
+    :width="size"
+    :height="size"
     :style="{ width: `${size}px`, height: `${size}px` }"
     @error="failed = true"
   />
