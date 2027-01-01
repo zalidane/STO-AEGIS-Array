@@ -88,7 +88,7 @@ How it differs:
 
 STO Academy's exotic page says exotic damage crits, and that stacking EPG with no crit is inefficient. That applies to the science half of a DEWSci boat. Weapon-only crit does not directly raise exotic damage. ([academy-exotic, updated 2026-10-06](https://www.stoacademy.com/guides/exotic-damage-builds-explained); `damage-mechanics`)
 
-On the energy half, use the `damage-mechanics` `[Dmg]` versus `[CrtD]` rule with current weapon CrtH, CrtD, and Cat2. In-game tooltip check, Jan 1 2027: each `[CrtD]` is +20% critical severity. `[Dmg]` has no tooltip line, so the +3% is still unverified. Do not apply that weapon-mod rule to Gravity Well or other exotic anomalies. Those use exotic crit. ([league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/); `damage-mechanics`; in-game tooltip check, Jan 1 2027)
+On the energy half, use the `damage-mechanics` `[Dmg]` versus `[CrtD]` rule with current weapon CrtH, CrtD, and Cat2. In-game tooltip check, Jan 1 2027: each `[CrtD]` is +20% critical severity, and `[Dmg]` measured +2.39% base damage at Mk XII Very Rare. Mk XV may be closer to the quoted ~3%. Do not apply that weapon-mod rule to Gravity Well or other exotic anomalies. Those use exotic crit. ([league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/); `damage-mechanics`; in-game tooltip check, Jan 1 2027)
 
 ## Stats and power
 

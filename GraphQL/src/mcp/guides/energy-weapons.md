@@ -162,7 +162,7 @@ Base critical chance is 2.5%. Base critical severity is +50%. STO Academy lists 
 
 STOBetter prefers critical chance over severity in the tactical skill unlock when choosing between those two. ([energy-basics, March 2026](https://www.stobetter.com/new-f2p/energy-basics))
 
-For weapon mods, use the `damage-mechanics` rule. Compare current CrtH, CrtD, and Cat2. `[Dmg]` often wins when crit chance is low, or when severity and Cat2 are already high. `[CrtD]` can win when crit chance is high and severity is still modest. Do not pick by career. In-game tooltip check, Jan 1 2027: each `[CrtD]` is +20% critical severity, and a `[CrtD]x2` weapon shows +40%. `[Dmg]` has no separate tooltip line because it is baked into base damage, so the +3% final multiplier is still unverified from tooltips. ([league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/); `damage-mechanics`; in-game tooltip check, Jan 1 2027)
+For weapon mods, use the `damage-mechanics` rule. Compare current CrtH, CrtD, and Cat2. `[Dmg]` often wins when crit chance is low, or when severity and Cat2 are already high. `[CrtD]` can win when crit chance is high and severity is still modest. Do not pick by career. In-game tooltip check, Jan 1 2027: each `[CrtD]` is +20% critical severity, a `[CrtD]x2` weapon shows +40%, and `[CrtH]` shows +2% critical chance. `[Dmg]` has no separate tooltip line because it is baked into base damage. Two otherwise identical Disruptor Beam Array Mk XII Very Rare weapons measured `[Dmg]` at +2.39% base damage: 1,270 versus 1,240.3. It likely scales with mark, so Mk XV may be closer to the quoted ~3%. ([league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/); `damage-mechanics`; in-game tooltip check, Jan 1 2027)
 
 ## Consoles, traits, and duty officers
 
@@ -271,7 +271,7 @@ Point players at these when a number or seating check would help. Summarize; do 
 3. Live stowiki pages were not opened one by one. Rank lines above come from search-indexed wiki pages on 2027-01-01.
 4. Whether the Tzenkethi Protomatter Capacitor still pairs with a red matter capacitor on a current energy boat.
 5. Current Enhanced Dynamic Tactical System power deltas in Tactical mode versus Regenerative mode.
-6. `[Dmg]` +3% is still unverified from tooltips, because the mod is baked into base damage.
+6. `[Dmg]` measured +2.39% at Mk XII Very Rare. Whether Mk XV is closer to the quoted ~3% is still open.
 
 ## Sources
 
@@ -309,4 +309,4 @@ Accessed 2027-01-01 unless a date is given.
 - [powerdrain](https://www.reddit.com/r/stobuilds/wiki/math/powerdrain) — 2016 Season 13 notes; dated except the Season 13 formula change
 - [mech](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt) — October 2025
 - AEGIS Extractor JSON, local commit dated 2026-11-22
-- In-game tooltip check, Jan 1 2027: Ba'ul Antiproton Beam Array arc, and `[CrtD]` severity on a weapon tooltip
+- In-game tooltip check, Jan 1 2027: Ba'ul Antiproton Beam Array arc, `[CrtD]` severity, `[CrtH]` chance, and `[Dmg]` measured from two Mk XII Very Rare Disruptor Beam Arrays
