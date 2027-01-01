@@ -1,4 +1,9 @@
 import { COLLECTION_BACKUP_FORMAT } from "@/logic/collection/backup";
+import {
+  collectionFingerprint,
+  collectionsEquivalent,
+  describeCollectionDifferences,
+} from "@/logic/collection/canonical";
 import { needsLegacyCatalogRemap } from "@/logic/collection/legacyCatalogRemap";
 import { hydrateCollectionState } from "@/logic/collection/state";
 import {
@@ -84,9 +89,11 @@ export function isCollectionEmpty(state: CollectionState): boolean {
   );
 }
 
-export function collectionFingerprint(state: CollectionState): string {
-  return JSON.stringify(hydrateCollectionState(state));
-}
+export {
+  collectionFingerprint,
+  collectionsEquivalent,
+  describeCollectionDifferences,
+};
 
 export function describeCollectionForSync(state: CollectionState): string {
   const accounts = state.accounts.length;
@@ -121,7 +128,7 @@ export function syncPromptCopy(prompt: SyncPrompt): { title: string; body: strin
     case "choose":
       return {
         title: "This browser and the saved collection differ",
-        body: "Choose which copy to keep. You can download a backup of each first. Neither copy is replaced until you choose.",
+        body: "Choose which copy to keep. The totals can match even when captains, collected items, or builds differ. You can download a backup of each first. Neither copy is replaced until you choose.",
       };
     case "server-needs-repair":
       return {
@@ -177,7 +184,7 @@ export function decideInitialSync(input: {
       : { type: "adopt-server", server: server.state, version: server.version };
   }
   if (isCollectionEmpty(server.state)) return { type: "confirm-upload", reason: "empty" };
-  if (collectionFingerprint(input.local) === collectionFingerprint(server.state)) {
+  if (collectionsEquivalent(input.local, server.state)) {
     return { type: "linked", version: server.version };
   }
   return { type: "choose", server: server.state, version: server.version };
@@ -452,6 +459,10 @@ export function createCollectionSyncSession(deps: CollectionSyncDeps) {
       if (needsLegacyCatalogRemap(state)) {
         mode = { type: "upload" };
         publish({ prompt: { kind: "upload", reason: "repair" }, busy: false, error: null });
+        return;
+      }
+      if (collectionsEquivalent(deps.getLocal(), state)) {
+        rememberLocal(result.collection.version);
         return;
       }
       mode = { type: "choose", server: state, version: result.collection.version };
