@@ -127,12 +127,34 @@ describe("MCP catalog tools", () => {
     const ship = await getShipTool(deps, { name: "Batlh Intel Science Vessel" });
     assert.equal(ship.ok, true);
     if (!ship.ok) return;
-    const details = ship.data as { consoles: { science: number }; secondaryDeflector: boolean };
-    assert.equal(details.consoles.science, 5);
-    assert.equal(details.secondaryDeflector, true);
+    const shipDetails = ship.data as { consoles: { science: number }; secondaryDeflector: boolean };
+    assert.equal(shipDetails.consoles.science, 5);
+    assert.equal(shipDetails.secondaryDeflector, true);
 
     const item = await getItemTool(deps, { name: "Console - Universal - Radiation Bombardment Matrix" });
     assert.equal(item.ok, true);
+    if (!item.ok) return;
+    const itemDetails = item.data as {
+      shipGranted: boolean;
+      obtain: string;
+      grantedByShips: string[];
+    };
+    assert.equal(itemDetails.shipGranted, true);
+    assert.deepEqual(itemDetails.grantedByShips, ["Batlh Intel Science Vessel"]);
+    assert.match(itemDetails.obtain, /Batlh Intel Science Vessel/);
+
+    const unownedSearch = await searchCatalogTool(deps, {
+      kind: "item",
+      text: "Theta Radiation Vents",
+    });
+    assert.equal(unownedSearch.ok, true);
+    if (!unownedSearch.ok) return;
+    const hits = unownedSearch.data as {
+      items: Array<{ name: string; shipGranted?: boolean; obtain?: string }>;
+    };
+    const theta = hits.items.find((row) => row.name.includes("Theta Radiation"));
+    assert.equal(theta?.shipGranted, false);
+    assert.equal(theta?.obtain, "check in-game");
   });
 
   it("reads a live share, labels hull grants, and hides identity", async () => {

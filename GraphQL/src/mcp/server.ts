@@ -20,10 +20,17 @@ export const MCP_SERVER_INSTRUCTIONS = [
   "When the site user asks to review or improve an existing build, call list_builds and get_build first.",
   "If the request names a damage type or playstyle, call get_build_guide before picking gear. 'radiation' resolves to the radiation guide.",
   "For general build comparisons, categories, crit, accuracy, or choosing between two items, call get_build_guide with 'damage-mechanics' or 'mechanics'.",
-  "Use the guide's search hints with search_catalog and ownedOnly true.",
+  "Infer the player's gear tier from get_collection. If there is no share, ask. Suggest from the matching guide tier, using owned items first.",
+  "Use the guide's search hints with search_catalog and ownedOnly true for the seated build.",
+  "Also search worthwhile unowned items with ownedOnly false. Read obtain, source, shipGranted, and grantedByShips from search_catalog or get_item.",
   "Check the ship's seating and slots with get_ship.",
   "Finish with check_build.",
-  "Do not recommend unowned gear unless asked. When you do mention unowned gear, label it unowned.",
+  "Return three parts: a build from owned items, a shopping list of non-owned obtainable upgrades ranked by impact, and 1-3 next-tier upgrade targets.",
+  "Shopping-list entries are items that do not come from a ship, such as lockbox, exchange, event, reputation, fleet, or mission gear. Each entry needs the item, slot or role, why it helps, obtain, and tier.",
+  "Keep owned items in the main build. Do not drop a good non-ship item just because it is not ship-granted.",
+  "Keep promo or very-hard-to-obtain items off the shopping list unless the player asks, or mark them optional.",
+  "If obtain is check in-game, say check in-game. Do not invent a store.",
+  "Do not seat unowned gear in the main build. Label shopping-list items unowned.",
 ].join(" ");
 
 const kindSchema = z.enum(["ship", "item", "trait", "starshipTrait", "setBonus"]);
@@ -42,7 +49,7 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
     {
       title: "Search catalog",
       description:
-        "Search ships, items, traits, starship traits, or set bonuses. Filter by kind, faction, item or console type, damage type such as Radiation, and free text. Set ownedOnly with a collection share code or share URL to keep only rows that captain owns, including hull grants labeled from a ship. Results are paginated.",
+        "Search ships, items, traits, starship traits, or set bonuses. Filter by kind, faction, item or console type, damage type such as Radiation, and free text. Item hits include who, source, obtain, shipGranted, and grantedByShips. Ship hits include catalog cost. Trait hits include source or obtained when the catalog has them. obtain is check in-game when the catalog does not name a source. Set ownedOnly with a collection share code or share URL to keep only rows that captain owns, including hull grants labeled from a ship. Results are paginated.",
       inputSchema: z.object({
         kind: kindSchema.optional().describe("Catalog kind. Defaults to item."),
         text: z.string().optional().describe("Name or body text to match."),
@@ -73,7 +80,7 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
     {
       title: "Get item",
       description:
-        "Full item details: type, rarity, bind, equip limit, infobox stats, linked modifiers, and set-bonus membership. Look up by id or by name plus optional type.",
+        "Full item details: type, rarity, bind, boundWhen, who, equip limit, infobox stats, linked modifiers, and set-bonus membership. Also returns grantedByShips, source, obtain, and shipGranted. obtain is check in-game when the catalog does not name a ship grant or other source. Look up by id or by name plus optional type.",
       inputSchema: z.object({
         id: z.number().int().optional(),
         name: z.string().optional(),
@@ -88,7 +95,7 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
     {
       title: "Get ship",
       description:
-        "Ship seating, specialization seats, weapon slots, console counts, hangars, secondary deflector, unique console, experimental weapon, starship traits, and upgrade slot notes.",
+        "Ship seating, specialization seats, weapon slots, console counts, hangars, secondary deflector, unique console, experimental weapon, starship traits, catalog cost, and upgrade slot notes.",
       inputSchema: z.object({
         id: z.number().int().optional(),
         name: z.string().optional().describe("Wiki or display ship name."),
@@ -268,17 +275,19 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
               `Collection share: ${share}`,
               captain ? `Captain: ${captain}` : "Captain: use the active captain unless the share has a better fit.",
               "Use only MCP tool results. Do not invent gear, slots, or ownership.",
-              "Do not recommend unowned gear unless asked. When you mention unowned gear, label it unowned.",
+              "Seat only owned gear in the main build. Put unowned obtainable upgrades on a shopping list and label them unowned.",
               "Steps:",
               "1. Call get_collection with the share. List captains, then page the starships tab.",
               "2. If the goal is to review or improve an existing build, call list_builds and get_build first.",
               "3. If the goal names a damage type or playstyle, call get_build_guide with that text before picking gear. 'radiation' should resolve.",
               "4. Call get_build_guide with 'damage-mechanics' before comparing two items or explaining categories, crit, or accuracy.",
-              "5. Pick a hull that matches the guide and the goal. Call get_ship. Note seating, console counts, weapons, hangars, secondary deflector, unique console, abilities, and starship traits.",
-              "6. Follow the guide search hints with search_catalog, ownedOnly true, and the same share.",
-              "7. Call get_item on the strongest owned candidates. Prefer pieces whose stats mention the goal damage type. Check get_set_bonus when an item lists a set.",
-              "8. Propose a loadout that fits the ship's slots. Call check_build with the share, or with buildId for a saved build, so unowned or illegal fills are reported.",
-              "9. Return the ship, captain, seated gear by slot, starship traits, and any catalog gaps that blocked a better answer, such as missing damage-type tags or missing modifiers.",
+              "5. Infer the player's gear tier from get_collection. If there is no share, ask. Suggest from the matching guide tier, using owned items first.",
+              "6. Pick a hull that matches the guide, the inferred tier, and the goal. Call get_ship. Note seating, console counts, weapons, hangars, secondary deflector, unique console, abilities, starship traits, and cost.",
+              "7. Follow the guide search hints with search_catalog, ownedOnly true, and the same share.",
+              "8. Call get_item on the strongest owned candidates. Prefer pieces whose stats mention the goal damage type. Check get_set_bonus when an item lists a set.",
+              "9. Search again with ownedOnly false for worthwhile upgrades the player does not own. Read obtain, source, shipGranted, and grantedByShips. Keep ship-granted consoles off the shopping list; name the granting ship in next-tier targets if useful.",
+              "10. Propose a loadout that fits the ship's slots. Call check_build with the share, or with buildId for a saved build, so unowned or illegal fills are reported.",
+              "11. Return three parts: (1) the owned-item build with ship, captain, inferred gear tier, seated gear by slot, and starship traits; (2) a shopping list of non-owned, obtainable, non-ship upgrades ranked by impact, each with item, slot or role, why it helps, obtain, and tier; (3) 1-3 next-tier upgrade targets. Keep promo or very-hard-to-obtain items off the list unless asked, or mark them optional. If obtain is check in-game, say check in-game. Note catalog gaps such as missing damage-type tags or missing modifiers.",
             ].join("\n"),
           },
         },

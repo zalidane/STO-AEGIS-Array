@@ -2,6 +2,7 @@ import { clampPage, clampPageSize, paginate } from "./limits.js";
 import { itemBelongsToSet, parseSetMembers } from "./setBonusMatch.js";
 import { extraSlotSummary, normalizeItemType, parseBoffSeats } from "./slots.js";
 import type { HullGrantCatalog } from "./hullGrants.js";
+import { itemObtainFromCatalog } from "./itemObtain.js";
 import type {
   CatalogHit,
   ItemDetails,
@@ -13,7 +14,13 @@ import type {
 } from "./types.js";
 
 export type MemoryShip = ShipDetails & { wikiName: string; boffs?: string | null; t5uConsole?: string | null };
-export type MemoryItem = ItemDetails & { searchText?: string };
+export type MemoryItem = Omit<
+  ItemDetails,
+  "boundWhen" | "grantedByShips" | "source" | "obtain" | "shipGranted"
+> & {
+  searchText?: string;
+  boundWhen?: string | null;
+};
 export type MemoryTrait = ResolvedCatalogRow & { summary?: string | null };
 export type MemoryStarshipTrait = ResolvedCatalogRow & { summary?: string | null; shipIds?: number[] };
 
@@ -40,7 +47,8 @@ export function createMemoryMcpCatalog(seed: {
       return { total: rows.length, items: paged.items };
     },
     async getItem(query) {
-      return findItem(items, query);
+      const item = findItem(items, query);
+      return item ? withItemObtain(item, ships) : null;
     },
     async getShip(query) {
       return findShip(ships, query);
@@ -131,6 +139,7 @@ export function sampleScienceShip(): MemoryShip {
     type: "Science Vessel",
     faction: "Klingon Empire",
     tier: 6,
+    cost: "3000;Zen",
     seats,
     specializations: [],
     weapons: { fore: 3, aft: 3, cannons: false, experimental: false },
@@ -185,6 +194,8 @@ function hitsFor(
         name: ship.name,
         type: ship.type,
         faction: ship.faction,
+        cost: ship.cost,
+        obtain: ship.cost ?? "check in-game",
       }));
   }
   if (kind === "trait") {
@@ -223,13 +234,55 @@ function hitsFor(
     .filter((item) =>
       matchText([item.name, item.searchText, item.stats.map((stat) => stat.text).join(" ")], input.damageType),
     )
-    .map((item) => ({
-      kind: "item" as const,
-      id: item.id,
-      name: item.name,
-      type: item.type,
-      rarity: item.rarity,
-    }));
+    .map((item) => {
+      const obtain = itemObtainFromCatalog({
+        itemId: item.id,
+        itemName: item.name,
+        who: item.who,
+        ships: seed.ships.map(shipObtainRow),
+      });
+      return {
+        kind: "item" as const,
+        id: item.id,
+        name: item.name,
+        type: item.type,
+        rarity: item.rarity,
+        who: item.who,
+        source: obtain.source,
+        obtain: obtain.obtain,
+        shipGranted: obtain.shipGranted,
+        grantedByShips: obtain.grantedByShips,
+      };
+    });
+}
+
+function withItemObtain(item: MemoryItem, ships: MemoryShip[]): ItemDetails {
+  const obtain = itemObtainFromCatalog({
+    itemId: item.id,
+    itemName: item.name,
+    who: item.who,
+    ships: ships.map(shipObtainRow),
+  });
+  return {
+    ...item,
+    boundWhen: item.boundWhen ?? null,
+    grantedByShips: obtain.grantedByShips,
+    source: obtain.source,
+    obtain: obtain.obtain,
+    shipGranted: obtain.shipGranted,
+  };
+}
+
+function shipObtainRow(ship: MemoryShip) {
+  return {
+    id: ship.id,
+    name: ship.name,
+    wikiName: ship.wikiName,
+    uniconsole: ship.uniqueConsole?.name ?? null,
+    uniconsoleId: ship.uniqueConsole?.id ?? null,
+    experimentalWeapon: ship.experimentalWeapon?.name ?? null,
+    experimentalWeaponId: ship.experimentalWeapon?.id ?? null,
+  };
 }
 
 function findShip(

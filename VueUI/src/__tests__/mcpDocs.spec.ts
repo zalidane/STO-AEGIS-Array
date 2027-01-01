@@ -43,6 +43,9 @@ describe("MCP docs copy", () => {
     expect(text).toMatch(/list_builds/);
     expect(text).toMatch(/saved builds/);
     expect(text).toMatch(/damage-mechanics/);
+    expect(text).toMatch(/gear tier/);
+    expect(text).toMatch(/shopping list/);
+    expect(text).toMatch(/check in-game/);
     expect(text).toMatch(/Build guides/);
   });
 });

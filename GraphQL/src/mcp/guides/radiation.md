@@ -52,9 +52,17 @@ catalogRefs:
   - kind: item
     name: Console - Science - Particle Generator
   - kind: item
+    name: Console - Science - Exotic Particle Field Exciter
+  - kind: item
     name: Console - Science - Exotic Particle Focuser
   - kind: item
     name: Console - Advanced Science - Exotic Particle Amplifier
+  - kind: item
+    name: Console - Science - Temporally Shielded Datacore
+  - kind: item
+    name: Auxiliary Battery
+  - kind: item
+    name: Auxiliary Battery - Large
   - kind: item
     name: Deteriorating Secondary Deflector
   - kind: item
@@ -104,6 +112,8 @@ catalogRefs:
   - kind: traySkill
     name: Kemocite-Laced Weaponry
   - kind: traySkill
+    name: Emergency Power to Auxiliary
+  - kind: traySkill
     name: Photonic Officer
   - kind: traySkill
     name: Chronometric Inversion Field
@@ -123,6 +133,56 @@ catalogRefs:
     name: Particle Manipulator
   - kind: trait
     name: Unconventional Systems
+  - kind: ship
+    name: Nova Science Vessel
+  - kind: ship
+    name: Olympic Research Science Vessel
+  - kind: ship
+    name: Deep Space Science Vessel
+  - kind: ship
+    name: Reconnaissance Science Vessel
+  - kind: ship
+    name: Gorn Draguas Support Vessel
+  - kind: ship
+    name: Ha'nom Guardian Warbird
+  - kind: ship
+    name: Fleet Deep Space Science Vessel
+  - kind: ship
+    name: Fleet Comet Science Destroyer
+  - kind: ship
+    name: Varanus Fleet Support Vessel
+  - kind: ship
+    name: Fleet Ha'nom Guardian Warbird
+  - kind: ship
+    name: Solanae Dyson Science Destroyer
+  - kind: ship
+    name: Titan Science Destroyer
+  - kind: ship
+    name: Rallus Temporal Dyson Science Destroyer
+  - kind: ship
+    name: Pathfinder Long Range Science Vessel
+  - kind: ship
+    name: Somerville Intel Science Vessel
+  - kind: ship
+    name: Nautilus Temporal Science Vessel
+  - kind: ship
+    name: Atlantis Temporal Destroyer
+  - kind: ship
+    name: Lukari Ho'kuun Science Vessel
+  - kind: ship
+    name: Legendary Glenn Temporal Operative Science Vessel
+  - kind: ship
+    name: Hysperian Intel Battlecruiser
+  - kind: ship
+    name: Batlh Intel Science Vessel
+  - kind: ship
+    name: Clarke Multi-Mission Command Cruiser
+  - kind: ship
+    name: Terran Cygnus Battlecruiser
+  - kind: ship
+    name: Palatine Multi-Mission Reconnaissance Explorer
+  - kind: ship
+    name: Merian Command Science Dreadnought
 ---
 
 # Radiation damage
@@ -215,6 +275,108 @@ Sensor Analysis is an innate toggle on many science hulls. `get_ship` returns `a
 
 `Charged Particle Burst` deals shield damage and scales with Drain Expertise and Auxiliary Power, not EPG. Its science use is triggering Deteriorating Secondary Deflector on several targets. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
 
+Auxiliary Power is a free lever at every gear level: power settings, `Emergency Power to Auxiliary`, and `Auxiliary Battery` or `Auxiliary Battery - Large`. In-game testing by the site owner, Dec 31 2026, found Auxiliary Power strongly scales the Destabilized Dimensional Rift and the Focused Particle Cannon. Low-gear players should still run high Aux.
+
+## Gear tiers
+
+Gear Mk and rarity scale the numbers. The playstyle and the stat priorities do not change. Tiers are about substitutes, not a different build. Keep high Auxiliary Power, stack Exotic Particle Generator as gear allows, and take enough Control Expertise to extend banish, slows, and repel. Control Expertise also adds a little Rift forward damage. In-game testing by the site owner, Dec 31 2026.
+
+Catalog notes, Extractor JSON dated 2026-11-22: item `who` is empty for the consoles, deflectors, experimental weapons, batteries, and torpedoes named here, and those infobox rows do not list a store or mission source. Where this section cannot confirm how an item is obtained, it says **check in-game**. Ship obtain uses the catalog `cost` field. Trait obtain uses catalog `source` or `obtained` when those fields are filled.
+
+`Destabilizing Resonance Beam` and `Structural Integrity Collapse` are Physical, not Radiation. They still belong on the tray when they trigger `Deteriorating Secondary Deflector` or apply control. `Charged Particle Burst` is a shield drain that also triggers that deflector. `Aceton Beam` and `Kemocite-Laced Weaponry` are Radiation sources in catalog tray text.
+
+### New / free-to-play
+
+Use already-owned science hulls, including dilithium and starship-requisition science vessels whose catalog `cost` is listed below. Prefer a science vessel whose `get_ship` result shows `secondaryDeflector: true`. Catalog `cost` examples:
+
+- `Deep Space Science Vessel` and `Reconnaissance Science Vessel`: `20000;dil / 1;SRFED5`. Both are tier 5 Science Vessels with a secondary deflector, Commander Science, and `experimental: 0`.
+- `Olympic Research Science Vessel`: `5000;dil / 1;SRFED3`. Tier 3, secondary deflector, `experimental: 0`.
+- `Nova Science Vessel`: `2500;dil / 1;SRFED2`. Tier 2 starter with a secondary deflector, only Lieutenant Science seating, `experimental: 0`.
+- `Gorn Draguas Support Vessel`: `150000;Dil`. Klingon tier 4 Science Vessel, secondary deflector, Commander Science, `experimental: 0`.
+- `Ha'nom Guardian Warbird`: `20000;Dil / 1;SRROM5`. Romulan tier 5 Warbird Science Vessel, secondary deflector, Commander Science, `experimental: 0`.
+
+A science destroyer is realistic only if the share already owns one. Catalog `cost` for `Solanae Dyson Science Destroyer` is `600;LC`, which the site labels Lobi Crystal, and that hull also has `experimental: 0`. Do not treat a C-store or Lobi science destroyer as a free starting ship.
+
+Core damage on this tier is the owned tray plus the secondary deflector: `Charged Particle Burst`, `Destabilizing Resonance Beam` (Physical), `Structural Integrity Collapse` (Physical, Engineering), `Aceton Beam` when an Engineering seat can fit Lt. Commander or Commander, and `Kemocite-Laced Weaponry` when a Tactical seat exists. Seat `Deteriorating Secondary Deflector` when the hull has the slot. Catalog rarity for that deflector and for `Console - Science - Particle Generator` is Common. How those two are obtained: **check in-game**. These cheap science vessels have no experimental slot, so skip `Focused Particle Cannon` unless `get_ship` shows `weapons.experimental: true`.
+
+Console priority: fill science slots with `Console - Science - Particle Generator` for EPG. That is the cheap EPG substitute for `Console - Science - Exotic Particle Field Exciter`, `Console - Science - Temporally Shielded Datacore`, and `Console - Science - Shield Refrequencer`. Leave `Console - Universal - Genesis Seed`, `Console - Universal - Destabilized Dimensional Rip`, and `Console - Universal - Radiation Bombardment Matrix` empty unless the share already owns them. Run high Aux with power settings, `Emergency Power to Auxiliary`, and `Auxiliary Battery`. Catalog `who` for the batteries is empty: **check in-game**.
+
+Upgrade targets toward Mid: a fleet science vessel or fleet science destroyer, a higher-Mk `Deteriorating Secondary Deflector` if the current one is low, and any owned EPG console that beats a Common Particle Generator.
+
+### Mid
+
+Use fleet hulls the share can already fly. Add reputation traits when catalog `source` names a reputation. Seat exchange or lockbox consoles only when `get_collection` shows them; catalog `who` does not confirm those stores. Catalog fleet `cost` examples, all with a secondary deflector:
+
+- `Fleet Deep Space Science Vessel`: `20000;FC / 4;FSM`. Tier 5 Science Vessel, five science consoles, Commander Science, `experimental: 0`.
+- `Varanus Fleet Support Vessel`: `20000;FC / 4;FSM`. Klingon tier 5 Science Vessel, `experimental: 0`.
+- `Fleet Ha'nom Guardian Warbird`: `20000;FC / 4;FSM`. Romulan tier 5 Warbird Science Vessel, `experimental: 0`.
+- `Fleet Comet Science Destroyer`: `20000;FC / 5;FSM`. Tier 6 Science Destroyer, five science consoles, Commander Science, `experimental: 1`. Catalog default experimental weapon is empty: **check in-game** whether `Focused Particle Cannon` can be fitted.
+
+Keep the same tray and Deteriorating Secondary Deflector. Add `Focused Particle Cannon` only when the owned hull has an experimental slot and the cannon is owned or the player asks about unowned gear. Catalog rarity for the cannon is Very Rare; obtain: **check in-game**.
+
+Console priority: keep Particle Generator consoles in leftover science slots. If owned, add `Console - Science - Exotic Particle Field Exciter` (Very Rare, `+30` EPG in catalog text), `Console - Science - Shield Refrequencer` (Rare), or `Console - Science - Temporally Shielded Datacore` (Very Rare, catalog text lists EPG and Control Expertise). Obtain for those three: **check in-game**. `Console - Tactical - Counter-Command Multi-Conduit Energy Relay` is Very Rare and lists `+26.2% Radiation Damage`; obtain: **check in-game**. Seat one or two owned radiation or EPG actives if the share has them. Genesis Seed, the Rift, and Radiation Bombardment Matrix remain optional until owned.
+
+`Radiant Detonation Matrix` catalog `source` is Iconian Resistance reputation, Rank I at Tier IV. A few key traits are enough. `Particle Manipulator` catalog `source` is empty: **check in-game**.
+
+Upgrade targets toward Endgame: Mk XV upgrades on the current hull and deflector, one owned piece from the endgame console set, and a tier 6 science hull with more science consoles if the share can get one.
+
+### Endgame
+
+Mk XV epic gear on a science vessel or science destroyer the share owns. Catalog `cost` examples at `3000;Zen`:
+
+- `Titan Science Destroyer`: Science Destroyer, secondary deflector, `experimental: 1`, catalog default experimental weapon empty: **check in-game** for `Focused Particle Cannon`.
+- `Rallus Temporal Dyson Science Destroyer`: Science Destroyer used in the Dec 31 2026 tests, secondary deflector, `experimental: 1`. The extractor experimental-weapon map lists `Experimental Dual Heavy Proton Emitter` as the default. The Dec 31 test fitted `Focused Particle Cannon` on this hull.
+- `Atlantis Temporal Destroyer`: catalog `cost` `3000;Zen`. Destroyer, `experimental: 1`, and the extractor map lists `Focused Particle Cannon` as its experimental weapon. `secondaryDeflector: 0`, so it is a cannon hull, not a substitute for a science vessel with a secondary deflector.
+- `Pathfinder Long Range Science Vessel`, `Somerville Intel Science Vessel`, and `Nautilus Temporal Science Vessel`: Science Vessels with a secondary deflector and `experimental: 0`.
+
+Full console set when owned: `Console - Universal - Genesis Seed`, `Console - Universal - Destabilized Dimensional Rip`, `Console - Universal - Radiation Bombardment Matrix`, `Console - Science - Temporally Shielded Datacore`, `Console - Science - Shield Refrequencer`, and `Console - Science - Exotic Particle Field Exciter`. Catalog rarities are Epic for the three universal consoles, Very Rare for the Datacore and Field Exciter, and Rare for the Refrequencer. Catalog `who` is empty for all six: **check in-game**. Fill leftover science slots with Particle Generator or other owned EPG consoles.
+
+Core sources stay the same tray, Deteriorating Secondary Deflector, and `Focused Particle Cannon` when the hull has an experimental slot. High Aux still matters for the Rift and the cannon. EPG still scales Genesis Seed, the Refrequencer proc, the cannon, and, to a lesser degree, Radiation Bombardment Matrix. Control Expertise still extends banish, slows, and repel.
+
+Cheap substitutes if one piece is missing: Particle Generator for a missing EPG console; skip a missing universal active rather than dropping Aux or the secondary deflector.
+
+### Whale (optional)
+
+Promo, lockbox, and other very rare pieces are optional. They are never required for this playstyle. Examples whose catalog fields actually name a source or cost:
+
+- `Temporal Anchor` catalog `obtained` lists `Legendary Glenn Temporal Operative Science Vessel`, catalog `cost` `30000;Zen`.
+- `Five Magicks` catalog `obtained` lists `Hysperian Intel Battlecruiser`, catalog `cost` `17000;Zen`.
+- `Spore-Infused Anomalies` catalog `obtained` lists `Somerville Intel Science Vessel` and `Batlh Intel Science Vessel`.
+- `Lukari Ho'kuun Science Vessel` catalog `cost` is `1;PPP5`, labeled Epic Phoenix Prize Pack Token. Science Vessel, secondary deflector, `experimental: 0`.
+- `Console - Science - Exotic Particle Focuser` and `Console - Advanced Science - Exotic Particle Amplifier` are Ultra Rare. Obtain: **check in-game**.
+
+If the share does not own these, stay on the Endgame substitutes.
+
+## Shopping list
+
+Owned items stay in the main build. If a worthwhile item is not owned, and `get_item` shows `shipGranted: false`, put it on the shopping list. Do not drop it just because it is not granted by a ship. Rank entries by impact for the inferred tier. Each entry needs the item, slot or role, why it helps, obtain, and tier.
+
+Read obtain from `get_item` or `search_catalog`. Those tools now return `obtain`, `source`, `shipGranted`, and `grantedByShips`. Item `who` is often empty and is not a store name. If `obtain` is `check in-game`, write check in-game. Do not invent lockbox, exchange, event, reputation, fleet, or mission sources.
+
+Ship-granted consoles stay off this list. If the player does not own the granting ship, name that ship under next-tier targets instead. Catalog unique-console grants, Extractor JSON dated 2026-11-22:
+
+- `Console - Universal - Genesis Seed`: `Clarke Multi-Mission Command Cruiser`, catalog `cost` `3000;Zen`
+- `Console - Universal - Destabilized Dimensional Rip`: `Terran Cygnus Battlecruiser`, catalog `cost` `3000;Zen`
+- `Console - Universal - Radiation Bombardment Matrix`: `Palatine Multi-Mission Reconnaissance Explorer` and two other tier 6 hulls, catalog `cost` `3000;Zen`
+- `Console - Universal - Reactive Radiometric Shielding`: `Merian Command Science Dreadnought`, catalog `cost` `1;LB / 29500;Zen`
+
+Promo or very-hard-to-obtain pieces stay off the list unless the player asks, or mark them optional.
+
+Ranked non-ship candidates. Obtain is **check in-game** unless a later catalog field names a source:
+
+1. `Deteriorating Secondary Deflector`. Role: secondary deflector. Why: radiation proc after science debuffs, including Physical triggers such as `Destabilizing Resonance Beam`. Tier: New / free-to-play and up, when the hull has the slot.
+2. `Console - Science - Particle Generator`. Role: science console. Why: cheap EPG for Genesis Seed, the Refrequencer proc, Focused Particle Cannon, and to a lesser degree Radiation Bombardment Matrix. Tier: New / free-to-play and up, including leftover science slots at Endgame.
+3. `Auxiliary Battery` or `Auxiliary Battery - Large`. Role: device. Why: Auxiliary Power is free and strongly scales the Rift and Focused Particle Cannon. Tier: every tier.
+4. `Console - Science - Exotic Particle Field Exciter`. Role: science console. Why: catalog text `+30` EPG. Tier: Mid and up.
+5. `Console - Science - Shield Refrequencer`. Role: science console. Why: Protonic proc scaled strongly with EPG in the Dec 31 2026 test. Tier: Mid and up.
+6. `Console - Science - Temporally Shielded Datacore`. Role: science console. Why: catalog text lists EPG and Control Expertise, which extends banish, slows, and repel and adds a little Rift forward damage. Tier: Mid and Endgame.
+7. `Focused Particle Cannon`. Role: experimental weapon. Why: radiation main hit that scales with EPG and Aux. `grantedByShips` may list `Atlantis Temporal Destroyer` as the default experimental weapon; `shipGranted` is false because it is not a unique console. Fit it only when `get_ship` shows an experimental slot. Tier: Mid and Endgame when the hull has the slot.
+8. `Console - Tactical - Counter-Command Multi-Conduit Energy Relay`. Role: tactical console. Why: catalog text `+26.2% Radiation Damage`. Tier: Mid and up, if a tactical slot is free.
+9. `Console - Universal - Delphic Tear Generator`. Role: universal console. Why: radiation cone pulses; STOBetter lists EPG and Auxiliary Power scaling. **verify:** open question 5 for the passive. Tier: Endgame.
+10. Other non-ship radiation actives with empty ship grants, such as `Console - Universal - Directed Dilithium Resonance Destabilizer`, `Console - Universal - Temporal Vortex Probe`, and `Console - Universal - Tholian Crystaline Interlacer`. Role: universal console. Why: extra radiation or exotic actives after the core set. Tier: Endgame.
+
+`Console - Science - Exotic Particle Focuser` and `Console - Advanced Science - Exotic Particle Amplifier` are Ultra Rare. Keep them optional unless the player asks.
+
 ## Traits
 
 - `Temporal Anchor`: Gravity Well deals bonus radiation.
@@ -234,13 +396,16 @@ Radiation-proc examples in the catalog: `Neutronic Torpedo Launcher Mk XII`, `Te
 - Do not call `Tyken's Rift`, `Gravity Well`, `Subspace Vortex`, `Photonic Shockwave`, or `Destabilizing Resonance Beam` radiation damage.
 - Do not treat every `damageType: Radiation` search hit as a radiation weapon. Read `get_item`.
 - Do not seat cannons on a hull with `weapons.cannons: false`.
-- Do not recommend unowned gear unless asked. Label it unowned when you do.
+- Do not seat unowned gear in the main build. Put worthwhile unowned non-ship items on the shopping list and label them unowned.
+- Do not drop a good non-ship item just because `shipGranted` is false.
 - Do not invent set bonuses missing from `get_set_bonus`.
 - Do not use conflicted EPG coefficients from published console formulas in a calculator.
+- Do not invent how an item is obtained. Use `obtain` from `get_item` or `search_catalog`. If that value is check in-game, write check in-game.
+- Do not treat whale or promo gear as required. Keep those pieces off the shopping list unless the player asks, or mark them optional.
 
 ## search_catalog hints
 
-Use `ownedOnly: true` and the share when building from a collection:
+Use `ownedOnly: true` and the share when seating the main build. Infer the gear tier from `get_collection`, or ask if there is no share. Then search again with `ownedOnly` false for shopping-list candidates. Read `obtain`, `shipGranted`, and `grantedByShips`. Return the owned build, the ranked shopping list, and 1-3 next-tier upgrade targets.
 
 1. `{ "kind": "ship", "type": "Science" }`
 2. `{ "kind": "item", "damageType": "Radiation", "ownedOnly": true }` then `get_item`
@@ -249,6 +414,7 @@ Use `ownedOnly: true` and the share when building from a collection:
 5. `{ "kind": "item", "type": "secondary deflector", "ownedOnly": true }`
 6. `{ "kind": "item", "type": "experimental weapon", "ownedOnly": true }` then keep radiation mains
 7. `{ "kind": "item", "text": "Torpedo", "ownedOnly": true }` then read secondary effects
+8. Repeat the item searches with `ownedOnly` false, keep `shipGranted: false` hits the player does not own, and rank them for the shopping list
 8. `{ "kind": "starshipTrait", "text": "Radiation", "ownedOnly": true }`
 9. `{ "kind": "trait", "text": "Radiant", "ownedOnly": true }`
 
@@ -295,5 +461,5 @@ Accessed 2026-12-31 unless a revision date is given.
 - [mb19](https://www.reddit.com/r/stobuilds/comments/1wu47xd/mathbusters_28_console_cooldowns_and_clicky/) — 2026-09-30
 - [mb20](https://www.reddit.com/r/stobuilds/comments/1x236xn/mathbusters_29_console_cooldowns_and_clicky/) — 2026-10-09
 - [academy](http://stoacademy.com/guides/build-planner-dps) — published 2026-09-08, updated 2026-09-28
-- AEGIS Extractor JSON, local commit dated 2026-11-22
+- AEGIS Extractor JSON, local commit dated 2026-11-22. Item `who`, ship `cost`, trait `source`, and starship-trait `obtained` were checked for the Gear tiers section.
 - In-game testing by the site owner, Dec 31 2026: Rallus tooltips and combat logs

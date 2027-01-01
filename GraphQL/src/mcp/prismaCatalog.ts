@@ -5,6 +5,7 @@ import { orTextFields, textContains } from "../logic/searchText.js";
 import { clampPage, clampPageSize, paginate } from "./limits.js";
 import { itemBelongsToSet, parseSetMembers } from "./setBonusMatch.js";
 import { extraSlotSummary, normalizeItemType, parseBoffSeats } from "./slots.js";
+import { CHECK_IN_GAME, itemObtainFromCatalog } from "./itemObtain.js";
 import { clippedPlain, plainText } from "./text.js";
 import type {
   CatalogHit,
@@ -43,21 +44,42 @@ export function createPrismaMcpCatalog(prisma: PrismaClient): McpCatalog {
     async getItem(query) {
       const row = await findItem(prisma, query);
       if (!row) return null;
-      const [modifiers, sets] = await Promise.all([
+      const [modifiers, sets, ships] = await Promise.all([
         prisma.modifierItem.findMany({
           where: { infoboxId: row.id },
           include: { modifier: true },
         }),
         prisma.setBonus.findMany({ orderBy: { name: "asc" } }),
+        prisma.ship.findMany({
+          select: {
+            id: true,
+            name: true,
+            uniconsole: true,
+            uniconsoleId: true,
+            experimentalWeapon: true,
+            experimentalWeaponId: true,
+          },
+        }),
       ]);
+      const obtain = itemObtainFromCatalog({
+        itemId: row.id,
+        itemName: row.name,
+        who: row.who,
+        ships,
+      });
       return {
         id: row.id,
         name: row.name,
         type: row.type,
         rarity: row.rarity,
         bind: row.boundto,
+        boundWhen: row.boundwhen,
         who: clippedPlain(row.who, 160),
         equipLimit: row.equiplimit,
+        grantedByShips: obtain.grantedByShips,
+        source: obtain.source,
+        obtain: obtain.obtain,
+        shipGranted: obtain.shipGranted,
         stats: infoboxStats(row),
         modifiers: modifiers.map((link) => ({
           modifier: link.modifier.modifier,
@@ -94,6 +116,7 @@ export function createPrismaMcpCatalog(prisma: PrismaClient): McpCatalog {
         type: ship.type,
         faction: ship.faction,
         tier: ship.tier,
+        cost: ship.cost,
         seats,
         specializations: [
           ...new Set(seats.map((seat) => seat.specialization).filter((value): value is string => Boolean(value))),
@@ -344,6 +367,8 @@ async function searchShips(
         name: formatShipResolvedName(ship.name, ship.displayClass),
         type: ship.type,
         faction: ship.faction,
+        cost: ship.cost,
+        obtain: ship.cost ?? CHECK_IN_GAME,
         summary: clippedPlain(
           `${ship.tier ? `T${ship.tier} ` : ""}${ship.scienceSlots ?? 0} science consoles, ${ship.foreWeapons ?? 0}/${ship.aftWeapons ?? 0} weapons`,
         ),
@@ -381,7 +406,7 @@ async function searchItems(
         : {},
     ],
   };
-  const [total, rows] = await Promise.all([
+  const [total, rows, ships] = await Promise.all([
     prisma.infobox.count({ where }),
     prisma.infobox.findMany({
       where,
@@ -389,19 +414,40 @@ async function searchItems(
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),
+    prisma.ship.findMany({
+      select: {
+        id: true,
+        name: true,
+        uniconsole: true,
+        uniconsoleId: true,
+        experimentalWeapon: true,
+        experimentalWeaponId: true,
+      },
+    }),
   ]);
   return {
     total,
-    items: rows.map(
-      (item): CatalogHit => ({
+    items: rows.map((item): CatalogHit => {
+      const obtain = itemObtainFromCatalog({
+        itemId: item.id,
+        itemName: item.name,
+        who: item.who,
+        ships,
+      });
+      return {
         kind: "item",
         id: item.id,
         name: item.name,
         type: item.type,
         rarity: item.rarity,
+        who: clippedPlain(item.who, 160),
+        source: obtain.source,
+        obtain: obtain.obtain,
+        shipGranted: obtain.shipGranted,
+        grantedByShips: obtain.grantedByShips,
         summary: clippedPlain(item.text1 ?? item.head1),
-      }),
-    ),
+      };
+    }),
   };
 }
 
@@ -444,6 +490,8 @@ async function searchTraits(
         name: trait.name,
         type: trait.type,
         environment: trait.environment,
+        source: clippedPlain(trait.source, 160),
+        obtain: clippedPlain(trait.source, 160) ?? CHECK_IN_GAME,
         summary: clippedPlain(trait.shortDescription ?? trait.description),
       }),
     ),
@@ -489,6 +537,8 @@ async function searchStarshipTraits(
         id: trait.id,
         name: trait.name,
         type: trait.type,
+        source: clippedPlain(trait.obtained, 160),
+        obtain: clippedPlain(trait.obtained, 160) ?? CHECK_IN_GAME,
         summary: clippedPlain(trait.short ?? trait.basic),
       }),
     ),
