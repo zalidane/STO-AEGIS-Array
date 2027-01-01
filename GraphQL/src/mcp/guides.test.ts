@@ -16,6 +16,8 @@ describe("build guides", () => {
     assert.match(radiation?.body ?? "", /verify/);
     assert.match(radiation?.body ?? "", /open question/);
     assert.match(radiation?.body ?? "", /https:\/\//);
+    assert.match(radiation?.body ?? "", /in-game testing by the site owner, Dec 31 2026/);
+    assert.match(radiation?.body ?? "", /Structural Integrity Collapse` is Physical/);
     assert.equal(getBuildGuide("mechanics")?.id, "damage-mechanics");
     assert.equal(getBuildGuide("torpedo")?.id, "torpedoes");
     const mechanics = getBuildGuide("damage-mechanics");

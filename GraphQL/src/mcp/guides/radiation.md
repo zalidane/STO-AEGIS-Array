@@ -150,7 +150,7 @@ Prefer sources whose catalog or cited text actually says Radiation.
 
 Secondary deflectors:
 
-- `Deteriorating Secondary Deflector` deals radiation to affected targets. STOBetter treats it as central to budget science builds. Listed triggers include `Charged Particle Burst`, `Destabilizing Resonance Beam`, `Tachyon Beam`, and `Tyken's Rift`. The triggering ability can be a different element. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); AEGIS catalog, 2026-11-22)
+- `Deteriorating Secondary Deflector` deals radiation to affected targets. STOBetter treats it as central to budget science builds. Listed triggers include `Charged Particle Burst`, `Destabilizing Resonance Beam`, `Tachyon Beam`, and `Tyken's Rift`. The triggering ability can be a different element. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); AEGIS catalog, 2026-11-22) In-game testing by the site owner, Dec 31 2026, logged the Deteriorating Secondary Deflector proc as Radiation. It triggered about 0.2 seconds after Science debuff abilities such as `Charged Particle Burst` and `Destabilizing Resonance Beam`.
 - `Inhibiting Secondary Deflector` also deals radiation in catalog text. `Ionic Turbulence` triggers Inhibiting rather than Deteriorating. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); AEGIS catalog, 2026-11-22)
 
 Bridge officer radiation, from catalog tray text and STOBetter:
@@ -160,12 +160,12 @@ Bridge officer radiation, from catalog tray text and STOBetter:
 - `Destabilize Warp Core`: catalog short text `Radiation DoT`.
 - `Kemocite-Laced Weaponry`: catalog short text says extra radiation damage on weapons. The wiki classifies weapon radiation procs as non-exotic. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
 
-`Structural Integrity Collapse`: STOBetter's repository labels it Radiation. The wiki and AEGIS tray text label it Physical. Prefer Physical until a current tooltip is checked. **verify:** open question 6. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [w_sic, last revision 2018-08-25](https://sto.fandom.com/wiki/Ability:_Structural_Integrity_Collapse); AEGIS `TraySkill.json`, 2026-11-22)
+`Structural Integrity Collapse` is Physical. The wiki and AEGIS tray text already said Physical. In-game testing by the site owner, Dec 31 2026, confirmed Physical on the tooltip and in the combat log. STOBetter's repository label of Radiation is the conflicting older source. ([w_sic, last revision 2018-08-25](https://sto.fandom.com/wiki/Ability:_Structural_Integrity_Collapse); AEGIS `TraySkill.json`, 2026-11-22; [exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
 
 Weapons:
 
 - No standard beam, cannon, or turret in the checked AEGIS catalog deals Radiation as its main hit. Thoron-Infused, Bio-Molecular, Withering, and Diffusive Tetryon weapons keep another main type and add a radiation effect. **verify:** open question 8, because the sources do not prove that no such weapon exists. (AEGIS catalog, 2026-11-22; [w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
-- Experimental weapons are different. `Focused Particle Cannon` deals radiation as its main damage and scales with EPG and Auxiliary Power. `Alliance Hypercannon` shows radiation on its catalog damage line, but the wiki lists it among non-exotic radiation sources. ([w_focused, last revision 2024-07-05](https://sto.fandom.com/wiki/Focused_Particle_Cannon); [w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage); AEGIS catalog, 2026-11-22)
+- Experimental weapons are different. `Focused Particle Cannon` deals radiation as its main damage and scales with EPG and Auxiliary Power. In-game testing by the site owner, Dec 31 2026, confirmed that main damage is Radiation and that it scales with EPG and Aux. `Alliance Hypercannon` shows radiation on its catalog damage line, but the wiki lists it among non-exotic radiation sources. ([w_focused, last revision 2024-07-05](https://sto.fandom.com/wiki/Focused_Particle_Cannon); [w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage); AEGIS catalog, 2026-11-22)
 - Radiation torpedoes are covered in the torpedoes guide. Their radiation effects are treated as non-exotic. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
 
 ## Console scaling
@@ -174,9 +174,9 @@ Apply EPG or exotic bonuses only to an effect that accepts them.
 
 - `Console - Universal - Radiation Bombardment Matrix`: radiation cone pulses, plus a resistance debuff. Passive `+15%` exotic damage. STOBetter says the pulses scale with EPG, `+Exotic`, and `+Bonus Exotic`, and not with Auxiliary Power. The published pulse formula uses `0.5 × EPG`, which does not match the usual `0.005 × EPG` rule. Do not plug that coefficient into a calculator. **verify:** open question 4. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
 - `Console - Universal - Delphic Tear Generator`: repeated radiation cone pulses. STOBetter says standard Cat1 and Cat2 scaling, including EPG and Auxiliary Power. Passive listing conflicts: the repository says turn rate and shields; the October 2025 mechanics notes and the local catalog say `+20% Bonus Exotic Damage` and `+5% Critical Severity`. Prefer the later catalog and mechanics listing, and still **verify:** open question 5. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt); AEGIS catalog, 2026-11-22)
-- `Console - Universal - Genesis Seed`: radiation effect, then a kinetic explosion. Passive `+28.5% Radiation Damage` is Cat1 and helps other radiation, including the secondary deflector. STOBetter says the active scales with EPG as a separate multiplier and does **not** scale with `+Exotic`, `+Bonus Exotic`, or Auxiliary Power. Published equations use `EPG × 0.05`, which conflicts with the usual 0.5% rule. **verify:** open question 4. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [re13, 2022-02-01](https://www.reddit.com/r/stobuilds/comments/sifud4/revisiting_exotics_13_blooming_planets_yeeting/))
-- `Console - Universal - Destabilized Dimensional Rip`: wiki places it under exotic radiation. No tested formula was in the notes. **verify:** open question 1. ([w_ddr, last revision 2022-12-21](https://sto.fandom.com/wiki/Console_-_Universal_-_Destabilized_Dimensional_Rip))
-- `Console - Universal - Reactive Radiometric Shielding`: pulses radiation based on resisted energy damage, with a listed cap. Wiki lists no modifying skills. Passive `+Radiation` still helps other radiation. **verify:** open question 2. ([w_rrsa, last revision 2022-08-22](https://sto.fandom.com/wiki/Ability:_Reactive_Radiometric_Shielding))
+- `Console - Universal - Genesis Seed`: radiation effect, then a kinetic explosion. Passive `+28.5% Radiation Damage` is Cat1 and helps other radiation, including the secondary deflector. STOBetter says the active scales with EPG as a separate multiplier and does **not** scale with `+Exotic`, `+Bonus Exotic`, or Auxiliary Power. Published equations use `EPG × 0.05`, which conflicts with the usual 0.5% rule. **verify:** open question 4. In-game testing by the site owner, Dec 31 2026, found Genesis Seed damage does not scale with Control Expertise, while its repel and disable do. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [re13, 2022-02-01](https://www.reddit.com/r/stobuilds/comments/sifud4/revisiting_exotics_13_blooming_planets_yeeting/))
+- `Console - Universal - Destabilized Dimensional Rip`: wiki places it under exotic radiation. In-game testing by the site owner, Dec 31 2026, found the forward hit does not scale with EPG, and the expand hit does. Other scaling for that click is still open. **verify:** open question 1. ([w_ddr, last revision 2022-12-21](https://sto.fandom.com/wiki/Console_-_Universal_-_Destabilized_Dimensional_Rip))
+- `Console - Universal - Reactive Radiometric Shielding`: in-game testing by the site owner, Dec 31 2026, found it reflects exactly twice the resisted energy damage as Radiation. The wiki lists a cap and no modifying skills. Passive `+Radiation` still helps other radiation. ([w_rrsa, last revision 2022-08-22](https://sto.fandom.com/wiki/Ability:_Reactive_Radiometric_Shielding))
 - Other radiation actives that STOBetter lists with EPG scaling: `Console - Universal - Entangled Quantum Bombardment`, `Console - Universal - Neutronic Eddy Generator`, `Console - Universal - Tholian Crystaline Interlacer`, and `Console - Universal - Directed Dilithium Resonance Destabilizer`. Directed Dilithium shares the `EPG × 0.05` coefficient conflict. **verify:** open question 4. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
 - `Console - Universal - Temporal Vortex Probe` is listed as radiation by STOBetter. Scaling was not separately tested in the notes. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics))
 - `Console - Tactical - Fek'ihri Torment Engine Mk XII` and `Console - Tactical - Counter-Command Multi-Conduit Energy Relay`: wiki says they increase both exotic and non-exotic radiation. **verify:** open question 19 for which current `+Radiation` bonuses distinguish the two. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
@@ -199,14 +199,14 @@ Temporal is the preferred exotic specialization. Recommend a Temporal, Intel, Pi
 
 Intel's `Ionic Turbulence` is a resistance debuff, not radiation damage. `Very Cold In Space` is a science control power in the tray catalog. Miracle Worker's main exotic value is often the extra console slot, and `Destabilize Warp Core` is a radiation option. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
 
-Sensor Analysis is an innate toggle on many science hulls. `get_ship` returns `abilities`. Recommend Sensor Analysis only when that text includes it. The wiki's older hull-only description is outdated; the Reddit categories wiki says it now acts as a Cat2 bonus to outgoing damage. **verify:** open question 17 for whether that Cat2 bonus still covers exotic radiation. ([w_sensor1, last revision 2021-12-11](https://sto.fandom.com/wiki/Ability:_Sensor_Analysis); [cats, legacy wiki, notes through 2020](https://www.reddit.com/r/stobuilds/wiki/math/damage_categories/))
+Sensor Analysis is an innate toggle on many science hulls. `get_ship` returns `abilities`. Recommend Sensor Analysis only when that text includes it. In-game testing by the site owner, Dec 31 2026, on the Rallus: Sensor Analysis gives `+6%` Bonus Damage per stack, 6 stacks max, about `+36%`, plus bonus power drain, and halves the target's incoming heals at 6 stacks. It is not damage-type specific. On Science Destroyers it works only in Science mode. It logs no combat-log event. The Deteriorating Secondary Deflector's `[SA +Dmg]` is reported to add `+20%` to that buff, about `43%` at 6 stacks. **verify:** that `[SA +Dmg]` figure is unverified. Science Destroyer Tactical mode disables the secondary deflector and Sensor Analysis. ([w_sensor1, last revision 2021-12-11](https://sto.fandom.com/wiki/Ability:_Sensor_Analysis))
 
 ## Stat priorities
 
 1. Exotic Particle Generator, for exotic radiation only.
 2. `+Radiation Damage`, Cat1, for radiation that accepts that bonus.
 3. `+Exotic` and `+Bonus Exotic`, only when the effect scales with exotic damage. Genesis Seed's active is a counterexample.
-4. Control Expertise, to group enemies and strengthen control. It is not a general radiation-damage multiplier in the formulas reviewed. Take enough to control, then prefer EPG-heavy science modifiers. **verify:** open questions 10 and 11 for any later rework or radius cap. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt); [ctrlwiki, undated](https://sto.fandom.com/wiki/Skill:_Starship_Control_Expertise); [exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
+4. Control Expertise, to group enemies and strengthen control. It is not a general radiation-damage multiplier in the formulas reviewed. In-game testing by the site owner, Dec 31 2026, found Control Expertise scales slows, banish durations, and repel. Take enough to control, then prefer EPG-heavy science modifiers. **verify:** open questions 10 and 11 for any later rework or radius cap. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt); [ctrlwiki, undated](https://sto.fandom.com/wiki/Skill:_Starship_Control_Expertise); [exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
 5. Drain Expertise, for drains and some shield effects. For `Tyken's Rift`, Drain Expertise affects the power drain and EPG affects the kinetic damage over time. ([w_tyken, last revision 2020-12-26](https://sto.fandom.com/wiki/Ability:_Tyken%27s_Rift); [exotic-basics, December 2025](https://www.stobetter.com/new-f2p/exotic-basics))
 6. General critical chance and severity, for exotic damage that can crit. Weapon-only crit bonuses do not apply to exotics. `Particle Manipulator` grants exotic crit from EPG. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt))
 
@@ -255,18 +255,18 @@ Tray skills are not yet a `search_catalog` kind. Use the exact names in this gui
 
 Keep this guide draft until these are resolved. Combat-log checks should change one stat at a time. ([academy, September 2026](http://stoacademy.com/guides/build-planner-dps))
 
-1. Destabilized Dimensional Rip click scaling.
-2. Reactive Radiometric Shielding pulse scaling.
+1. Destabilized Dimensional Rip: EPG scaling of the forward and expand hits is now tested. Other click scaling, such as `+Exotic`, `+Radiation`, Auxiliary Power, and crits, is still open.
+2. Reactive Radiometric Shielding reflects exactly twice resisted energy damage as Radiation. Whether any damage bonus other than that 2x rule applies is still open.
 3. Radiant Detonation Matrix: current radiation and EPG behavior.
 4. Genesis Seed, Directed Dilithium, and Radiation Bombardment Matrix EPG coefficients and units.
 5. Current Delphic Tear Generator passive.
-6. Structural Integrity Collapse damage type.
+6. Structural Integrity Collapse is Physical in the Dec 31 2026 tooltip and combat log.
 7. Aceton Beam preload units.
 8. Any beam or cannon whose main hit is Radiation.
 9. Whether radiation-proc torpedoes scale with EPG, and whether they compete with Gravimetric and Particle Emission Plasma.
 10. Control Expertise rework, if any.
 11. Control Expertise ceiling for Gravity Well radius.
-17. Sensor Analysis as Cat2 on exotic radiation today.
+17. Sensor Analysis is not damage-type specific in the Dec 31 2026 test. The Deteriorating Secondary Deflector `[SA +Dmg]` `+20%` figure is still unverified.
 19. Which `+Radiation` bonuses distinguish exotic from non-exotic radiation.
 
 ## Sources
@@ -293,3 +293,4 @@ Accessed 2026-12-31 unless a revision date is given.
 - [mb20](https://www.reddit.com/r/stobuilds/comments/1x236xn/mathbusters_29_console_cooldowns_and_clicky/) — 2026-10-09
 - [academy](http://stoacademy.com/guides/build-planner-dps) — published 2026-09-08, updated 2026-09-28
 - AEGIS Extractor JSON, local commit dated 2026-11-22
+- In-game testing by the site owner, Dec 31 2026: Rallus tooltips and combat logs
