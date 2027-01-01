@@ -152,8 +152,37 @@ describe("canonical collection comparison", () => {
     expect(local.loadouts.length).toBe(server.loadouts.length);
     expect(collectionsEquivalent(local, server)).toBe(false);
     expect(describeCollectionDifferences(local, server).join(" ")).toMatch(
-      /Bea: the collected items or bind choices differ/,
+      /Bea: the collected items differ/,
     );
+  });
+
+  it("treats a stamped wiki catalog key as the same collected item", () => {
+    const local = sampleCollection();
+    const unstamped = hydrateCollectionState({
+      ...JSON.parse(JSON.stringify(local)),
+      entries: local.entries.map((entry) => {
+        const { catalogKey: _catalogKey, ...rest } = entry;
+        return rest;
+      }),
+    });
+    expect(local.entries.length).toBe(unstamped.entries.length);
+    expect(collectionsEquivalent(local, unstamped)).toBe(true);
+    expect(describeCollectionDifferences(local, unstamped)).toEqual([]);
+  });
+
+  it("still reports a bind-choice change when the collected totals match", () => {
+    const local = sampleCollection();
+    const server = hydrateCollectionState({
+      ...JSON.parse(JSON.stringify(local)),
+      entries: local.entries.map((entry) =>
+        entry.id === "e1" ? { ...entry, bind: "account" } : entry,
+      ),
+    });
+    expect(local.entries.length).toBe(server.entries.length);
+    expect(collectionsEquivalent(local, server)).toBe(false);
+    expect(describeCollectionDifferences(local, server)).toEqual([
+      "Ada: the bind choices differ.",
+    ]);
   });
 
   it("reports per-captain collected counts and changed builds", () => {
