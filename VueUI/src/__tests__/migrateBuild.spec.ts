@@ -1,0 +1,277 @@
+import { describe, expect, it } from "vitest";
+import {
+  defaultMigratedBuildName,
+  migrateBuild,
+  migrateHullSlots,
+  type MigrateShip,
+} from "@/logic/loadout/migrateBuild";
+import type { BoffPowerSource } from "@/logic/loadout/boffPowers";
+import type { CollectionLoadout, LoadoutItem } from "@/logic/loadout/types";
+
+const STAMP = "2026-12-31T00:00:00.000Z";
+
+const rallus: MigrateShip = {
+  id: 634,
+  name: "Rallus Temporal Dyson Science Destroyer",
+  faction: "Romulan Republic,United Federation of Planets,Klingon Empire,Dominion",
+  tier: 6,
+  foreWeapons: 4,
+  aftWeapons: 3,
+  tacticalSlots: 3,
+  engineeringSlots: 3,
+  scienceSlots: 5,
+  devices: 3,
+  experimental: true,
+  secondaryDeflector: true,
+  hangars: 0,
+  boffs:
+    "Lieutenant Commander Tactical,Lieutenant Engineering,Commander Science-Temporal Operative,Lieutenant Commander Universal-Intelligence,Ensign Universal",
+};
+
+const tarellian: MigrateShip = {
+  id: 9001,
+  name: "Tarellian Miracle Worker Heavy Cruiser",
+  faction: "United Federation of Planets",
+  tier: 6,
+  foreWeapons: 4,
+  aftWeapons: 4,
+  tacticalSlots: 2,
+  engineeringSlots: 5,
+  scienceSlots: 4,
+  devices: 4,
+  experimental: false,
+  secondaryDeflector: false,
+  hangars: 0,
+  boffs:
+    "Commander Engineering-Miracle Worker,Lieutenant Commander Tactical-Intelligence,Lieutenant Commander Universal,Lieutenant Universal,Ensign Universal",
+};
+
+const smallShip: MigrateShip = {
+  id: 12,
+  name: "Small Escort",
+  faction: "United Federation of Planets",
+  tier: 6,
+  foreWeapons: 3,
+  aftWeapons: 1,
+  tacticalSlots: 2,
+  engineeringSlots: 1,
+  scienceSlots: 1,
+  devices: 2,
+  experimental: false,
+  secondaryDeflector: false,
+  hangars: 0,
+  boffs: "Lieutenant Tactical,Ensign Engineering",
+};
+
+function item(
+  id: number,
+  name: string,
+  type: string,
+  extra: Partial<LoadoutItem> = {},
+): LoadoutItem {
+  return { id, name, type, catalogKind: "item", ...extra };
+}
+
+function trait(id: number, name: string): LoadoutItem {
+  return { id, name, type: "Starship Trait", catalogKind: "starshipTrait" };
+}
+
+function personal(id: number, name: string): LoadoutItem {
+  return { id, name, type: "Personal Space Trait", catalogKind: "trait" };
+}
+
+function power(
+  id: number,
+  name: string,
+  type: string,
+  ranks: Array<string | null>,
+): BoffPowerSource {
+  return { id, name, type, region: "Space", ranks };
+}
+
+const catalog: LoadoutItem[] = [
+  item(1, "Dual Beam Bank", "Ship Fore Weapon"),
+  item(2, "Beam Array", "Ship Weapon"),
+  item(3, "Omni Beam", "Ship Aft Weapon"),
+  item(4, "Deflector", "Ship Deflector Dish"),
+  item(5, "Secondary Deflector", "Ship Secondary Deflector"),
+  item(6, "Impulse", "Impulse Engine"),
+  item(7, "Warp Core", "Warp Engine"),
+  item(8, "Shields", "Ship Shields"),
+  item(9, "Experimental", "Experimental Weapon"),
+  item(10, "Device", "Ship Device"),
+  item(11, "Tac Console", "Ship Tactical Console"),
+  item(12, "Eng Console", "Ship Engineering Console"),
+  item(13, "Sci Console", "Ship Science Console"),
+  item(14, "Universal Console", "Universal Console"),
+  item(15, "Rallus Unique", "Universal Console", {
+    who: "Rallus Temporal Dyson Science Destroyer",
+    equiplimit: 1,
+  }),
+  trait(21, "Rallus Trait"),
+  trait(22, "Shared Trait"),
+  personal(31, "Beam Training"),
+  personal(32, "Precision"),
+];
+
+const traySkills: BoffPowerSource[] = [
+  power(101, "Tactical Team", "Tactical", ["Lieutenant", null, null, null, null]),
+  power(102, "Attack Pattern Beta", "Tactical", [null, "Lieutenant Commander", null, null, null]),
+  power(103, "Emergency Power to Shields", "Engineering", ["Ensign", null, null, null, null]),
+  power(104, "Directed Energy Modulation", "Engineering", [null, null, "Commander", null, null]),
+  power(105, "Hazard Emitters", "Science", ["Lieutenant", null, null, null, null]),
+  power(106, "Gravity Well", "Science", [null, null, "Commander", null, null, null]),
+  power(107, "Override Subsystem Safeties", "Intelligence", ["Ensign", null, null, null, null]),
+  power(108, " Heisenberg Amplifier", "Intelligence", [null, "Lieutenant Commander", null, null, null]),
+];
+
+function loadout(slots: CollectionLoadout["slots"], extra: Partial<CollectionLoadout> = {}): CollectionLoadout {
+  return {
+    id: "src",
+    characterId: "c1",
+    shipId: rallus.id,
+    shipKey: rallus.name,
+    name: "Rallus Tank",
+    createdAt: STAMP,
+    updatedAt: STAMP,
+    slots,
+    ...extra,
+  };
+}
+
+function fill(slotId: string, itemId: number, catalogKind: CollectionLoadout["slots"][number]["catalogKind"] = "item") {
+  return { slotId, itemId, catalogKind };
+}
+
+describe("migrateBuild", () => {
+  it("names the new build from the source and target ship", () => {
+    expect(defaultMigratedBuildName("Rallus Tank", tarellian.name)).toBe(
+      "Rallus Tank → Tarellian Miracle Worker Heavy Cruiser",
+    );
+  });
+
+  it("maps a Rallus build onto the Tarellian console and BOff layout", () => {
+    const source = loadout(
+      [
+        fill("foreWeapon-0", 1),
+        fill("foreWeapon-1", 2),
+        fill("aftWeapon-0", 2),
+        fill("aftWeapon-1", 3),
+        fill("deflector", 4),
+        fill("secondaryDeflector", 5),
+        fill("impulse", 6),
+        fill("core", 7),
+        fill("shields", 8),
+        fill("experimental", 9),
+        fill("device-0", 10),
+        fill("tacticalConsole-0", 11),
+        fill("tacticalConsole-1", 11),
+        fill("tacticalConsole-2", 11),
+        fill("engineeringConsole-0", 12),
+        fill("scienceConsole-0", 13),
+        fill("universalConsole-0", 14),
+        fill("universalConsole-1", 15),
+        fill("starshipTrait-0", 21, "starshipTrait"),
+        fill("captainStarship-0", 22, "starshipTrait"),
+        fill("personalSpace-0", 31, "trait"),
+        fill("boff-1-lieutenant", 101, "traySkill"),
+        fill("boff-0-commander", 106, "traySkill"),
+        fill("boff-2-ensign", 107, "traySkill"),
+      ],
+      { boffSeatCareers: { "3": "Science", "4": "Engineering" } },
+    );
+    const targetSlots = migrateHullSlots(tarellian);
+    expect(targetSlots.filter((slot) => slot.kind === "tacticalConsole")).toHaveLength(2);
+    expect(targetSlots.filter((slot) => slot.kind === "engineeringConsole")).toHaveLength(5);
+    expect(targetSlots.filter((slot) => slot.kind === "scienceConsole")).toHaveLength(4);
+    expect(targetSlots.filter((slot) => slot.kind === "universalConsole").length).toBeGreaterThan(0);
+
+    const result = migrateBuild({
+      source,
+      sourceShip: rallus,
+      targetShip: tarellian,
+      items: catalog,
+      traySkills,
+      sourceGrantKeys: new Set(["item:15", "starshipTrait:21"]),
+      ownedOtherwiseKeys: new Set(),
+    });
+
+    expect(result.name).toBe("Rallus Tank → Tarellian Miracle Worker Heavy Cruiser");
+    expect(result.slots.some((slot) => slot.itemId === 1 && slot.slotId.startsWith("foreWeapon"))).toBe(true);
+    expect(result.slots.some((slot) => slot.itemId === 5)).toBe(false);
+    expect(result.slots.some((slot) => slot.itemId === 9)).toBe(false);
+    expect(result.preview.didntFit.some((row) => row.name === "Secondary Deflector")).toBe(true);
+    expect(result.preview.didntFit.some((row) => row.name === "Experimental")).toBe(true);
+    expect(result.preview.didntFit.some((row) => row.name === "Rallus Unique")).toBe(true);
+    expect(result.preview.flagged.some((row) => row.name === "Rallus Unique")).toBe(true);
+    expect(result.preview.flagged.some((row) => row.name === "Rallus Trait")).toBe(true);
+    expect(result.slots.filter((slot) => slot.itemId === 11)).toHaveLength(3);
+    expect(
+      result.slots.filter(
+        (slot) => slot.itemId === 11 && slot.slotId.startsWith("tacticalConsole"),
+      ),
+    ).toHaveLength(2);
+    expect(result.slots.some((slot) => slot.itemId === 31)).toBe(true);
+    expect(result.slots.some((slot) => slot.itemId === 22)).toBe(true);
+    expect(result.boffSeatCareers?.["2"] === "Science" || result.preview.moved.some((row) => row.name === "Override Subsystem Safeties")).toBe(true);
+    expect(source.slots).toHaveLength(24);
+  });
+
+  it("maps every seated piece when the target is the same ship", () => {
+    const sourceSlots = migrateHullSlots(rallus);
+    const slots = [
+      fill("foreWeapon-0", 1),
+      fill("aftWeapon-0", 3),
+      fill("deflector", 4),
+      fill("secondaryDeflector", 5),
+      fill("core", 7),
+      fill("device-0", 10),
+      fill("scienceConsole-0", 13),
+      fill("universalConsole-0", 14),
+      fill("starshipTrait-0", 22, "starshipTrait"),
+      fill("personalSpace-0", 31, "trait"),
+      fill("boff-1-lieutenant", 101, "traySkill"),
+    ];
+    const result = migrateBuild({
+      source: loadout(slots),
+      sourceShip: rallus,
+      targetShip: rallus,
+      items: catalog,
+      traySkills,
+    });
+    expect(result.preview.didntFit).toEqual([]);
+    expect(result.slots.map((slot) => slot.itemId).sort((a, b) => a - b)).toEqual(
+      slots.map((slot) => slot.itemId).sort((a, b) => a - b),
+    );
+    expect(sourceSlots.length).toBeGreaterThan(0);
+  });
+
+  it("puts overflow gear on a smaller ship into Didn't fit", () => {
+    const source = loadout([
+      fill("foreWeapon-0", 1),
+      fill("foreWeapon-1", 1),
+      fill("foreWeapon-2", 2),
+      fill("foreWeapon-3", 2),
+      fill("aftWeapon-0", 3),
+      fill("aftWeapon-1", 2),
+      fill("aftWeapon-2", 2),
+      fill("tacticalConsole-0", 11),
+      fill("tacticalConsole-1", 11),
+      fill("tacticalConsole-2", 11),
+      fill("device-0", 10),
+      fill("device-1", 10),
+      fill("device-2", 10),
+      fill("boff-0-commander", 106, "traySkill"),
+    ]);
+    const result = migrateBuild({
+      source,
+      sourceShip: rallus,
+      targetShip: smallShip,
+      items: catalog,
+      traySkills,
+    });
+    expect(result.preview.didntFit.length).toBeGreaterThan(0);
+    expect(result.slots.filter((slot) => slot.slotId.startsWith("foreWeapon")).length).toBeLessThanOrEqual(3);
+    expect(result.preview.flagged.some((row) => row.name === "Gravity Well") || result.preview.didntFit.some((row) => row.name === "Gravity Well")).toBe(true);
+  });
+});

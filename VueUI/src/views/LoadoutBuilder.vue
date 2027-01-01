@@ -9,6 +9,7 @@ import CaptainTraitsPanel from "@/components/loadout/CaptainTraitsPanel.vue";
 import BoffStationsPanel from "@/components/loadout/BoffStationsPanel.vue";
 import ShareBuildDialog from "@/components/loadout/ShareBuildDialog.vue";
 import ExportBuildDialog from "@/components/loadout/ExportBuildDialog.vue";
+import MigrateBuildDialog from "@/components/loadout/MigrateBuildDialog.vue";
 import SlotSuffixModifiers from "@/components/loadout/SlotSuffixModifiers.vue";
 import CombatLogPanel from "@/components/loadout/CombatLogPanel.vue";
 import { useCollectionStore } from "@/stores/collection";
@@ -122,6 +123,7 @@ const pendingUniqueSeatId = ref<string | null>(null);
 const onlyCollected = ref(true);
 const shareOpen = ref(false);
 const exportOpen = ref(false);
+const migrateOpen = ref(false);
 const deleteTarget = ref<{ id: string; name: string } | null>(null);
 /** Ship+captain key whose empty loadout list must not be refilled automatically. */
 const suppressCreateKey = ref<string | null>(null);
@@ -688,6 +690,14 @@ function createAnother() {
   }
 }
 
+function onMigrated(payload: { shipId: number; loadoutId: string }) {
+  void router.push({
+    name: "ship-loadout",
+    params: { id: String(payload.shipId) },
+    query: { loadout: payload.loadoutId },
+  });
+}
+
 function renameActive() {
   const loadout = activeLoadout.value;
   const name = draftName.value.trim();
@@ -788,6 +798,14 @@ watch(activeLoadout, (loadout) => {
             </v-btn>
             <v-btn variant="text" color="primary" @click="exportOpen = true">
               Export
+            </v-btn>
+            <v-btn
+              variant="text"
+              color="primary"
+              data-testid="migrate-build"
+              @click="migrateOpen = true"
+            >
+              Migrate build
             </v-btn>
             <v-btn variant="text" color="error" @click="askDelete">
               Delete
@@ -1311,6 +1329,11 @@ watch(activeLoadout, (loadout) => {
       <ExportBuildDialog
         v-model:open="exportOpen"
         :markdown="redditMarkdown"
+      />
+      <MigrateBuildDialog
+        v-model:open="migrateOpen"
+        :loadout="activeLoadout"
+        @saved="onMigrated"
       />
   </v-container>
 </template>

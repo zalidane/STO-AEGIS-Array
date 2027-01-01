@@ -36,6 +36,7 @@ import {
   clearCombatParse,
   createLoadout,
   deleteLoadout,
+  saveMigratedLoadout,
   equipLoadoutSlot,
   loadoutsForCharacter,
   renameLoadout,
@@ -55,7 +56,11 @@ import {
   type ShareShipRef,
 } from "@/logic/share/copyToCaptain";
 import type { ShareCatalogItem, SharePayload } from "@/logic/share/payload";
-import type { LoadoutEquipContext } from "@/logic/loadout/types";
+import type {
+  CollectionLoadout,
+  LoadoutEquipContext,
+  LoadoutSlotFill,
+} from "@/logic/loadout/types";
 import type { LoadoutBoardPrefs } from "@/logic/loadout/boardPrefs";
 import {
   applyCaptainTraitLoadout,
@@ -291,6 +296,22 @@ export const useCollectionStore = defineStore("collection", () => {
     return state.value.loadouts[state.value.loadouts.length - 1] ?? null;
   }
 
+  function addMigratedLoadout(input: {
+    characterId: string;
+    shipId: number;
+    shipKey?: string;
+    name: string;
+    slots: LoadoutSlotFill[];
+    boffSeatCareers?: CollectionLoadout["boffSeatCareers"];
+    boardPrefs?: LoadoutBoardPrefs;
+  }) {
+    const before = state.value.loadouts.length;
+    state.value = saveMigratedLoadout(state.value, input);
+    if (state.value.loadouts.length === before) return null;
+    persist();
+    return state.value.loadouts[state.value.loadouts.length - 1] ?? null;
+  }
+
   function updateLoadoutName(loadoutId: string, name: string) {
     state.value = renameLoadout(state.value, loadoutId, name);
     persist();
@@ -450,6 +471,7 @@ export const useCollectionStore = defineStore("collection", () => {
     applyLegacyRemap,
     removeEntries,
     addLoadout,
+    addMigratedLoadout,
     updateLoadoutName,
     removeLoadout,
     equipSlot,
