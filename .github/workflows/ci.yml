@@ -72,5 +72,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run db:generate
       - run: npm run type-check:extractor
       - run: npm run test:extractor
