@@ -3,14 +3,18 @@ import {
   type LoadoutBoardPrefs,
 } from "@/logic/loadout/boardPrefs";
 import {
+  BOFF_RANK_ABBREV,
   buildBoffStations,
   isPlayableCareer,
   parseBoffStationSlotId,
   powerFitsBoffSlot,
+  powerProfessionAllowed,
+  type BoffOfficerRank,
   type BoffPlayableCareer,
   type BoffPowerSource,
   type BoffSeatCareerMap,
   type BoffStation,
+  type BoffStationSlot,
 } from "@/logic/loadout/boffPowers";
 import {
   buildCaptainTraitSlots,
@@ -443,7 +447,7 @@ function mapCaptainTraits(input: {
     const target = slots.find((slot) => slot.id === fill.slotId);
     const item = itemForFill(fill, input.itemsByKey);
     if (target && item) {
-      input.nextFills.push({ ...fill });
+      input.nextFills.push(copySlotFill(fill, fill.slotId));
       input.preview.moved.push({
         section: captainTraitSection(target),
         name: item.name,
@@ -469,127 +473,229 @@ function mapBoffAbilities(input: {
   );
   const targetStations = buildBoffStations(input.targetShip.boffs, undefined);
   const careers: BoffSeatCareerMap = {};
-  const used = new Set<number>();
   const powers = new Map(input.traySkills.map((power) => [power.id, power]));
-  const sourceSeats = [...sourceStations].sort(
-    (left, right) =>
-      boffRankIndex(left.seat.rank) - boffRankIndex(right.seat.rank),
-  );
+  const occupied = new Map<string, string>();
+  const fills = input.source.slots
+    .filter((fill) => parseBoffStationSlotId(fill.slotId))
+    .sort((left, right) => compareAbilityPlacement(left, right, powers));
 
-  for (const source of sourceSeats) {
-    const career = stationCareer(source, input.source, powers);
-    const target = bestTargetStation(source, career, targetStations, used);
-    const fills = input.source.slots.filter((fill) => {
-      const parsed = parseBoffStationSlotId(fill.slotId);
-      return parsed?.stationIndex === source.index;
-    });
-    if (!target) {
-      for (const fill of fills) {
-        markDidntFit(fill, itemMapFromPowers(powers), input.preview, "Bridge officers");
-      }
-      continue;
-    }
-    used.add(target.index);
-    if (target.needsCareerChoice && career) {
-      careers[String(target.index)] = career;
-      target.careerChoice = career;
-    }
-    for (const fill of fills) {
-      const parsed = parseBoffStationSlotId(fill.slotId);
-      const power = powers.get(fill.itemId);
-      const targetSlot = parsed
-        ? target.slots.find((slot) => slot.rank === parsed.rank)
-        : undefined;
-      if (
-        power &&
-        targetSlot &&
-        powerFitsBoffSlot(power, targetSlot, target, fill.abilityRank)
-      ) {
-        input.nextFills.push({ ...fill, slotId: targetSlot.id });
-        input.preview.moved.push({
-          section: "Bridge officers",
-          name: power.name,
-          detail: `${target.raw} · ${targetSlot.rankLabel}`,
-        });
-        continue;
-      }
-      const reason = !targetSlot
-        ? "Target seat rank is too low"
-        : "No compatible target seat";
+  for (const fill of fills) {
+    const parsed = parseBoffStationSlotId(fill.slotId);
+    const power = powers.get(fill.itemId);
+    const rank = parsed?.rank ?? null;
+    const sourceStation = parsed
+      ? sourceStations.find((station) => station.index === parsed.stationIndex)
+      : undefined;
+    const name = power?.name ?? fill.catalogKey?.name ?? `Ability ${fill.itemId}`;
+    if (!power || !rank) {
       input.preview.flagged.push({
         section: "Bridge officers",
-        name: power?.name ?? fill.catalogKey?.name ?? `Ability ${fill.itemId}`,
-        detail: reason,
+        name,
+        detail: "Ability rank or catalog row is missing",
       });
+      continue;
     }
+    const pick = bestAbilitySlot(
+      power,
+      rank,
+      fill.abilityRank,
+      targetStations,
+      occupied,
+      sourceStation,
+    );
+    if (!pick) {
+      input.preview.flagged.push({
+        section: "Bridge officers",
+        name,
+        detail: abilityFlagReason(
+          power,
+          rank,
+          targetStations,
+          occupied,
+          sourceStation,
+        ),
+      });
+      continue;
+    }
+    if (pick.station.needsCareerChoice && isPlayableCareer(power.type)) {
+      careers[String(pick.station.index)] = power.type;
+      pick.station.careerChoice = power.type;
+    }
+    occupied.set(pick.slot.id, name);
+    input.nextFills.push(copySlotFill(fill, pick.slot.id));
+    input.preview.moved.push({
+      section: "Bridge officers",
+      name,
+      detail: `${pick.station.raw} · ${pick.slot.rankLabel}`,
+    });
   }
 
   return Object.keys(careers).length > 0 ? careers : undefined;
 }
 
-function bestTargetStation(
-  source: BoffStation,
-  career: BoffPlayableCareer | null,
-  targets: BoffStation[],
-  used: Set<number>,
-): BoffStation | null {
-  const candidates = targets.filter((target) => {
-    if (used.has(target.index)) return false;
-    return stationAccepts(target, career, source.seat.specialization);
-  });
-  candidates.sort((left, right) => {
-    const leftScore = stationScore(source, left);
-    const rightScore = stationScore(source, right);
-    return leftScore - rightScore;
-  });
+/**
+ * Place specialization abilities before career abilities, and higher ranks
+ * first. A lower-rank ability may use the same rank socket on a higher seat.
+ * Career abilities prefer a matching career seat, then an open universal seat.
+ */
+function compareAbilityPlacement(
+  left: LoadoutSlotFill,
+  right: LoadoutSlotFill,
+  powers: Map<number, BoffPowerSource>,
+): number {
+  const leftPower = powers.get(left.itemId);
+  const rightPower = powers.get(right.itemId);
+  const leftSpec = leftPower && !isPlayableCareer(leftPower.type) ? 0 : 1;
+  const rightSpec = rightPower && !isPlayableCareer(rightPower.type) ? 0 : 1;
+  if (leftSpec !== rightSpec) return leftSpec - rightSpec;
+  const leftRank = parseBoffStationSlotId(left.slotId)?.rank;
+  const rightRank = parseBoffStationSlotId(right.slotId)?.rank;
+  const rankDelta =
+    boffRankIndex(leftRank ?? "") - boffRankIndex(rightRank ?? "");
+  if (rankDelta !== 0) return rankDelta;
+  return left.itemId - right.itemId;
+}
+
+function bestAbilitySlot(
+  power: BoffPowerSource,
+  rank: BoffOfficerRank,
+  abilityRank: number | undefined,
+  stations: BoffStation[],
+  occupied: Map<string, string>,
+  sourceStation: BoffStation | undefined,
+): { station: BoffStation; slot: BoffStationSlot } | null {
+  const candidates: Array<{ station: BoffStation; slot: BoffStationSlot; score: number }> = [];
+  for (const station of stations) {
+    if (!stationAcceptsPower(station, power)) continue;
+    if (!specializationSeatRankFits(power, station, sourceStation)) continue;
+    const slot = station.slots.find((row) => row.rank === rank);
+    if (!slot || occupied.has(slot.id)) continue;
+    if (!slotFitsPower(power, slot, station, abilityRank)) continue;
+    candidates.push({
+      station,
+      slot,
+      score: abilitySlotScore(station, power),
+    });
+  }
+  candidates.sort((left, right) => left.score - right.score || left.station.index - right.station.index);
   return candidates[0] ?? null;
 }
 
-function stationAccepts(
-  target: BoffStation,
-  career: BoffPlayableCareer | null,
-  sourceSpec: string | undefined,
+function stationAcceptsPower(station: BoffStation, power: BoffPowerSource): boolean {
+  if (powerProfessionAllowed(power.type, station)) return true;
+  return (
+    station.seat.career === "Universal" &&
+    station.careerChoice == null &&
+    isPlayableCareer(power.type)
+  );
+}
+
+function slotFitsPower(
+  power: BoffPowerSource,
+  slot: BoffStationSlot,
+  station: BoffStation,
+  abilityRank: number | undefined,
 ): boolean {
-  if (target.seat.career === "Universal") return true;
-  if (career && target.careerChoice === career) return true;
+  if (powerFitsBoffSlot(power, slot, station, abilityRank)) return true;
   if (
-    sourceSpec &&
-    target.seat.specialization &&
-    normalizeSpec(target.seat.specialization) === normalizeSpec(sourceSpec)
+    station.seat.career === "Universal" &&
+    station.careerChoice == null &&
+    isPlayableCareer(power.type)
   ) {
-    return true;
+    const previous = station.careerChoice;
+    station.careerChoice = power.type;
+    const fits = powerFitsBoffSlot(power, slot, station, abilityRank);
+    station.careerChoice = previous;
+    return fits;
   }
   return false;
 }
 
-function stationScore(source: BoffStation, target: BoffStation): number {
-  const rankDelta = Math.abs(
-    boffRankIndex(source.seat.rank) - boffRankIndex(target.seat.rank),
-  );
-  const specPenalty =
-    source.seat.specialization &&
-    target.seat.specialization &&
-    normalizeSpec(source.seat.specialization) ===
-      normalizeSpec(target.seat.specialization)
-      ? 0
-      : 1;
-  const universalPenalty = target.seat.career === "Universal" ? 1 : 0;
-  return rankDelta * 10 + specPenalty * 3 + universalPenalty;
+function abilitySlotScore(station: BoffStation, power: BoffPowerSource): number {
+  const spec = station.seat.specialization ? 0 : 2;
+  const career =
+    isPlayableCareer(power.type) && station.careerChoice === power.type ? 0 : 1;
+  const universal = station.seat.career === "Universal" ? 1 : 0;
+  const seatRank = boffRankIndex(station.seat.rank);
+  return spec * 10 + career * 4 + universal * 2 + seatRank;
 }
 
-function stationCareer(
+function specializationSeatRankFits(
+  power: BoffPowerSource,
   station: BoffStation,
-  source: CollectionLoadout,
-  powers: Map<number, BoffPowerSource>,
-): BoffPlayableCareer | null {
-  if (station.careerChoice) return station.careerChoice;
-  for (const fill of source.slots) {
-    const parsed = parseBoffStationSlotId(fill.slotId);
-    if (parsed?.stationIndex !== station.index) continue;
-    const power = powers.get(fill.itemId);
-    if (power && isPlayableCareer(power.type)) return power.type;
+  sourceStation: BoffStation | undefined,
+): boolean {
+  if (isPlayableCareer(power.type) || !sourceStation) return true;
+  return boffRankIndex(station.seat.rank) <= boffRankIndex(sourceStation.seat.rank);
+}
+
+function abilityFlagReason(
+  power: BoffPowerSource,
+  rank: BoffOfficerRank,
+  stations: BoffStation[],
+  occupied: Map<string, string>,
+  sourceStation: BoffStation | undefined,
+): string {
+  const rankLabel = BOFF_RANK_ABBREV[rank] ?? rank;
+  if (!isPlayableCareer(power.type)) {
+    return specializationFlagReason(power, stations, sourceStation);
   }
-  return null;
+  const compatible = stations.filter((station) => stationAcceptsPower(station, power));
+  if (compatible.length === 0) {
+    return `needs a ${power.type ?? "compatible"} seat; no target seat accepts that ability`;
+  }
+  const rankSlots = compatible.flatMap((station) =>
+    station.slots
+      .filter((slot) => slot.rank === rank)
+      .map((slot) => ({ station, slot })),
+  );
+  if (rankSlots.length === 0) {
+    const best = compatible
+      .map((station) => station.seat.rank)
+      .sort((left, right) => boffRankIndex(left) - boffRankIndex(right))[0];
+    return `needs ${rankLabel} rank; best compatible seat is ${best ?? "none"}`;
+  }
+  const taken = rankSlots.find((row) => occupied.has(row.slot.id));
+  if (taken) {
+    return `needs ${rankLabel} rank; ${taken.station.raw} ${rankLabel} slot used by ${occupied.get(taken.slot.id)}`;
+  }
+  return `needs ${rankLabel} rank on a compatible seat`;
+}
+
+function specializationFlagReason(
+  power: BoffPowerSource,
+  stations: BoffStation[],
+  sourceStation: BoffStation | undefined,
+): string {
+  const spec = specializationLabel(power.type);
+  const neededRank = seatRankLabel(sourceStation?.seat.rank);
+  const matching = stations.filter((station) => stationAcceptsPower(station, power));
+  if (matching.length === 0) {
+    return `${spec} ability needs a ${neededRank} ${spec} seat; target has no ${spec} seat`;
+  }
+  const best = [...matching].sort(
+    (left, right) => boffRankIndex(left.seat.rank) - boffRankIndex(right.seat.rank),
+  )[0];
+  return `${spec} ability needs a ${neededRank} ${spec} seat; target's ${spec} seat is ${seatRankLabel(best?.seat.rank)}`;
+}
+
+function specializationLabel(type: string | null | undefined): string {
+  const text = (type ?? "specialization").trim();
+  if (/^intel/i.test(text)) return "Intelligence";
+  if (/^temporal/i.test(text)) return "Temporal";
+  if (/^pilot/i.test(text)) return "Pilot";
+  if (/^command/i.test(text)) return "Command";
+  if (/miracle/i.test(text)) return "Miracle Worker";
+  return text;
+}
+
+function seatRankLabel(rank: string | undefined): string {
+  const text = (rank ?? "").trim().toLowerCase();
+  if (text === "commander") return "Commander";
+  if (text === "lieutenant commander") return "Lt Commander";
+  if (text === "lieutenant") return "Lieutenant";
+  if (text === "ensign") return "Ensign";
+  return rank?.trim() || "matching";
 }
 
 function flagSourceGrants(input: {
@@ -659,10 +765,38 @@ function fillsForKinds(
     .sort((left, right) => left.index - right.index)
     .map((slot) => slot.id);
   const byId = new Map(loadout.slots.map((fill) => [fill.slotId, fill]));
-  return ids.flatMap((id) => {
+  const ordered = ids.flatMap((id) => {
     const fill = byId.get(id);
     return fill ? [fill] : [];
   });
+  const seen = new Set(ordered.map((fill) => fill.slotId));
+  const extras = loadout.slots.filter(
+    (fill) => !seen.has(fill.slotId) && slotIdMatchesKinds(fill.slotId, kinds),
+  );
+  return [...ordered, ...extras];
+}
+
+function slotIdMatchesKinds(slotId: string, kinds: HullSlot["kind"][]): boolean {
+  return kinds.some(
+    (kind) => slotId === kind || slotId.startsWith(`${kind}-`),
+  );
+}
+
+/** Copy every stored per-slot field. Catalog lookup is only for placement. */
+export function copySlotFill(
+  fill: LoadoutSlotFill,
+  slotId: string,
+): LoadoutSlotFill {
+  return {
+    slotId,
+    itemId: fill.itemId,
+    ...(fill.catalogKind ? { catalogKind: fill.catalogKind } : {}),
+    ...(fill.catalogKey ? { catalogKey: { ...fill.catalogKey } } : {}),
+    ...(fill.quality ? { quality: fill.quality } : {}),
+    ...(fill.mark ? { mark: fill.mark } : {}),
+    ...(fill.modifiers?.length ? { modifiers: [...fill.modifiers] } : {}),
+    ...(fill.abilityRank != null ? { abilityRank: fill.abilityRank } : {}),
+  };
 }
 
 function slotsOfKind(slots: HullSlot[], kind: HullSlot["kind"]): HullSlot[] {
@@ -726,7 +860,7 @@ function seatFill(
   section: string,
   item: LoadoutItem,
 ) {
-  nextFills.push({ ...fill, slotId: slot.id });
+  nextFills.push(copySlotFill(fill, slot.id));
   preview.moved.push({
     section,
     name: item.name,
@@ -787,13 +921,6 @@ function captainTraitSection(slot: CaptainTraitSlot): string {
   if (slot.group === "spaceReputation") return "Reputation traits";
   if (slot.group === "activeSpaceReputation") return "Active reputation traits";
   return "Captain traits";
-}
-
-function normalizeSpec(value: string): string {
-  const text = value.trim().toLowerCase();
-  if (text === "intel") return "intelligence";
-  if (text === "temporal") return "temporal operative";
-  return text;
 }
 
 export function migrateHullSlots(ship: MigrateShip): HullSlot[] {

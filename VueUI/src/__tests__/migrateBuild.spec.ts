@@ -6,6 +6,9 @@ import {
   type MigrateShip,
 } from "@/logic/loadout/migrateBuild";
 import type { BoffPowerSource } from "@/logic/loadout/boffPowers";
+import { hydrateCollectionState } from "@/logic/collection/state";
+import { createEmptyCollectionState } from "@/logic/collection/types";
+import { saveMigratedLoadout } from "@/logic/loadout/state";
 import type { CollectionLoadout, LoadoutItem } from "@/logic/loadout/types";
 
 const STAMP = "2026-12-31T00:00:00.000Z";
@@ -244,6 +247,224 @@ describe("migrateBuild", () => {
       slots.map((slot) => slot.itemId).sort((a, b) => a - b),
     );
     expect(sourceSlots.length).toBeGreaterThan(0);
+  });
+
+  it("flags Override Subsystem Safeties when the target Intelligence seat is below the source seat rank", () => {
+    const sourceShip: MigrateShip = {
+      ...rallus,
+      boffs:
+        "Commander Universal-Intelligence,Lieutenant Commander Tactical,Lieutenant Engineering,Ensign Science",
+    };
+    const source = loadout(
+      [fill("boff-0-lieutenant", 107, "traySkill")],
+      { shipId: sourceShip.id },
+    );
+    const result = migrateBuild({
+      source,
+      sourceShip,
+      targetShip: tarellian,
+      items: catalog,
+      traySkills: [
+        ...traySkills,
+        power(107, "Override Subsystem Safeties", "Intelligence", [
+          "Ensign",
+          "Lieutenant",
+          "Lt. Commander",
+          null,
+          null,
+        ]),
+      ],
+    });
+    expect(result.slots.some((slot) => slot.itemId === 107)).toBe(false);
+    expect(result.preview.flagged).toContainEqual({
+      section: "Bridge officers",
+      name: "Override Subsystem Safeties",
+      detail:
+        "Intelligence ability needs a Commander Intelligence seat; target's Intelligence seat is Lt Commander",
+    });
+  });
+
+  it("places a Lieutenant Commander science ability on a free science seat before a lower-rank science ability", () => {
+    const source = loadout([
+      fill("boff-0-ltcmdr", 106, "traySkill"),
+      fill("boff-0-lieutenant", 109, "traySkill"),
+    ]);
+    const result = migrateBuild({
+      source,
+      sourceShip: {
+        ...rallus,
+        boffs: "Commander Science,Lieutenant Commander Science,Ensign Science",
+      },
+      targetShip: {
+        ...tarellian,
+        boffs: "Lieutenant Commander Universal,Lieutenant Universal,Ensign Universal",
+      },
+      items: catalog,
+      traySkills: [
+        power(106, "Gravity Well", "Science", [
+          "Lieutenant Commander",
+          "Commander",
+          "Commander",
+          null,
+          null,
+        ]),
+        power(109, "Destabilizing Resonance Beam", "Science", [
+          "Lieutenant",
+          "Lieutenant Commander",
+          "Commander",
+          null,
+          null,
+        ]),
+      ],
+    });
+    const gravityWell = result.slots.find((slot) => slot.itemId === 106);
+    expect(gravityWell?.slotId.endsWith("-ltcmdr")).toBe(true);
+    expect(result.preview.moved.some((row) => row.name === "Gravity Well")).toBe(true);
+  });
+
+  it("copies mark, quality, modifiers, and BOff ability ranks onto the migrated build", () => {
+    const source = loadout([
+      {
+        slotId: "foreWeapon-0",
+        itemId: 1,
+        catalogKind: "item",
+        quality: "Ultra Rare",
+        mark: "XV",
+        modifiers: ["CrtD", "Dmg"],
+      },
+      {
+        slotId: "tacticalConsole-0",
+        itemId: 11,
+        catalogKind: "item",
+        quality: "Epic",
+        mark: "XIV",
+        modifiers: ["CrtH"],
+      },
+      {
+        slotId: "deflector",
+        itemId: 4,
+        catalogKind: "item",
+        quality: "Very Rare",
+        mark: "XII",
+        modifiers: ["HullCap"],
+      },
+      {
+        slotId: "shields",
+        itemId: 8,
+        catalogKind: "item",
+        quality: "Rare",
+        mark: "XIII",
+      },
+      {
+        slotId: "impulse",
+        itemId: 6,
+        catalogKind: "item",
+        quality: "Ultra Rare",
+        mark: "XIV",
+        modifiers: ["Full"],
+      },
+      {
+        slotId: "core",
+        itemId: 7,
+        catalogKind: "item",
+        quality: "Epic",
+        mark: "XV",
+      },
+      {
+        slotId: "device-0",
+        itemId: 10,
+        catalogKind: "item",
+        quality: "Very Rare",
+        mark: "XII",
+      },
+      {
+        slotId: "boff-1-lieutenant",
+        itemId: 101,
+        catalogKind: "traySkill",
+        abilityRank: 1,
+      },
+    ]);
+    const result = migrateBuild({
+      source,
+      sourceShip: rallus,
+      targetShip: tarellian,
+      items: catalog,
+      traySkills: [
+        ...traySkills,
+        power(101, "Tactical Team", "Tactical", [
+          "Ensign",
+          "Lieutenant",
+          "Lieutenant Commander",
+          null,
+          null,
+        ]),
+      ],
+    });
+    const weapon = result.slots.find((slot) => slot.itemId === 1);
+    expect(weapon).toMatchObject({
+      quality: "Ultra Rare",
+      mark: "XV",
+      modifiers: ["CrtD", "Dmg"],
+    });
+    expect(result.slots.find((slot) => slot.itemId === 11)).toMatchObject({
+      quality: "Epic",
+      mark: "XIV",
+      modifiers: ["CrtH"],
+    });
+    expect(result.slots.find((slot) => slot.itemId === 4)).toMatchObject({
+      quality: "Very Rare",
+      mark: "XII",
+      modifiers: ["HullCap"],
+    });
+    expect(result.slots.find((slot) => slot.itemId === 8)).toMatchObject({
+      quality: "Rare",
+      mark: "XIII",
+    });
+    expect(result.slots.find((slot) => slot.itemId === 6)).toMatchObject({
+      quality: "Ultra Rare",
+      mark: "XIV",
+      modifiers: ["Full"],
+    });
+    expect(result.slots.find((slot) => slot.itemId === 7)).toMatchObject({
+      quality: "Epic",
+      mark: "XV",
+    });
+    expect(result.slots.find((slot) => slot.itemId === 10)).toMatchObject({
+      quality: "Very Rare",
+      mark: "XII",
+    });
+    expect(result.slots.find((slot) => slot.itemId === 101)?.abilityRank).toBe(1);
+
+    const saved = saveMigratedLoadout(
+      {
+        ...createEmptyCollectionState(),
+        activeCharacterId: "c1",
+        characters: [
+          {
+            id: "c1",
+            name: "Antonel",
+            createdAt: STAMP,
+            accountId: "a1",
+          },
+        ],
+      },
+      {
+        characterId: "c1",
+        shipId: result.shipId,
+        shipKey: result.shipKey,
+        name: result.name,
+        slots: result.slots,
+        boffSeatCareers: result.boffSeatCareers,
+      },
+    );
+    const hydrated = hydrateCollectionState(JSON.parse(JSON.stringify(saved)));
+    const stored = hydrated.loadouts[0];
+    expect(stored?.slots.find((slot) => slot.itemId === 1)).toMatchObject({
+      quality: "Ultra Rare",
+      mark: "XV",
+      modifiers: ["CrtD", "Dmg"],
+    });
+    expect(stored?.slots.find((slot) => slot.itemId === 101)?.abilityRank).toBe(1);
   });
 
   it("puts overflow gear on a smaller ship into Didn't fit", () => {

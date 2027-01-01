@@ -16,6 +16,8 @@ export function decideLoadoutPresence(input: {
   loadoutIds: readonly string[];
   selectedId: string | null;
   suppressCreate: boolean;
+  /** Route query id. Wins when that build is on this hull. */
+  preferredId?: string | null;
 }): LoadoutPresenceDecision {
   if (!input.hasShip || !input.hasCharacter) {
     return { action: "hold", selectedId: input.selectedId };
@@ -24,6 +26,11 @@ export function decideLoadoutPresence(input: {
     if (input.suppressCreate) return { action: "hold", selectedId: null };
     return { action: "create", selectedId: null };
   }
+  if (input.preferredId && input.loadoutIds.includes(input.preferredId)) {
+    return input.selectedId === input.preferredId
+      ? { action: "hold", selectedId: input.preferredId }
+      : { action: "select", selectedId: input.preferredId };
+  }
   if (
     input.selectedId == null ||
     !input.loadoutIds.includes(input.selectedId)
@@ -31,6 +38,18 @@ export function decideLoadoutPresence(input: {
     return { action: "select", selectedId: input.loadoutIds[0] ?? null };
   }
   return { action: "hold", selectedId: input.selectedId };
+}
+
+export function migratedBuildLocation(shipId: number, loadoutId: string): {
+  name: "ship-loadout";
+  params: { id: string };
+  query: { loadout: string };
+} {
+  return {
+    name: "ship-loadout",
+    params: { id: String(shipId) },
+    query: { loadout: loadoutId },
+  };
 }
 
 export function loadoutsAfterDeleteChoice(

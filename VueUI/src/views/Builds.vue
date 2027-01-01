@@ -13,6 +13,7 @@ import PublicBuildCard from "@/components/builds/PublicBuildCard.vue";
 import MigrateBuildDialog from "@/components/loadout/MigrateBuildDialog.vue";
 import { useCollectionStore } from "@/stores/collection";
 import { loadoutsForCharacter } from "@/logic/loadout/state";
+import { migratedBuildLocation } from "@/logic/loadout/ensureLoadout";
 import { listMyBuilds } from "@/logic/publicBuilds/myBuilds";
 import { formatPublicBuildDate } from "@/logic/publicBuilds/queryState";
 import {
@@ -77,11 +78,7 @@ function openMigrate(loadoutId: string) {
 }
 
 function onMigrated(payload: { shipId: number; loadoutId: string }) {
-  void router.push({
-    name: "ship-loadout",
-    params: { id: String(payload.shipId) },
-    query: { loadout: payload.loadoutId },
-  });
+  void router.push(migratedBuildLocation(payload.shipId, payload.loadoutId));
 }
 
 const ships = computed(() => shipsResult.value?.ships ?? []);
