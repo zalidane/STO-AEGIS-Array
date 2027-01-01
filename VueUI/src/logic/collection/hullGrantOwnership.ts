@@ -62,6 +62,7 @@ const indexByShips = new WeakMap<
   WeakMap<object, WeakMap<object, HullGrantIndex>>
 >();
 
+
 export function grantSourceLabel(names: readonly string[]): string {
   const unique = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
   if (unique.length === 0) return "";
@@ -133,16 +134,27 @@ export function hullGrantsVisibleToActive(
   return hullGrantsVisibleToCaptain(state, catalog, state.activeCharacterId);
 }
 
+const grantLookupCache = new WeakMap<
+  readonly DerivedHullGrant[],
+  Map<string, DerivedHullGrant>
+>();
+
 export function grantForCatalogId(
   grants: readonly DerivedHullGrant[],
   kind: CatalogKind,
   catalogId: number,
 ): DerivedHullGrant | null {
   if (kind !== "item" && kind !== "starshipTrait") return null;
-  return (
-    grants.find((grant) => grant.kind === kind && grant.catalogId === catalogId) ??
-    null
-  );
+  let lookup = grantLookupCache.get(grants);
+  if (!lookup) {
+    lookup = new Map();
+    for (const grant of grants) {
+      const key = `${grant.kind}:${grant.catalogId}`;
+      if (!lookup.has(key)) lookup.set(key, grant);
+    }
+    grantLookupCache.set(grants, lookup);
+  }
+  return lookup.get(`${kind}:${catalogId}`) ?? null;
 }
 
 export function shipsGrantingCatalogItem(
