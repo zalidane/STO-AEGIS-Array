@@ -22,6 +22,12 @@ export type CatalogHit = {
   rarity?: string | null;
   environment?: string | null;
   summary?: string | null;
+  who?: string | null;
+  cost?: string | null;
+  source?: string | null;
+  obtain?: string | null;
+  shipGranted?: boolean;
+  grantedByShips?: string[];
 };
 
 export type ItemDetails = {
@@ -30,8 +36,13 @@ export type ItemDetails = {
   type: string | null;
   rarity: string | null;
   bind: string | null;
+  boundWhen: string | null;
   who: string | null;
   equipLimit: number | null;
+  grantedByShips: string[];
+  source: string | null;
+  obtain: string;
+  shipGranted: boolean;
   stats: Array<{ heading: string | null; text: string }>;
   modifiers: Array<{ modifier: string; stats: string | null; type: string }>;
   sets: Array<{ id: number; name: string; required: number | null }>;
@@ -44,6 +55,7 @@ export type ShipDetails = {
   type: string | null;
   faction: string | null;
   tier: number | null;
+  cost: string | null;
   seats: Array<{ seat: string; specialization: string | null }>;
   specializations: string[];
   weapons: { fore: number; aft: number; cannons: boolean | null; experimental: boolean };

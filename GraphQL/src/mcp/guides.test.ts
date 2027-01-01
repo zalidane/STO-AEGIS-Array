@@ -20,6 +20,18 @@ describe("build guides", () => {
     assert.match(radiation?.body ?? "", /Structural Integrity Collapse` is Physical/);
     assert.match(radiation?.body ?? "", /run high Aux for the Rift/);
     assert.match(radiation?.body ?? "", /compare builds in the same mode/);
+    assert.match(radiation?.body ?? "", /## Gear tiers/);
+    assert.match(radiation?.body ?? "", /### New \/ free-to-play/);
+    assert.match(radiation?.body ?? "", /### Mid/);
+    assert.match(radiation?.body ?? "", /### Endgame/);
+    assert.match(radiation?.body ?? "", /### Whale \(optional\)/);
+    assert.match(radiation?.body ?? "", /Tiers are about substitutes, not a different build/);
+    assert.match(radiation?.body ?? "", /Low-gear players should still run high Aux/);
+    assert.match(radiation?.body ?? "", /check in-game/);
+    assert.match(radiation?.body ?? "", /Destabilizing Resonance Beam` and `Structural Integrity Collapse` are Physical/);
+    assert.match(radiation?.body ?? "", /## Shopping list/);
+    assert.match(radiation?.body ?? "", /Console - Universal - Delphic Tear Generator/);
+    assert.match(radiation?.body ?? "", /shipGranted: false/);
     assert.equal(radiation?.status, "draft");
     assert.equal(getBuildGuide("mechanics")?.id, "damage-mechanics");
     assert.equal(getBuildGuide("torpedo")?.id, "torpedoes");

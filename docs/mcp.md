@@ -10,7 +10,7 @@ Agents can call `list_builds` and `get_build` with the share. `check_build` can 
 
 Connect instructions for site users: `/docs/mcp`. Build-guide notes: `/docs/guides`.
 
-Agents should call `get_build_guide` when a request names a damage type or playstyle. `radiation` resolves to the draft radiation guide. For general comparisons, `damage-mechanics` or `mechanics` resolves to the draft mechanics guide.
+Agents should call `get_build_guide` when a request names a damage type or playstyle. `radiation` resolves to the draft radiation guide. For general comparisons, `damage-mechanics` or `mechanics` resolves to the draft mechanics guide. Agents should infer the player's gear tier from `get_collection`, or ask if there is no share. They should return a build from owned items, a shopping list of unowned obtainable non-ship upgrades ranked by impact, and 1-3 next-tier upgrade targets. `get_item` and `search_catalog` include `obtain`, `source`, `shipGranted`, and `grantedByShips`. `obtain` is `check in-game` when the catalog does not name a source.
 
 ## Is the shared collection live?
 
