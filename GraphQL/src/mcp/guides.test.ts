@@ -18,11 +18,16 @@ describe("build guides", () => {
     assert.match(radiation?.body ?? "", /https:\/\//);
     assert.match(radiation?.body ?? "", /in-game testing by the site owner, Dec 31 2026/);
     assert.match(radiation?.body ?? "", /Structural Integrity Collapse` is Physical/);
+    assert.match(radiation?.body ?? "", /run high Aux for the Rift/);
+    assert.match(radiation?.body ?? "", /compare builds in the same mode/);
+    assert.equal(radiation?.status, "draft");
     assert.equal(getBuildGuide("mechanics")?.id, "damage-mechanics");
     assert.equal(getBuildGuide("torpedo")?.id, "torpedoes");
     const mechanics = getBuildGuide("damage-mechanics");
     assert.match(mechanics?.body ?? "", /1 \+ CrtC/);
     assert.match(mechanics?.body ?? "", /## Sources/);
+    assert.match(mechanics?.body ?? "", /same mode/);
+    assert.equal(mechanics?.status, "draft");
   });
 
   it("resolves every referenced catalog name in the committed extractor JSON", () => {
