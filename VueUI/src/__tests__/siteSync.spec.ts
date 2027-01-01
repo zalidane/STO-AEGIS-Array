@@ -187,6 +187,23 @@ describe("collection sync decisions", () => {
     expect(collectionFingerprint(local)).toBe(collectionFingerprint(local));
   });
 
+  it("links a browser copy whose collected rows were stamped with catalog keys", () => {
+    const server = localWith("PC");
+    const local = {
+      ...server,
+      entries: server.entries.map((entry) => ({
+        ...entry,
+        catalogKey: { name: "Example Console", type: "Universal Console" },
+      })),
+    };
+    expect(
+      decideInitialSync({
+        local,
+        server: { state: server, version: 9, formatVersion: 2, rawNonEmpty: true },
+      }),
+    ).toEqual({ type: "linked", version: 9 });
+  });
+
   it("links equivalent copies whose JSON keys or row order differ", () => {
     const local = localWith("PC");
     const server = hydrateLikeJsonb(local);
@@ -282,6 +299,36 @@ describe("collection sync session", () => {
     expect(box.local().accounts[0]?.name).toBe("PC");
     expect(box.local().entries[0]?.bind).toBe("unknown");
     expect(box.latest()?.prompt).toBeNull();
+  });
+
+  it("saves a bind-choice change and links the round-tripped copy on the next load", async () => {
+    const local = localWith("PC", "character");
+    const saved: CollectionState[] = [];
+    const box = harness({
+      local,
+      fetch: async () => ({
+        ok: true,
+        collection: bodyOf(saved[saved.length - 1] ?? local, saved.length + 2),
+      }),
+      save: async (input) => {
+        saved.push(input.payload);
+        return { ok: true, collection: bodyOf(input.payload, saved.length + 2) };
+      },
+    });
+    await box.session.start({ signedIn: true, csrfToken: CSRF });
+    expect(box.latest()?.prompt).toBeNull();
+    box.setLocal(localWith("PC", "account"));
+    await box.session.flush();
+    expect(box.saves[0]?.payload.entries[0]?.bind).toBe("account");
+    const roundTrip = hydrateLikeJsonb(saved[0]!);
+    const reload = harness({
+      local: roundTrip,
+      fetch: async () => ({ ok: true, collection: bodyOf(roundTrip, 3) }),
+    });
+    await reload.session.start({ signedIn: true, csrfToken: CSRF });
+    expect(reload.latest()?.prompt).toBeNull();
+    expect(reload.saves).toHaveLength(0);
+    expect(reload.local().entries[0]?.bind).toBe("account");
   });
 
   it("silently links a JSONB-reordered saved copy and does not write", async () => {

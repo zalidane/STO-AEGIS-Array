@@ -1,5 +1,6 @@
 import { COLLECTION_BACKUP_FORMAT } from "@/logic/collection/backup";
 import {
+  collectedEntrySyncDiffs,
   collectionFingerprint,
   collectionsEquivalent,
   describeCollectionDifferences,
@@ -90,6 +91,7 @@ export function isCollectionEmpty(state: CollectionState): boolean {
 }
 
 export {
+  collectedEntrySyncDiffs,
   collectionFingerprint,
   collectionsEquivalent,
   describeCollectionDifferences,
@@ -187,7 +189,15 @@ export function decideInitialSync(input: {
   if (collectionsEquivalent(input.local, server.state)) {
     return { type: "linked", version: server.version };
   }
+  logCollectedSyncDiff(input.local, server.state);
   return { type: "choose", server: server.state, version: server.version };
+}
+
+function logCollectedSyncDiff(local: CollectionState, server: CollectionState) {
+  if (!import.meta.env.DEV) return;
+  const diffs = collectedEntrySyncDiffs(local, server);
+  if (diffs.length === 0) return;
+  console.debug("[collection-sync] collected rows differ", diffs);
 }
 
 export function createCollectionSyncSession(deps: CollectionSyncDeps) {
@@ -465,6 +475,7 @@ export function createCollectionSyncSession(deps: CollectionSyncDeps) {
         rememberLocal(result.collection.version);
         return;
       }
+      logCollectedSyncDiff(deps.getLocal(), state);
       mode = { type: "choose", server: state, version: result.collection.version };
       publish({
         prompt: { kind: "choose", server: state, serverVersion: result.collection.version },

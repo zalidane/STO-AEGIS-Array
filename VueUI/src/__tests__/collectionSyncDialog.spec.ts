@@ -127,6 +127,49 @@ describe("CollectionSyncDialog", () => {
     expect(puts).toHaveLength(0);
   });
 
+  it("does not open the conflict dialog when only stamped catalog keys differ", async () => {
+    const local = {
+      ...browserCollection(),
+      entries: [
+        {
+          id: "e1",
+          characterId: "c1",
+          kind: "item" as const,
+          catalogId: 5,
+          collectedAt: "2026-11-23T00:00:00.000Z",
+          bind: "account" as const,
+          catalogKey: { name: "Example Console", type: "Universal Console" },
+        },
+      ],
+    };
+    const server = {
+      ...local,
+      entries: local.entries.map((entry) => {
+        const { catalogKey: _catalogKey, ...rest } = entry;
+        return rest;
+      }),
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            collection: {
+              payload: server,
+              formatVersion: COLLECTION_BACKUP_FORMAT,
+              version: 4,
+              updatedAt: "2026-12-31T00:00:00.000Z",
+            },
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+    await mountDialog(local);
+    expect(document.body.textContent).not.toContain("This browser and the saved collection differ");
+    expect(document.body.textContent).not.toContain("Antonel");
+  });
+
   it("does not open the conflict dialog when the saved copy is equivalent after JSONB key reorder", async () => {
     const local = browserCollection();
     const puts: RequestInit[] = [];

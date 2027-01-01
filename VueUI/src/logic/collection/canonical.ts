@@ -131,22 +131,20 @@ function canonicalEntry(entry: CollectionEntry): CanonicalValue {
     catalogId: entry.catalogId,
     collectedAt: entry.collectedAt,
     bind: entry.bind ?? undefined,
-    catalogKey: canonicalCatalogKey(entry.catalogKey),
+    catalogKey: canonicalUnmappedKey(entry.catalogKey),
   });
 }
 
-function canonicalCatalogKey(
+/**
+ * Mapped wiki keys are stamped from the current catalog id after load. They
+ * are repair metadata, not a collected-item or bind-choice change. An unmapped
+ * key still changes how the row is resolved, so it stays in the comparison.
+ */
+function canonicalUnmappedKey(
   key: CatalogStableKey | undefined,
 ): CanonicalValue | undefined {
-  if (!key) return undefined;
-  if (key.unmapped === true) {
-    return { name: key.name, unmapped: true };
-  }
-  return omitEmpty({
-    name: key.name,
-    type: key.type,
-    environment: key.environment,
-  });
+  if (!key || key.unmapped !== true) return undefined;
+  return { name: key.name, unmapped: true };
 }
 
 function canonicalLoadout(loadout: CollectionLoadout): CanonicalValue {
@@ -158,7 +156,6 @@ function canonicalLoadout(loadout: CollectionLoadout): CanonicalValue {
     id: loadout.id,
     characterId: loadout.characterId,
     shipId: loadout.shipId,
-    shipKey: loadout.shipKey,
     shipUnmapped: loadout.shipUnmapped === true ? true : undefined,
     name: loadout.name,
     createdAt: loadout.createdAt,
@@ -182,7 +179,7 @@ function canonicalSlot(fill: LoadoutSlotFill): CanonicalValue {
     slotId: fill.slotId,
     itemId: fill.itemId,
     catalogKind,
-    catalogKey: canonicalCatalogKey(fill.catalogKey),
+    catalogKey: canonicalUnmappedKey(fill.catalogKey),
     quality: emptyToUndefined(fill.quality),
     mark: emptyToUndefined(fill.mark),
     modifiers,
@@ -281,7 +278,7 @@ function pushCollectedDiffs(
       continue;
     }
     if (collectedSignature(localEntries) !== collectedSignature(serverEntries)) {
-      lines.push(`${name}: the collected items or bind choices differ.`);
+      lines.push(collectedDiffLine(name, localEntries, serverEntries));
     }
   }
 }
@@ -344,6 +341,106 @@ function pushActiveDiffs(
 
 function collectedSignature(entries: CollectionEntry[]): string {
   return JSON.stringify(sortKeys([...entries].sort(byId).map(canonicalEntry)));
+}
+
+function collectedDiffLine(
+  name: string,
+  localEntries: CollectionEntry[],
+  serverEntries: CollectionEntry[],
+): string {
+  const localById = mapById(localEntries);
+  const serverById = mapById(serverEntries);
+  let bindDiffers = false;
+  let itemsDiffer = false;
+  for (const entry of localEntries) {
+    const other = serverById.get(entry.id);
+    if (!other) {
+      itemsDiffer = true;
+      continue;
+    }
+    if (
+      other.kind !== entry.kind ||
+      other.catalogId !== entry.catalogId ||
+      (other.catalogKey?.unmapped === true) !== (entry.catalogKey?.unmapped === true)
+    ) {
+      itemsDiffer = true;
+    }
+    if ((other.bind ?? "") !== (entry.bind ?? "")) bindDiffers = true;
+  }
+  for (const entry of serverEntries) {
+    if (!localById.has(entry.id)) itemsDiffer = true;
+  }
+  if (bindDiffers && !itemsDiffer) {
+    return `${name}: the bind choices differ.`;
+  }
+  if (itemsDiffer && !bindDiffers) {
+    return `${name}: the collected items differ.`;
+  }
+  return `${name}: the collected items or bind choices differ.`;
+}
+
+export type CollectionEntrySyncDiff = {
+  id: string;
+  characterId: string;
+  localCatalogId: number | null;
+  serverCatalogId: number | null;
+  localBind: string | null;
+  serverBind: string | null;
+  localUnmapped: boolean;
+  serverUnmapped: boolean;
+};
+
+/** First collected-row mismatches, for development logs only. */
+export function collectedEntrySyncDiffs(
+  local: CollectionState,
+  server: CollectionState,
+  limit = 8,
+): CollectionEntrySyncDiff[] {
+  const browser = hydrateCollectionState(local);
+  const saved = hydrateCollectionState(server);
+  const savedById = mapById(saved.entries);
+  const diffs: CollectionEntrySyncDiff[] = [];
+  for (const entry of browser.entries) {
+    const other = savedById.get(entry.id);
+    if (
+      other &&
+      other.kind === entry.kind &&
+      other.catalogId === entry.catalogId &&
+      (other.bind ?? "") === (entry.bind ?? "") &&
+      (other.catalogKey?.unmapped === true) === (entry.catalogKey?.unmapped === true) &&
+      other.collectedAt === entry.collectedAt &&
+      other.characterId === entry.characterId
+    ) {
+      continue;
+    }
+    diffs.push({
+      id: entry.id,
+      characterId: entry.characterId,
+      localCatalogId: entry.catalogId,
+      serverCatalogId: other?.catalogId ?? null,
+      localBind: entry.bind ?? null,
+      serverBind: other?.bind ?? null,
+      localUnmapped: entry.catalogKey?.unmapped === true,
+      serverUnmapped: other?.catalogKey?.unmapped === true,
+    });
+    if (diffs.length >= limit) return diffs;
+  }
+  const localIds = new Set(browser.entries.map((entry) => entry.id));
+  for (const entry of saved.entries) {
+    if (localIds.has(entry.id)) continue;
+    diffs.push({
+      id: entry.id,
+      characterId: entry.characterId,
+      localCatalogId: null,
+      serverCatalogId: entry.catalogId,
+      localBind: null,
+      serverBind: entry.bind ?? null,
+      localUnmapped: false,
+      serverUnmapped: entry.catalogKey?.unmapped === true,
+    });
+    if (diffs.length >= limit) return diffs;
+  }
+  return diffs;
 }
 
 function captainLabel(character: CollectionCharacter): string {
