@@ -79,6 +79,8 @@ catalogRefs:
   - kind: item
     name: Console - Universal - Assimilated Module
   - kind: item
+    name: Ba'ul Antiproton Beam Array
+  - kind: item
     name: Terran Task Force Phaser Beam Array Mk XII
   - kind: item
     name: Terran Task Force Disruptor Beam Array Mk XII
@@ -142,7 +144,7 @@ The six common energy types are Phaser, Disruptor, Polaron, Antiproton, Plasma, 
 
 Phaser, Disruptor, and Polaron usually have more easy mission and reputation pieces. Tetryon is harder to fill outside Dual Beam Banks. Antiproton and Plasma are described as thinner for a new free-to-play player. Flavor still matters less than seating, power, and piloting. ([energy-basics, March 2026](https://www.stobetter.com/new-f2p/energy-basics))
 
-Beam arrays have a wide arc. STOBetter says 270 degrees. STO Academy says 250 degrees. **verify:** open question 1. Dual beam banks are 90 degrees and fore-only. Dual cannons are 45 degrees and need a hull that can slot them. Omni beams and turrets are 360 degrees. Beam-array ships broadside. Cannon and dual-bank ships fly nose-on. ([energy-basics, March 2026](https://www.stobetter.com/new-f2p/energy-basics); [academy-pilot, 2026-10-16](https://www.stoacademy.com/guides/positioning-and-piloting-for-damage))
+Beam arrays have a 250 degree arc. In-game tooltip check, Jan 1 2027, on a Ba'ul Antiproton Beam Array tray tooltip. STO Academy's 250 degree figure matches that tooltip. Dual beam banks are 90 degrees and fore-only. Dual cannons are 45 degrees and need a hull that can slot them. Omni beams and turrets are 360 degrees. Beam-array ships broadside. Cannon and dual-bank ships fly nose-on. ([academy-pilot, 2026-10-16](https://www.stoacademy.com/guides/positioning-and-piloting-for-damage); in-game tooltip check, Jan 1 2027)
 
 ## Weapon power, drain, and damage categories
 
@@ -160,7 +162,7 @@ Base critical chance is 2.5%. Base critical severity is +50%. STO Academy lists 
 
 STOBetter prefers critical chance over severity in the tactical skill unlock when choosing between those two. ([energy-basics, March 2026](https://www.stobetter.com/new-f2p/energy-basics))
 
-For weapon mods, use the `damage-mechanics` rule. Compare current CrtH, CrtD, and Cat2. `[Dmg]` often wins when crit chance is low, or when severity and Cat2 are already high. `[CrtD]` can win when crit chance is high and severity is still modest. Do not pick by career. ([league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/); `damage-mechanics`)
+For weapon mods, use the `damage-mechanics` rule. Compare current CrtH, CrtD, and Cat2. `[Dmg]` often wins when crit chance is low, or when severity and Cat2 are already high. `[CrtD]` can win when crit chance is high and severity is still modest. Do not pick by career. In-game tooltip check, Jan 1 2027: each `[CrtD]` is +20% critical severity, and a `[CrtD]x2` weapon shows +40%. `[Dmg]` has no separate tooltip line because it is baked into base damage, so the +3% final multiplier is still unverified from tooltips. ([league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/); `damage-mechanics`; in-game tooltip check, Jan 1 2027)
 
 ## Consoles, traits, and duty officers
 
@@ -264,11 +266,12 @@ Point players at these when a number or seating check would help. Summarize; do 
 
 ## Open questions
 
-1. Beam array arc: STOBetter 270 degrees versus STO Academy 250 degrees.
+1. Beam array arc is 250 degrees in the Jan 1 2027 tray tooltip.
 2. Whether current Vulnerability Locator catalog rows still match the Spire tooltip the player sees.
 3. Live stowiki pages were not opened one by one. Rank lines above come from search-indexed wiki pages on 2027-01-01.
 4. Whether the Tzenkethi Protomatter Capacitor still pairs with a red matter capacitor on a current energy boat.
 5. Current Enhanced Dynamic Tactical System power deltas in Tactical mode versus Regenerative mode.
+6. `[Dmg]` +3% is still unverified from tooltips, because the mod is baked into base damage.
 
 ## Sources
 
@@ -306,3 +309,4 @@ Accessed 2027-01-01 unless a date is given.
 - [powerdrain](https://www.reddit.com/r/stobuilds/wiki/math/powerdrain) — 2016 Season 13 notes; dated except the Season 13 formula change
 - [mech](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt) — October 2025
 - AEGIS Extractor JSON, local commit dated 2026-11-22
+- In-game tooltip check, Jan 1 2027: Ba'ul Antiproton Beam Array arc, and `[CrtD]` severity on a weapon tooltip

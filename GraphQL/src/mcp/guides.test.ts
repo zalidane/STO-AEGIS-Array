@@ -79,7 +79,11 @@ describe("build guides", () => {
     assert.match(mechanics?.body ?? "", /sto.qapla.org\/dmg_formula/);
     assert.match(mechanics?.body ?? "", /sto-league.com\/comparing-dmg-and-crtd/);
     assert.match(mechanics?.body ?? "", /3,059.1/);
-    assert.match(mechanics?.body ?? "", /about 351 per Aux point/);
+    assert.match(mechanics?.body ?? "", /about 347 per Aux point/);
+    assert.match(mechanics?.body ?? "", /In-game tooltip check, Jan 1 2027/);
+    assert.match(energy?.body ?? "", /250 degree/);
+    assert.match(torpedoes?.body ?? "", /1 torpedo per target/);
+    assert.match(radiation?.body ?? "", /In-game tooltip check, Jan 1 2027/);
     assert.match(mechanics?.body ?? "", /## Sources/);
     assert.match(mechanics?.body ?? "", /same mode/);
     assert.match(mechanics?.body ?? "", /survivability/);

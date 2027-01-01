@@ -107,14 +107,14 @@ STOBetter says most torpedoes are weak, and that Transphasic, Chroniton, and Tri
 
 Named launchers:
 
-- `Neutronic Torpedo Launcher Mk XII`: area radiation near impact. 2020 notes said that radiation scaled with Mark, projectile bonuses, and `+Radiation`. Long reload is a drawback. Wiki text also says Neutronic fires fewer torpedoes under Spread. ([ted1, 2020-12-11](https://www.reddit.com/r/stobuilds/comments/kb590j/torpedo_effects_and_damage_1_photons_and_quantums/); [ts](https://stowiki.net/wiki/Torpedoes:_Spread_(ability)))
+- `Neutronic Torpedo Launcher Mk XII`: area radiation near impact. Long reload is a drawback. In-game tooltip check, Jan 1 2027, on a Neutronic Torpedo Mk XV: the splash was 2,164.4 radiation in 3 km, with −30.3 all subsystem power and −21 power transfer rate for 6 seconds, plus 11,101.2 kinetic. Those radiation numbers were identical at CE 131 / EPG 175 and at CE 158 / EPG 289. Under Torpedoes: Spread, the Neutronic fired 1 torpedo per target, while Enhanced Bio-Molecular fired 4 per target. Keep the Neutronic for High Yield or single targets. Whether the Spread count is intended is still open. ([ted1, 2020-12-11](https://www.reddit.com/r/stobuilds/comments/kb590j/torpedo_effects_and_damage_1_photons_and_quantums/); [ts](https://stowiki.net/wiki/Torpedoes:_Spread_(ability)); in-game tooltip check, Jan 1 2027)
 - `Gravimetric Photon Torpedo Launcher`: rift secondary scales with EPG. Preferred on exotic and TorpSci boats, not as a default kinetic nuke. ([exotic-basics, accessed 2027-01-01](https://www.stobetter.com/new-f2p/exotic-basics))
 - `Dark Matter Quantum Torpedo Launcher Mk XII [CrtH]x2 [Dmg]`: common kinetic and set piece. Its passive ticks can feed Target That Explosion when the other pieces are present. ([projectile-basics, March 2026](https://www.stobetter.com/new-f2p/projectile-basics))
 - `Terran Task Force Photon Torpedo Launcher Mk XII`: chance of radiation and Withering Radiation stacks. 2020 notes said that radiation did not use Projectile Weapon Training. ([ted1, 2020-12-11](https://www.reddit.com/r/stobuilds/comments/kb590j/torpedo_effects_and_damage_1_photons_and_quantums/))
 - `Enhanced Bio-Molecular Photon Torpedo Launcher Mk XII`: delayed radiation after impact. 2020 notes said it scaled with `+Radiation` and `+All`, not `+Projectile`. ([ted1, 2020-12-11](https://www.reddit.com/r/stobuilds/comments/kb590j/torpedo_effects_and_damage_1_photons_and_quantums/))
 - `Advanced Radiant Quantum Torpedo Launcher Mk XII`: chance to apply radiation to nearby targets. ([ted1, 2020-12-11](https://www.reddit.com/r/stobuilds/comments/kb590j/torpedo_effects_and_damage_1_photons_and_quantums/))
 - `Thoron Infused Quantum Torpedo Launcher`: catalog text includes Unstable Thoron Radiation. TED #1 preferred reputation set versions over the basic Thoron launcher. ([ted1, 2020-12-11](https://www.reddit.com/r/stobuilds/comments/kb590j/torpedo_effects_and_damage_1_photons_and_quantums/))
-- Radiation-proc torpedoes: wiki classifies listed radiation effects as non-exotic. 2020 notes did not list EPG scaling. **verify:** open question 9. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage); [ted1, 2020-12-11](https://www.reddit.com/r/stobuilds/comments/kb590j/torpedo_effects_and_damage_1_photons_and_quantums/))
+- Radiation-proc torpedoes: wiki classifies listed radiation effects as non-exotic. In-game tooltip check, Jan 1 2027: the checked weapon radiation procs were flat. They did not change with EPG or Control Expertise. A shared 2.5% chance radiation burst in 1 km, which removes 1 buff, showed 2,311.1 in the tray and 1,829.3 in the inventory tooltip. That tray figure is about 1.263 times the inventory figure, and it did not change between the two stat states. The burst scales with some general damage modifier, not EPG or Control Expertise. Which modifier is still open. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage); in-game tooltip check, Jan 1 2027)
 
 On an exotic science build, December 2025 STOBetter guidance still prefers Gravimetric and Particle Emission Plasma, with Dark Matter as a usual third. Those secondaries are Kinetic or Plasma, not Radiation. (`radiation`)
 
@@ -187,8 +187,8 @@ Owned launchers stay in the main build. Unowned non-ship torpedoes and consoles 
 
 ## Open questions
 
-9. Whether current radiation-proc torpedoes scale with EPG, and whether they compete with Gravimetric and Particle Emission Plasma on a radiation science build.
-10. Whether the current Neutronic Spread penalty still matches the wiki note.
+9. Checked radiation procs did not scale with EPG or Control Expertise on Jan 1 2027. Whether those procs compete with Gravimetric and Particle Emission Plasma on a radiation science build is still a playstyle question. The general damage modifier on the shared radiation burst is still open.
+10. Neutronic Spread fired 1 torpedo per target on Jan 1 2027. Whether that count is intended is still open.
 11. Live stowiki High Yield and Spread pages were read through search-indexed copies on 2027-01-01.
 
 ## Sources
@@ -216,3 +216,4 @@ Accessed 2027-01-01 unless a date is given.
 - [mech](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt) — October 2025
 - [w_rad](https://sto.fandom.com/wiki/Radiation_Damage) — last revision 2024-02-26
 - AEGIS Extractor JSON, local commit dated 2026-11-22
+- In-game tooltip check, Jan 1 2027: Neutronic Mk XV splash and Spread count, Enhanced Bio-Molecular Spread count, and flat radiation procs

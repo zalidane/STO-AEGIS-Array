@@ -88,7 +88,7 @@ How it differs:
 
 STO Academy's exotic page says exotic damage crits, and that stacking EPG with no crit is inefficient. That applies to the science half of a DEWSci boat. Weapon-only crit does not directly raise exotic damage. ([academy-exotic, updated 2026-10-06](https://www.stoacademy.com/guides/exotic-damage-builds-explained); `damage-mechanics`)
 
-On the energy half, use the `damage-mechanics` `[Dmg]` versus `[CrtD]` rule with current weapon CrtH, CrtD, and Cat2. Do not apply that weapon-mod rule to Gravity Well or other exotic anomalies. Those use exotic crit. ([league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/); `damage-mechanics`)
+On the energy half, use the `damage-mechanics` `[Dmg]` versus `[CrtD]` rule with current weapon CrtH, CrtD, and Cat2. In-game tooltip check, Jan 1 2027: each `[CrtD]` is +20% critical severity. `[Dmg]` has no tooltip line, so the +3% is still unverified. Do not apply that weapon-mod rule to Gravity Well or other exotic anomalies. Those use exotic crit. ([league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/); `damage-mechanics`; in-game tooltip check, Jan 1 2027)
 
 ## Stats and power
 
@@ -103,12 +103,12 @@ Prefer Photonic Officer over Aux2Bat unless the energy half is clearly dominant 
 
 Science Destroyers can switch modes. In-game testing by the site owner on the Rallus Temporal Dyson Science Destroyer, recorded in the radiation guide:
 
-- `Focused Particle Cannon` scales with EPG and Auxiliary Power. It is only active in Tactical mode.
-- Tactical mode gives +15 weapon power and −15 Aux.
+- `Focused Particle Cannon` scales with EPG and Auxiliary Power. It is only active in Tactical mode. In-game tooltip check, Jan 1 2027: Tactical mode, Aux 110, EPG 289, the cannon showed 2,822.6 radiation. Aux dominates that scaling. The exact Aux coefficient is still open. **verify:** open question 3.
+- Tactical mode gives +15 weapon power and −15 Aux. In-game tooltip check, Jan 1 2027, confirmed those deltas.
 - Tactical mode disables Sensor Analysis and the secondary deflector, and upgrades the Lt. Commander Tactical seat.
 - Auxiliary Power feeds the Destabilized Dimensional Rift.
 
-So Tactical mode helps the energy half and the cannon, and costs Aux, Sensor Analysis, and the secondary deflector. Science mode keeps the deflector, Sensor Analysis, and more Aux, and turns the cannon off. Compare builds in the same mode. The cannon being active in Tactical mode while losing Aux is a real trade, not a free upgrade. ([radiation guide](aegis://guides/radiation); in-game testing by the site owner, Dec 31 2026)
+So Tactical mode helps the energy half and the cannon, and costs Aux, Sensor Analysis, and the secondary deflector. Science mode keeps the deflector, Sensor Analysis, and more Aux, and turns the cannon off. Compare builds in the same mode. The cannon being active in Tactical mode while losing Aux is a real trade, not a free upgrade. ([radiation guide](aegis://guides/radiation); in-game testing by the site owner, Dec 31 2026; in-game tooltip check, Jan 1 2027)
 
 Sensor Analysis is an innate toggle on many science hulls. Recommend it only when `get_ship` lists it. On Science Destroyers it works in Science mode. ([radiation guide](aegis://guides/radiation))
 
@@ -179,8 +179,8 @@ Same rule as the other guides. Rank unowned non-ship upgrades by impact. Typical
 ## Open questions
 
 1. Weapon-power preset for a DEWSci boat that wants both guns and Aux-scaled science.
-2. Current Rallus Tactical-mode weapon-power and Aux deltas, if a later patch changed them.
-3. Whether Focused Particle Cannon tooltips still match the Dec 31 2026 Science-mode readings after a mode swap.
+2. Rallus Tactical-mode +15 weapon power and −15 Aux were confirmed on Jan 1 2027.
+3. Focused Particle Cannon Aux coefficient. One Tactical-mode reading at Aux 110 and EPG 289 is not enough. One more reading at a known higher Aux would settle it.
 
 ## Sources
 
@@ -201,4 +201,5 @@ Accessed 2027-01-01 unless a date is given.
 - [blog-destroyers](https://www.stoacademy.com/blog/four_free_command_destroyers_for_lifers_a_good_gift_with_a_catch) — 2026-11-23; Tactical mode weapon power versus Regenerative mode Aux, Lifetime hulls only
 - [league-dmg](https://www.sto-league.com/comparing-dmg-and-crtd/) — 2019-05-01; weapon mods only
 - In-game testing by the site owner, Dec 31 2026: Rallus tooltips and mode notes, as recorded in the radiation guide
+- In-game tooltip check, Jan 1 2027: Rallus Tactical-mode power deltas, and Focused Particle Cannon at Aux 110 and EPG 289
 - AEGIS Extractor JSON, local commit dated 2026-11-22

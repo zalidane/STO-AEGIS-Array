@@ -65,7 +65,7 @@ Rule of thumb for agents:
 - If CrtH is already high and CrtD or Cat2 is still modest, `[CrtD]` can win.
 - If CrtH is 100% and CrtD plus Cat2 is above about 567% for one mod, 557% for two, 547% for three, or 537% for four, `[Dmg]` wins regardless of chance.
 - Do not use a career rule. Plug in the current stats.
-- The 2019 post assumes `[Dmg]` is +3% and `[CrtD]` is +20%. **verify:** open question 22 if a current tooltip differs.
+- The 2019 post assumes `[Dmg]` is +3% and `[CrtD]` is +20%. In-game tooltip check, Jan 1 2027: each `[CrtD]` is +20% critical severity, and a `[CrtD]x2` weapon shows +40%. `[Dmg]` has no tooltip line because it is baked into base damage, so the +3% is still unverified from tooltips. **verify:** open question 22.
 
 Worked comparison, one mod:
 
@@ -74,17 +74,18 @@ Worked comparison, one mod:
 
 Energy and DEWSci guides use this rule for weapon mods. Exotic anomalies use exotic crit, not weapon `[CrtD]`.
 
-## Dec 31 2026 tooltip check
+## Tooltip checks against the weapon formula
 
-In-game testing by the site owner, Dec 31 2026, recorded Rallus tooltips in Science mode, out of combat. The weapon formula above does not include Auxiliary Power, so it cannot explain Aux scaling by itself.
+In-game testing by the site owner, Dec 31 2026, recorded Rallus tooltips in Science mode, out of combat. In-game tooltip check, Jan 1 2027, added later readings. The weapon formula above does not include Auxiliary Power, so it cannot explain Aux scaling by itself.
 
-Destabilized Dimensional Rift forward hits: Aux 55 gave 19,320.5, about 351 per Aux point; Aux 101 gave 34,687.4, about 343 per point; Aux 130 gave 43,138.9, about 332 per point. Damage rises with Aux, with slightly fewer extra points at higher Aux. A linear Aux term, or the weapon-power shape `(Aux + 100) / 200`, does not match those three readings. Exotic Aux scaling is a different formula. **verify:** open question 23.
+Destabilized Dimensional Rift, Science mode, Jan 1 2027, EPG 289, CE 158: Aux 50 / 80 / 125 gave forward 17,349.1 / 27,292.4 / 43,979.5 and expand 10,314.3 / 16,304.6 / 26,273.6. Forward is close to linear in Aux, about 347 per Aux point, with a power-fit exponent of 1.015. That per-Aux figure is close to the Dec 31 forward readings at EPG 143, so EPG does little for the forward hit. Expand is about 207 per Aux point on Jan 1, against about 175 on Dec 31 at EPG 143, so expand scales with Aux and EPG. Banish duration scales with Control Expertise: 7.2 s at CE 80, 7.6 s at CE 106, and 8.4 s at CE 158. Exotic Aux scaling is a different formula from the weapon model. **verify:** open question 23 for the exact Aux equation.
 
-EPG sweeps at Aux 130:
+EPG and console checks:
 
-- Focused Particle Cannon: 2,376.1 / 2,613.9 / 2,912.7 at EPG 143 / 195 / 257. If EPG were the only Cat1 at 0.5% per point, the later readings would rise faster than they did. The smaller rise fits extra Cat1 already present, which is the same Cat1 idea as the weapon formula. The exact other bonuses were not isolated. **verify:** open question 4 in `radiation`.
-- Genesis Seed damage over time and detonation also rise with EPG, a bit slower than an EPG-only 0.5% Cat1 factor. STOBetter says Genesis EPG is a separate multiplier, not ordinary Cat1. The weapon formula does not settle that. **verify:** open question 4 in `radiation`.
-- Radiation Bombardment Matrix pulses rise only from 1,955.2 to 2,046.2 to 2,168.7. That is much weaker than a 0.5% Cat1 EPG factor. The weapon formula does not explain those pulses. **verify:** open question 4 in `radiation`.
+- Focused Particle Cannon: Dec 31 Science-mode readings were 2,376.1 / 2,613.9 / 2,912.7 at EPG 143 / 195 / 257 with Aux 130. Jan 1 Tactical mode, Aux 110, EPG 289, showed 2,822.6. Aux dominates the cannon. The exact Aux coefficient is still open. One more reading at a known higher Aux would settle it. **verify:** open question 4 in `radiation`.
+- Genesis Seed, Jan 1, EPG 289, max Aux 125: 4,197/s and detonation 55,843.1 kinetic. The per-second figure fits a linear EPG trend from the Dec 31 readings; the predicted value was 4,240. Detonation came in 8.7% above that trend. Aux was lower than on Dec 31, so Aux does not explain the extra detonation. Control Expertise rose from 80/106 to 158, and Drain Expertise was 203, both from the Revolutionary deflector. That cause is likely, not proven. **verify:** open question 4 in `radiation`.
+- Radiation Bombardment Matrix, Jan 1, EPG 289, max Aux 125: pulse 2,313.5, sixth pulse 14,021.5. Pulses gain only about 0.1% per EPG point and came in 3.9% above the Dec 31 trend. The same likely Control Expertise or Drain Expertise cause applies, and it is not proven. The weapon formula does not explain those pulses. **verify:** open question 4 in `radiation`.
+- Weapon radiation procs checked on Jan 1 did not scale with EPG or Control Expertise. They are outside the exotic EPG term.
 
 ## Categories
 
@@ -167,11 +168,11 @@ A higher damage number does not win if the ship dies. Keep a baseline survival k
 
 ## Open questions
 
-16. Which resistance formula a calculator should use.
+16. Which resistance formula a calculator should use. Hull resistance was not tested on Jan 1 2027.
 18. Whether the Academy `1 + CrtC × CrtD` model should stay a rough comparison only.
 21. Whether the live qapla combined formula still has the `(WpnPwr + 100 / 200)` and `(1 − R)` typesetting, and whether the unfinished shield term has been filled in.
-22. Whether current `[Dmg]` and `[CrtD]` weapon mods are still +3% final and +20% severity.
-23. Which Aux formula matches the Dec 31 2026 Rift forward readings.
+22. `[CrtD]` is +20% severity per mod in the Jan 1 2027 tooltip. `[Dmg]` +3% is still unverified from tooltips.
+23. Rift forward damage is close to linear in Aux. The exact Aux equation is still open.
 
 ## Sources
 
@@ -192,3 +193,4 @@ Accessed 2026-12-31 unless a revision date is given.
 - [qapla](https://sto.qapla.org/dmg_formula/) — accessed 2027-01-01; page footer year 2027; shield term unfinished
 - [league-dmg](https://www.sto-league.com/comparing-dmg-and-crtd/) — 2019-05-01
 - In-game testing by the site owner, Dec 31 2026: Rallus tooltips, Science mode, out of combat
+- In-game tooltip check, Jan 1 2027: `[CrtD]` severity, Rift Aux and Control Expertise readings, Focused Particle Cannon, Genesis Seed, and Radiation Bombardment Matrix
