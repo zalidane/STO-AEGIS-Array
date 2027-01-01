@@ -23,6 +23,7 @@ import {
   listSavedBuilds,
 } from "./savedBuilds.js";
 import { buildHullSlots, itemFitsSlot, type HullSlotKind } from "./slots.js";
+import { survivalWarnings } from "./survivalCheck.js";
 import type { CatalogKind, McpCatalog, SearchCatalogInput } from "./types.js";
 
 export type McpToolDeps = {
@@ -228,6 +229,7 @@ export async function checkBuildTool(
   let shipName = input.ship;
   let slots = input.slots ?? [];
   let captain = input.captain;
+  let savedAbilityNames: string[] | null = null;
   if (input.buildId || input.buildName) {
     if (!input.share) return { ok: false, error: "Share code was not found." };
     const loaded = await loadSharedPayload(deps, input.share);
@@ -242,6 +244,9 @@ export async function checkBuildTool(
     shipName = detail.ship ?? shipName;
     captain = detail.captain ?? captain;
     slots = hullFillsFromBuild(detail);
+    savedAbilityNames = detail.boffs.flatMap((boff) =>
+      boff.abilities.flatMap((ability) => (ability.name ? [ability.name] : [])),
+    );
   }
   if (!shipName) return { ok: false, error: "Ship was not found." };
   const shipRow = await deps.catalog.resolveShip({ name: shipName });
@@ -322,6 +327,13 @@ export async function checkBuildTool(
     });
   }
 
+  const proposedAbilityNames = slots
+    .filter((fill) => fill.slot.startsWith("boff-"))
+    .map((fill) => fill.name);
+  const abilityNames = savedAbilityNames ?? proposedAbilityNames;
+  const abilitiesKnown = savedAbilityNames != null || proposedAbilityNames.length > 0;
+  const warnings = survivalWarnings(abilityNames, abilitiesKnown);
+
   return {
     ok: true,
     data: {
@@ -330,6 +342,7 @@ export async function checkBuildTool(
       checkedOwnership: Boolean(owned?.ok),
       fills,
       problemCount: fills.filter((fill) => fill.issues.length > 0).length,
+      warnings,
     },
   };
 }

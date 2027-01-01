@@ -40,4 +40,12 @@ export const PUBLIC_BUILD_GUIDES: PublicBuildGuide[] = [
     summary:
       "Torpedo secondary effects differ more than standard energy weapons. Radiation-proc torpedoes are thematic. Exotic science guidance prefers Gravimetric and Particle Emission Plasma launchers, whose secondary effects scale with Exotic Particle Generator.",
   },
+  {
+    id: "survivability",
+    title: "Survivability and cooldown reduction",
+    status: "draft",
+    aliases: ["survivability", "survival", "cdr"],
+    summary:
+      "The site owner's default is a balance of survivability, damage, and cooldown reduction. Keep at least two heal or resist tools, more for solo or Advanced play, and do not ignore recharge.",
+  },
 ];

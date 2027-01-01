@@ -75,6 +75,8 @@ describe("MCP HTTP", () => {
       assert.match(String(initialized.result.instructions ?? ""), /gear tier/);
       assert.match(String(initialized.result.instructions ?? ""), /1-3 next-tier upgrade targets/);
       assert.match(String(initialized.result.instructions ?? ""), /shopping list/);
+      assert.match(String(initialized.result.instructions ?? ""), /survivability/);
+      assert.match(String(initialized.result.instructions ?? ""), /cooldown reduction/);
 
       const tools = await mcpRpc(base, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
       const toolBody = await readRpc(tools);

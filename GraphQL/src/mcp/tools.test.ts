@@ -227,5 +227,28 @@ describe("MCP catalog tools", () => {
     assert.ok(fills[1]?.issues.includes("unowned"));
     assert.ok(fills[2]?.issues.includes("does-not-fit"));
     assert.ok(fills[3]?.issues.includes("does-not-fit"));
+    assert.deepEqual((check.data as { warnings: string[] }).warnings, ["survivability-unchecked"]);
+
+    const noHeals = await checkBuildTool(deps, {
+      ship: "Batlh Intel Science Vessel",
+      slots: [
+        { slot: "boff-0-ensign", name: "Gravity Well" },
+        { slot: "boff-0-lieutenant", name: "Tyken's Rift" },
+      ],
+    });
+    assert.equal(noHeals.ok, true);
+    if (!noHeals.ok) return;
+    assert.deepEqual((noHeals.data as { warnings: string[] }).warnings, ["no-self-heals"]);
+
+    const baseline = await checkBuildTool(deps, {
+      ship: "Batlh Intel Science Vessel",
+      slots: [
+        { slot: "boff-0-ensign", name: "Hazard Emitters" },
+        { slot: "boff-0-lieutenant", name: "Science Team" },
+      ],
+    });
+    assert.equal(baseline.ok, true);
+    if (!baseline.ok) return;
+    assert.deepEqual((baseline.data as { warnings: string[] }).warnings, []);
   });
 });
