@@ -89,6 +89,50 @@ export function createLoadout(
   };
 }
 
+/** Save a migrated copy as a new build. The source loadout is left unchanged. */
+export function saveMigratedLoadout(
+  state: CollectionState,
+  input: {
+    characterId: string;
+    shipId: number;
+    shipKey?: string;
+    name: string;
+    slots: LoadoutSlotFill[];
+    boffSeatCareers?: CollectionLoadout["boffSeatCareers"];
+    boardPrefs?: CollectionLoadout["boardPrefs"];
+  },
+  clock: CollectionClock = defaultCollectionClock(),
+): CollectionState {
+  if (!state.characters.some((character) => character.id === input.characterId)) {
+    return state;
+  }
+  const name = input.name.trim() || defaultLoadoutName(
+    state.loadouts,
+    input.shipId,
+    input.characterId,
+  );
+  const now = clock.now();
+  const shipKey = input.shipKey?.trim();
+  const loadout: CollectionLoadout = {
+    id: clock.id(),
+    characterId: input.characterId,
+    shipId: input.shipId,
+    ...(shipKey ? { shipKey } : {}),
+    name,
+    createdAt: now,
+    updatedAt: now,
+    slots: input.slots.map((fill) => ({ ...fill })),
+    ...(input.boffSeatCareers
+      ? { boffSeatCareers: { ...input.boffSeatCareers } }
+      : {}),
+    ...(input.boardPrefs ? { boardPrefs: { ...input.boardPrefs } } : {}),
+  };
+  return {
+    ...state,
+    loadouts: [...state.loadouts, loadout],
+  };
+}
+
 /** Copy a published snapshot onto this captain. Always mints a new local UUID. */
 export function importSharedLoadout(
   state: CollectionState,

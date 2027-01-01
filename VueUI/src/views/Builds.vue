@@ -10,6 +10,7 @@ import {
 import AppBreadcrumbs from "@/components/shared/AppBreadcrumbs.vue";
 import LoadingPanel from "@/components/shared/LoadingPanel.vue";
 import PublicBuildCard from "@/components/builds/PublicBuildCard.vue";
+import MigrateBuildDialog from "@/components/loadout/MigrateBuildDialog.vue";
 import { useCollectionStore } from "@/stores/collection";
 import { loadoutsForCharacter } from "@/logic/loadout/state";
 import { listMyBuilds } from "@/logic/publicBuilds/myBuilds";
@@ -67,6 +68,21 @@ const connection = computed(() => result.value?.publicBuilds ?? null);
 const loadouts = computed(() =>
   loadoutsForCharacter(state.value, state.value.activeCharacterId),
 );
+const migrateOpen = ref(false);
+const migrateLoadout = ref<(typeof loadouts.value)[number] | null>(null);
+
+function openMigrate(loadoutId: string) {
+  migrateLoadout.value = loadouts.value.find((row) => row.id === loadoutId) ?? null;
+  migrateOpen.value = migrateLoadout.value != null;
+}
+
+function onMigrated(payload: { shipId: number; loadoutId: string }) {
+  void router.push({
+    name: "ship-loadout",
+    params: { id: String(payload.shipId) },
+    query: { loadout: payload.loadoutId },
+  });
+}
 
 const ships = computed(() => shipsResult.value?.ships ?? []);
 
@@ -348,18 +364,28 @@ const showPublishedLoading = computed(
           />
         </template>
         <template v-else>
-          <PublicBuildCard
-            v-for="item in mineItems"
-            :key="item.id"
-            :to="item.to"
-            :title="item.title"
-            :ship-name="item.shipName"
-            :fill-count="item.filled"
-            :fill-total="item.total"
-            :date-label="mineDateLabel(item)"
-            :extra-labels="item.peakDpsLabel ? [item.peakDpsLabel] : []"
-            :ship="item.ship"
-          />
+          <div v-for="item in mineItems" :key="item.id" class="mine-build">
+            <PublicBuildCard
+              :to="item.to"
+              :title="item.title"
+              :ship-name="item.shipName"
+              :fill-count="item.filled"
+              :fill-total="item.total"
+              :date-label="mineDateLabel(item)"
+              :extra-labels="item.peakDpsLabel ? [item.peakDpsLabel] : []"
+              :ship="item.ship"
+            />
+            <v-btn
+              class="mine-build__migrate"
+              size="small"
+              variant="text"
+              color="primary"
+              data-testid="migrate-build"
+              @click="openMigrate(item.id)"
+            >
+              Migrate build
+            </v-btn>
+          </div>
         </template>
       </div>
 
@@ -385,6 +411,11 @@ const showPublishedLoading = computed(
         </v-btn>
       </div>
     </template>
+    <MigrateBuildDialog
+      v-model:open="migrateOpen"
+      :loadout="migrateLoadout"
+      @saved="onMigrated"
+    />
   </v-container>
 </template>
 
@@ -392,6 +423,15 @@ const showPublishedLoading = computed(
 .pub-page {
   max-width: 1200px;
   padding-bottom: 2.5rem;
+}
+
+.mine-build {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.mine-build__migrate {
+  justify-self: start;
 }
 
 .pub-header {
