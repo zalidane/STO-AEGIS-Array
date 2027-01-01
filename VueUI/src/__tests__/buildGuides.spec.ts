@@ -13,6 +13,8 @@ describe("build guides page copy", () => {
     expect(PUBLIC_BUILD_GUIDES.map((guide) => guide.id)).toEqual([
       "radiation",
       "damage-mechanics",
+      "energy-weapons",
+      "dew-sci",
       "torpedoes",
       "survivability",
     ]);
@@ -22,6 +24,10 @@ describe("build guides page copy", () => {
     expect(PUBLIC_BUILD_GUIDES[0]?.summary).toMatch(/Gear tiers/);
     expect(PUBLIC_BUILD_GUIDES[0]?.summary).toMatch(/STOBetter/);
     expect(PUBLIC_BUILD_GUIDES[1]?.summary).toMatch(/category/i);
-    expect(PUBLIC_BUILD_GUIDES[3]?.summary).toMatch(/cooldown reduction/);
+    expect(PUBLIC_BUILD_GUIDES[1]?.summary).toMatch(/\[Dmg\]/);
+    expect(PUBLIC_BUILD_GUIDES[2]?.summary).toMatch(/firing mode/);
+    expect(PUBLIC_BUILD_GUIDES[3]?.summary).toMatch(/same mode/);
+    expect(PUBLIC_BUILD_GUIDES[4]?.summary).toMatch(/Concentrate Firepower/);
+    expect(PUBLIC_BUILD_GUIDES[5]?.summary).toMatch(/cooldown reduction/);
   });
 });

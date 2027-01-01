@@ -24,7 +24,8 @@
       "gearTier": "mid",
       "summary": "Midrange Fire at Will Phaser battlecruiser that stays sturdy enough to tank on Advanced while still posting Elite-caliber damage.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -99,7 +100,8 @@
       "summary": "Midrange DEWSci ship that splits damage between disruptor cannons and science abilities such as Gravity Well.",
       "guideIds": [
         "damage-mechanics",
-        "radiation"
+        "radiation",
+        "dew-sci"
       ]
     },
     {
@@ -128,7 +130,8 @@
       "gearTier": "endgame",
       "summary": "Premium Fire at Will Phaser battlecruiser used as a survivable area-damage platform and Eph289's highest DPS build.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -172,7 +175,8 @@
       "gearTier": "endgame",
       "summary": "Premium Tetryon Beam Overload build that stacks shield-weakening effects for high single-target damage.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -186,7 +190,8 @@
       "gearTier": "endgame",
       "summary": "Premium plasma Surgical Strikes build on the Legendary Scimitar, using Intel seating for high energy DPS.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -200,7 +205,8 @@
       "gearTier": "mid",
       "summary": "Economy beam build that shows the step from a free-to-play hull into the first C-store purchases and Mk XV gear.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -214,7 +220,8 @@
       "gearTier": "mid",
       "summary": "Midrange Beam Overload Phaser battlecruiser with a canon-style beam and torpedo layout and an affordable Sovereign-like platform.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -229,7 +236,8 @@
       "summary": "Starter Beam Overload Phaser cruiser for beginning or free-to-play players, survivable through Advanced.",
       "guideIds": [
         "damage-mechanics",
-        "survivability"
+        "survivability",
+        "energy-weapons"
       ]
     },
     {
@@ -243,7 +251,8 @@
       "gearTier": "whale",
       "summary": "Signature single-target Beam Overload build that uses Temporal and Command seating instead of Miracle Worker, Pilot, or Intel.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -299,7 +308,8 @@
       "gearTier": "endgame",
       "summary": "Premium polaron Cannon Rapid Fire destroyer that adds Gravity Well and Recursive Shearing for extra amplification.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -313,7 +323,8 @@
       "gearTier": "endgame",
       "summary": "Premium antiproton Cannon Scatter Volley escort focused on area energy damage and Pilot abilities.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -327,7 +338,8 @@
       "gearTier": "endgame",
       "summary": "Premium phaser Cannon Scatter Volley flight-deck carrier with two fighter bays, Unconventional Systems, and Miracle Worker tools.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -341,7 +353,8 @@
       "gearTier": "mid",
       "summary": "Economy phaser Cannon Scatter Volley strike-wing escort with an experimental weapon and hangar, built as a first 1M DPS budget ship.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -355,7 +368,8 @@
       "gearTier": "new",
       "summary": "Starter disruptor Cannon Scatter Volley bird-of-prey for Klingon recruits, with almost no extra cost.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -369,7 +383,8 @@
       "gearTier": "mid",
       "summary": "Midrange rainbow energy build that mixes weapon flavors with Cannon Scatter Volley and Beam Overload after Twinkling Lights.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -384,7 +399,8 @@
       "summary": "Premium DEWSci dreadnought that pairs high-end Fire at Will phaser damage with exotic science abilities.",
       "guideIds": [
         "damage-mechanics",
-        "radiation"
+        "radiation",
+        "dew-sci"
       ]
     },
     {
@@ -398,7 +414,8 @@
       "gearTier": "endgame",
       "summary": "Premium Exceed Rated Limits experiment that mixes beams, cannons, and Miracle Worker seating for fast energy damage.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -442,7 +459,8 @@
       "gearTier": "endgame",
       "summary": "Premium disruptor Fire at Will battlecruiser that uses Unconventional Systems, Miracle Worker, and Intel seating.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -501,7 +519,8 @@
       "gearTier": "mid",
       "summary": "Economy Reroute Reserves to Weapons starter for Pilot builds, using disruptors on the Legendary Jem'Hadar attack ship.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -515,7 +534,8 @@
       "gearTier": "endgame",
       "summary": "Premium disruptor Reroute Reserves to Weapons escort that uses the Pilot overhaul for high energy DPS.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -576,7 +596,8 @@
       "guideIds": [
         "damage-mechanics",
         "radiation",
-        "torpedoes"
+        "torpedoes",
+        "dew-sci"
       ]
     },
     {
@@ -590,7 +611,8 @@
       "gearTier": "mid",
       "summary": "Midrange Cannon Rapid Fire escort on the Fleet Theseus, a budget-minded tactical platform.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -604,7 +626,8 @@
       "gearTier": "mid",
       "summary": "Midrange Cannon Scatter Volley Lexington that uses Unconventional Systems and controls to cut expensive console cooldowns.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -618,7 +641,8 @@
       "gearTier": "endgame",
       "summary": "Premium Surgical Strikes build on the Legendary Kelvin Intel Cruiser.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -648,7 +672,8 @@
       "summary": "Premium DEWSci Equinox that mixes phaser cannons with exotic abilities on a Pilot scout.",
       "guideIds": [
         "damage-mechanics",
-        "radiation"
+        "radiation",
+        "dew-sci"
       ]
     },
     {
@@ -662,7 +687,8 @@
       "gearTier": "mid",
       "summary": "Midrange Cannon Scatter Volley escort on the Fleet Sabre, a simple Miracle Worker tactical platform.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -676,7 +702,8 @@
       "gearTier": "mid",
       "summary": "Midrange Beam Overload destroyer on the Atlantis Temporal Destroyer.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -690,7 +717,8 @@
       "gearTier": "new",
       "summary": "Starter Beam Overload and Cannon Rapid Fire cruiser on the Vor'cha retrofit, built as a low-barrier budget ship.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -718,7 +746,8 @@
       "gearTier": "endgame",
       "summary": "Premium Cannon Scatter Volley destroyer on the Achilles Miracle Worker heavy destroyer.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -732,7 +761,8 @@
       "gearTier": "endgame",
       "summary": "Premium Cannon Scatter Volley build on the Fleet Nova scout, paired with Jay's DEWSci take on the same hull.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -746,7 +776,8 @@
       "gearTier": "whale",
       "summary": "Signature Cannon Scatter Volley Inquiry, Jay's highest-parsing energy ship and a high-cost Lexington alternative.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -760,7 +791,8 @@
       "gearTier": "whale",
       "summary": "Signature Cannon Scatter Volley plasma build on the Legendary Avenger Miracle Worker battlecruiser.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -775,7 +807,8 @@
       "summary": "Premium DEWSci Surgical Strikes science warship that mixes energy weapons with exotic tools.",
       "guideIds": [
         "damage-mechanics",
-        "radiation"
+        "radiation",
+        "dew-sci"
       ]
     },
     {
@@ -790,7 +823,8 @@
       "summary": "Economy DEWSci Surgical Strikes build on the Fleet Scryer, aimed at a first T6 science ship.",
       "guideIds": [
         "damage-mechanics",
-        "radiation"
+        "radiation",
+        "dew-sci"
       ]
     },
     {
@@ -805,7 +839,8 @@
       "summary": "Signature DEWSci dreadnought on the Kelvin Timeline Intel Dreadnought Cruiser.",
       "guideIds": [
         "damage-mechanics",
-        "radiation"
+        "radiation",
+        "dew-sci"
       ]
     },
     {
@@ -819,7 +854,8 @@
       "gearTier": "endgame",
       "summary": "Premium DEWSci Exceed Rated Limits build on the Crossfield Spearhead Refit.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -833,7 +869,8 @@
       "gearTier": "endgame",
       "summary": "Premium Exceed Rated Limits juggernaut on the Empersa Alliance Miracle Worker Juggernaut.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -892,7 +929,8 @@
       "gearTier": "mid",
       "summary": "Economy Fire at Will Fleet Arbiter, a long-standing low-investment community staple.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -951,7 +989,8 @@
       "gearTier": "mid",
       "summary": "Midrange Reroute Reserves to Weapons warbird on the Khaiell Engineering Pilot platform.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -965,7 +1004,8 @@
       "gearTier": "mid",
       "summary": "Economy Surgical Strikes escort on the Fleet Cyclone, a budget heavy hitter.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -979,7 +1019,8 @@
       "gearTier": "whale",
       "summary": "Signature phaser Surgical Strikes destroyer on the Hydra Intel Destroyer.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -993,7 +1034,8 @@
       "gearTier": "endgame",
       "summary": "Premium Surgical Strikes battlecruiser on the Noble Intel Battlecruiser.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1007,7 +1049,8 @@
       "gearTier": "mid",
       "summary": "Midrange Surgical Strikes escort that copies the Hydra layout on a more economical Salcombe.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1081,7 +1124,8 @@
       "gearTier": "endgame",
       "summary": "Premium Beam Overload build on the Typhoon, close in role to Tilor's Legendary Excelsior beam boat.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1138,7 +1182,8 @@
       "gearTier": "mid",
       "summary": "Midrange Cannon Rapid Fire raptor with a theme twist that skips the usual Go for the Kill extender.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1152,7 +1197,8 @@
       "gearTier": "new",
       "summary": "Starter Cannon Rapid Fire build on the T5 Jem'Hadar escort, reusing much of the starter gear.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1166,7 +1212,8 @@
       "gearTier": "mid",
       "summary": "Economy Cannon Scatter Volley escort on the Fleet Cyclone, one of STOBetter's economy cannon baselines.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1180,7 +1227,8 @@
       "gearTier": "endgame",
       "summary": "Premium Cannon Scatter Volley Hydra that keeps a lower budget than Jay's record Hydra.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1194,7 +1242,8 @@
       "gearTier": "whale",
       "summary": "Signature Cannon Scatter Volley Trafalgar, Tilor's generalist high-DPS ship that still keeps maneuverability and survivability.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1209,7 +1258,8 @@
       "summary": "Premium plasma DEWSci theme build on the Rallus, using Complex Plasma Fires and Romulan/Gorn flavor.",
       "guideIds": [
         "damage-mechanics",
-        "radiation"
+        "radiation",
+        "dew-sci"
       ]
     },
     {
@@ -1223,7 +1273,8 @@
       "gearTier": "endgame",
       "summary": "Premium plasma Exceed Rated Limits warbird that also uses Singularity Overcharge and Recursive Shearing.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1252,7 +1303,8 @@
       "gearTier": "whale",
       "summary": "Signature Fire at Will Legendary Excelsior, an all-expenses energy build that can also be adapted to other Excelsiors.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
@@ -1432,7 +1484,8 @@
       "gearTier": "endgame",
       "summary": "Premium Surgical Strikes juggernaut, Tilor's first Surgical Strikes build.",
       "guideIds": [
-        "damage-mechanics"
+        "damage-mechanics",
+        "energy-weapons"
       ]
     },
     {
