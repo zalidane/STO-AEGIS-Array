@@ -447,7 +447,7 @@ function mapCaptainTraits(input: {
     const target = slots.find((slot) => slot.id === fill.slotId);
     const item = itemForFill(fill, input.itemsByKey);
     if (target && item) {
-      input.nextFills.push({ ...fill });
+      input.nextFills.push(copySlotFill(fill, fill.slotId));
       input.preview.moved.push({
         section: captainTraitSection(target),
         name: item.name,
@@ -522,7 +522,7 @@ function mapBoffAbilities(input: {
       pick.station.careerChoice = power.type;
     }
     occupied.set(pick.slot.id, name);
-    input.nextFills.push({ ...fill, slotId: pick.slot.id });
+    input.nextFills.push(copySlotFill(fill, pick.slot.id));
     input.preview.moved.push({
       section: "Bridge officers",
       name,
@@ -765,10 +765,38 @@ function fillsForKinds(
     .sort((left, right) => left.index - right.index)
     .map((slot) => slot.id);
   const byId = new Map(loadout.slots.map((fill) => [fill.slotId, fill]));
-  return ids.flatMap((id) => {
+  const ordered = ids.flatMap((id) => {
     const fill = byId.get(id);
     return fill ? [fill] : [];
   });
+  const seen = new Set(ordered.map((fill) => fill.slotId));
+  const extras = loadout.slots.filter(
+    (fill) => !seen.has(fill.slotId) && slotIdMatchesKinds(fill.slotId, kinds),
+  );
+  return [...ordered, ...extras];
+}
+
+function slotIdMatchesKinds(slotId: string, kinds: HullSlot["kind"][]): boolean {
+  return kinds.some(
+    (kind) => slotId === kind || slotId.startsWith(`${kind}-`),
+  );
+}
+
+/** Copy every stored per-slot field. Catalog lookup is only for placement. */
+export function copySlotFill(
+  fill: LoadoutSlotFill,
+  slotId: string,
+): LoadoutSlotFill {
+  return {
+    slotId,
+    itemId: fill.itemId,
+    ...(fill.catalogKind ? { catalogKind: fill.catalogKind } : {}),
+    ...(fill.catalogKey ? { catalogKey: { ...fill.catalogKey } } : {}),
+    ...(fill.quality ? { quality: fill.quality } : {}),
+    ...(fill.mark ? { mark: fill.mark } : {}),
+    ...(fill.modifiers?.length ? { modifiers: [...fill.modifiers] } : {}),
+    ...(fill.abilityRank != null ? { abilityRank: fill.abilityRank } : {}),
+  };
 }
 
 function slotsOfKind(slots: HullSlot[], kind: HullSlot["kind"]): HullSlot[] {
@@ -832,7 +860,7 @@ function seatFill(
   section: string,
   item: LoadoutItem,
 ) {
-  nextFills.push({ ...fill, slotId: slot.id });
+  nextFills.push(copySlotFill(fill, slot.id));
   preview.moved.push({
     section,
     name: item.name,
