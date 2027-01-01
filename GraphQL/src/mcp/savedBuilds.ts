@@ -32,9 +32,8 @@ export type SavedBuildDetail = SavedBuildSummary & {
   dutyOfficers: [];
   notes: string | null;
   captainSpecializations: {
-    status: "not-implemented";
-    primary: null;
-    secondary: null;
+    primary: string | null;
+    secondary: string | null;
   };
   missing: string[];
 };
@@ -90,6 +89,7 @@ export async function describeSavedBuild(
   loadout: LoadoutRecord,
 ): Promise<SavedBuildDetail> {
   const parsed = parsePayload(payload);
+  const captain = parsed?.characters.find((row) => row.id === loadout.characterId) ?? null;
   const slots: SavedBuildSlot[] = [];
   for (const raw of loadout.slots) {
     const slot = await resolveSlot(catalog, raw);
@@ -109,9 +109,8 @@ export async function describeSavedBuild(
     dutyOfficers: [],
     notes: null,
     captainSpecializations: {
-      status: "not-implemented",
-      primary: null,
-      secondary: null,
+      primary: captain?.primarySpecialization ?? null,
+      secondary: captain?.secondarySpecialization ?? null,
     },
     missing: [
       "Duty officers are not stored on saved builds.",
@@ -231,7 +230,12 @@ function groupBoffs(
 }
 
 function parsePayload(payload: unknown): {
-  characters: Array<{ id: string; name: string }>;
+  characters: Array<{
+    id: string;
+    name: string;
+    primarySpecialization?: string;
+    secondarySpecialization?: string;
+  }>;
   loadouts: LoadoutRecord[];
 } | null {
   if (!isRecord(payload) || !Array.isArray(payload.characters) || !Array.isArray(payload.loadouts)) {
@@ -243,6 +247,12 @@ function parsePayload(payload: unknown): {
       {
         id: row.id,
         name: row.name,
+        ...(typeof row.primarySpecialization === "string" && row.primarySpecialization
+          ? { primarySpecialization: row.primarySpecialization }
+          : {}),
+        ...(typeof row.secondarySpecialization === "string" && row.secondarySpecialization
+          ? { secondarySpecialization: row.secondarySpecialization }
+          : {}),
       },
     ];
   });

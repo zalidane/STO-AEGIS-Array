@@ -186,7 +186,7 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
     {
       title: "Get saved build",
       description:
-        "Read one saved build from a share by id or name. Returns ship, every filled slot with item name, mark, rarity, and modifiers, bridge officer seating and abilities, traits, and starship traits. Slot ids match check_build. Duty officers and notes are reported missing when the builder does not store them. Captain primary and secondary specializations are marked not-implemented.",
+        "Read one saved build from a share by id or name. Returns ship, every filled slot with item name, mark, rarity, and modifiers, bridge officer seating and abilities, traits, and starship traits. Slot ids match check_build. Duty officers and notes are reported missing when the builder does not store them. Captain primary and secondary specializations come from the captain record, or null if none was chosen.",
       inputSchema: z.object({
         share: z.string().describe("Share code or https://aegisarray.com/c/<code> URL."),
         id: z.string().optional().describe("Saved build id."),
