@@ -86,22 +86,22 @@ When suggesting a build, state which pillar balance it uses: balanced, solo-safe
 
 ## Play context
 
-Ask or infer solo versus group, and Normal, Advanced, or Elite. Solo and higher difficulty need more survival tools. Group play can share some heals, but `Extend Shields` cannot target self, so it is a poor solo pick. ([extend, accessed 2027-01-01](https://stowiki.net/wiki/Extend_Shields_(ability)))
+Ask or infer solo versus group, and Normal, Advanced, or Elite. Solo and higher difficulty need more survival tools. Group play can share some heals, but `Extend Shields` cannot target self, so it is a poor solo pick. Rank I is Lieutenant and Rank III needs a Commander seat. ([extend, accessed 2027-01-01](https://stowiki.net/wiki/Extend_Shields_(ability)))
 
 Baseline: keep at least two heal or resist bridge officer tools. Solo, Advanced, and Elite need more than that baseline.
 
 ## Baseline survival kit
 
-Seat these when the hull has the matching career seat and rank. Rank I / II / III follow Ensign, Lieutenant, and Lt. Commander unless noted.
+Seat these when the hull has the matching career seat and rank. Rank I / II / III follow Ensign, Lieutenant, and Lt. Commander unless noted. Rank III of Reverse Shield Polarity, Auxiliary Power to the Structural Integrity Field, and Extend Shields needs a Commander seat.
 
 - `Hazard Emitters`: Science, Rank I Ensign. Hull heal over time, hazard cleanse, and a resistance buff. Heal and resistance scale with Auxiliary Power. ([hazard, accessed 2027-01-01](https://stowiki.net/wiki/Hazard_Emitters_(ability)))
 - `Science Team`: Science, Rank I Ensign. Shield repair and science-debuff cleanse. Shield heal scales with Shield Restoration. ([science-team, accessed 2027-01-01](https://stowiki.net/wiki/Science_Team_(ability)))
 - `Engineering Team`: Engineering, Rank I Ensign. Instant hull heal and engineering cleanse. Heal scales with Hull Restoration. ([eng-team, accessed 2027-01-01](https://stowiki.net/wiki/Engineering_Team_(ability)))
 - `Tactical Team`: Tactical, Rank I Ensign. Redistributes shields under attack and clears tactical debuffs. ([tac-team, accessed 2027-01-01](https://stowiki.net/wiki/Tactical_Team_(ability)))
 - `Emergency Power to Shields`: Engineering, Rank I Ensign. Shield heal, shield power, and shield resistance. Heal scales with Shield Restoration. Shares a category cooldown with other Emergency Power abilities. ([epts, accessed 2027-01-01](https://stowiki.net/wiki/Emergency_Power_to_Shields_(ability)))
-- `Reverse Shield Polarity`: Engineering, Rank I Lieutenant. Incoming energy damage heals the hit facing. Heal scales with Shield Restoration and shield power. ([rsp, accessed 2027-01-01](https://stowiki.net/wiki/Reverse_Shield_Polarity_(ability)))
+- `Reverse Shield Polarity`: Engineering, Rank I Lieutenant, Rank III Commander. Incoming energy damage heals the hit facing. Heal scales with Shield Restoration and shield power. ([rsp, accessed 2027-01-01](https://stowiki.net/wiki/Reverse_Shield_Polarity_(ability)))
 - `Transfer Shield Strength`: Science, Rank I Ensign. Shield heal over time and a small shield-resistance buff. Effectiveness scales with Auxiliary Power. Shield heal also scales with Shield Restoration. ([tss, accessed 2027-01-01](https://stowiki.net/wiki/Transfer_Shield_Strength_(ability)))
-- `Auxiliary Power to the Structural Integrity Field`: Engineering, Rank I Lieutenant. Instant hull heal and damage resistance. Heal and resistance scale with Auxiliary Power, which pairs well with high-Aux exotic builds. ([a2sif, accessed 2027-01-01](https://stowiki.net/wiki/Auxiliary_Power_to_the_Structural_Integrity_Field_(ability)))
+- `Auxiliary Power to the Structural Integrity Field`: Engineering, Rank I Lieutenant, Rank III Commander. Instant hull heal and damage resistance. Heal and resistance scale with Auxiliary Power, which pairs well with high-Aux exotic builds. ([a2sif, accessed 2027-01-01](https://stowiki.net/wiki/Auxiliary_Power_to_the_Structural_Integrity_Field_(ability)))
 - `Polarize Hull`: Science, Rank I Ensign. Large damage resistance plus tractor and teleport immunity. Resistance scales with Auxiliary Power. ([polarize, accessed 2027-01-01](https://stowiki.net/wiki/Polarize_Hull_(ability)))
 
 Do not give up every heal for damage.
@@ -137,6 +137,16 @@ Never ignore this pillar. Heals that sit on cooldown do not keep a solo ship ali
 - Consoles that reduce recharge: **verify:** name a specific recharge console only after `get_item` shows that effect.
 
 `Emergency Power to Auxiliary` raises Aux, Exotic Particle Generator, and Control Expertise. It is an Aux tool, not a general bridge officer cooldown reset. ([epta, accessed 2027-01-01](https://stowiki.net/wiki/Emergency_Power_to_Auxiliary_(ability)))
+
+## Reference builds
+
+STOBetter intro builds are newer Elite-capable baselines across budgets. Older r/stobuilds posts from Seasons 11.5-13 are historical. Use a matching tank or balanced damage baseline, then keep the three-pillar default unless the player asks for a high-end skew. Do not copy a loadout wholesale. ([intro-builds, accessed 2027-01-01](https://www.stobetter.com/intro-builds/))
+
+- New / free-to-play: [BO - T5 Sovereign](https://www.stobetter.com/intro-builds/eph289/bo-t5-sovereign) (Eph289, starter) is a Beam Overload cruiser described as survivable through Advanced on a barebones budget.
+- Mid: [HvyTank - Fleet Buran](https://www.stobetter.com/intro-builds/tilor/hvytank-fleet-buran) (Tilor, economy) is a low-cost heavy tank that can also serve as a durable generalist. [HvyTank - Lexington](https://www.stobetter.com/intro-builds/tilor/uss-dragonscale-tank) (Tilor, midrange) holds about 90% attacks-in.
+- Endgame: [HvyTank - Chronos](https://www.stobetter.com/intro-builds/eph289/Chronos) (Eph289, premium) is a plasma Fire at Will tank built to draw fire on punishing TFOs. Eph289's non-support builds are meant to stay independently capable on Elite maps, with survivability alongside DPS.
+- Whale (optional): [HvyTank - Verity](https://www.stobetter.com/intro-builds/jay/USS-Bedivere) (Jay, signature) is a high-cost Legendary Command Dreadnought tank tuned for about 90% attacks-in on Hive Space Elite.
+- Caution: [Kinetic - Tzen-tar](https://www.stobetter.com/intro-builds/tilor/kinetic-tzen-tar) (Tilor, signature) posts high kinetic DPS and spends almost nothing on survivability. Do not treat that trade as the default.
 
 ## check_build heuristic
 
@@ -176,5 +186,6 @@ Accessed 2027-01-01.
 - [grace](https://stowiki.net/wiki/Grace_Under_Fire_(space_trait))
 - [ipo](https://stowiki.net/wiki/Trait:_Improved_Photonic_Officer)
 - [calm](https://stowiki.net/wiki/Calm_Before_the_Storm_(starship_trait))
+- [intro-builds](https://www.stobetter.com/intro-builds/) — accessed 2027-01-01; newer than r/stobuilds Season 11.5-13 posts
 - AEGIS Extractor JSON, local commit dated 2026-11-22
 - In-game testing by the site owner: Advanced patrol deaths on a radiation Science Tester tray with almost no self-heals

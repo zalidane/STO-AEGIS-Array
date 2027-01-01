@@ -49,5 +49,6 @@ describe("MCP docs copy", () => {
     expect(text).toMatch(/survivability/);
     expect(text).toMatch(/cooldown reduction/);
     expect(text).toMatch(/Build guides/);
+    expect(text).toMatch(/STOBetter/);
   });
 });

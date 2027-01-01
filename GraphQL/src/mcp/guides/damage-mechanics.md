@@ -89,6 +89,19 @@ Use the same energy element across energy weapons so type-specific consoles bene
 
 Begin with one weapon class, beams or cannons, unless a trait or Intel Surgical Strikes specifically supports mixing. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt); [energy-basics, March 2026](https://www.stobetter.com/new-f2p/energy-basics))
 
+## Reference builds
+
+STOBetter intro builds cover energy, exotic, projectile, carrier, support, and tank types across starter through signature budgets. Use them as high-damage and budget baselines, then adapt to the collection. Older r/stobuilds posts from Seasons 11.5-13 are historical. Summaries are in AEGIS wording; do not copy loadouts wholesale. The machine-readable list is on `list_build_guides` and `get_build_guide`. ([intro-builds, accessed 2027-01-01](https://www.stobetter.com/intro-builds/))
+
+- Energy beams: [BO - T5 Sovereign](https://www.stobetter.com/intro-builds/eph289/bo-t5-sovereign) (starter) is a free-to-play Phaser Beam Overload cruiser. [BO - Gagarin](https://www.stobetter.com/intro-builds/eph289/bo-gagarin) (economy) is the first C-store step up. [FAW - Legendary Inquiry](https://www.stobetter.com/intro-builds/eph289/Inquiry) (premium) is a survivable Fire at Will platform.
+- Energy cannons: [CSV - M'Chla](https://www.stobetter.com/intro-builds/eph289/csv-mchla) (starter) is a no-frills Klingon Scatter Volley bird-of-prey. [CSV - Earhart](https://www.stobetter.com/intro-builds/eph289/csv-earhart) (economy) adds a hangar and experimental weapon. [CSV - Inquiry](https://www.stobetter.com/intro-builds/jay/csv-inquiry) (signature) is a high-cost Scatter Volley battlecruiser.
+- Other energy modes: [RRTW - Legendary JHAS](https://www.stobetter.com/intro-builds/eph289/rrtw-legendary-jhas) (economy) is an entry Reroute Reserves to Weapons build. [SS - Hydra](https://www.stobetter.com/intro-builds/jay/ss-hydra) (signature) is a high-end Surgical Strikes destroyer.
+- Exotic and DEWSci: see `radiation`. Starter [Exotic - T5 Intrepid](https://www.stobetter.com/intro-builds/jay/exotic-t5-intrepid), economy [Exotic - Palatine](https://www.stobetter.com/intro-builds/eph289/exotic-palatine), premium [Exotic - Verne](https://www.stobetter.com/intro-builds/jay/exotic-verne), signature [Exotic - Annorax](https://www.stobetter.com/intro-builds/jay/exotic-annorax).
+- Kinetic and torpedoes: see `torpedoes`. Starter [Kinetic - T5 T'Varo Refit](https://www.stobetter.com/intro-builds/tilor/kinetic-t5-tvaro-refit), economy [Kinetic - Shangri-la](https://www.stobetter.com/intro-builds/tilor/kinetic-shangri-la), premium [Kinetic - Eagle](https://www.stobetter.com/intro-builds/eph289/kinetic-eagle).
+- Carriers: [Carrier - Kar'Fi](https://www.stobetter.com/intro-builds/eph289/carrier-karfi) (starter) is an entry two-bay carrier. [Carrier - Vonph](https://www.stobetter.com/intro-builds/eph289/carrier-vonph) (premium) puts more than half its damage into hangar pets.
+
+Keep one energy element on beam and cannon baselines unless a cited hybrid specifically mixes flavors.
+
 ## Survivability is not a damage comparison
 
 A higher damage number does not win if the ship dies. Keep a baseline survival kit and some cooldown reduction even on a damage-focused tray. Solo and Advanced or Elite need more heals than a supported group run. Details, ability ranks, and sources are in `survivability`.
@@ -110,5 +123,6 @@ Accessed 2026-12-31 unless a revision date is given.
 - [accuracy](https://www.reddit.com/r/stobuilds/comments/6o56uh/accuracy_and_defense) — 2017-07-18; older post
 - [powerdrain](https://www.reddit.com/r/stobuilds/wiki/math/powerdrain) — 2016 review with Season 13 notes; outdated except for the Season 13 change
 - [energy-basics](https://www.stobetter.com/new-f2p/energy-basics) — March 2026
+- [intro-builds](https://www.stobetter.com/intro-builds/) — accessed 2027-01-01; newer than r/stobuilds Season 11.5-13 posts
 - [endgame](https://www.stobetter.com/new-f2p) — undated
 - In-game testing by the site owner, Dec 31 2026: Rallus tooltips, Science mode, out of combat

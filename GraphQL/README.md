@@ -15,7 +15,7 @@ npm run dev:graphql       # http://localhost:4000/graphql
 
 `PORT` defaults to `4000`. GraphiQL is served at `/graphql`. Schema files under `src/schema/` are loaded at process start; restart the server after editing `.graphql` files.
 
-Read-only MCP lives at `/mcp` on this same process (Streamable HTTP). Catalog tools are anonymous. Collection tools take a share code or `https://aegisarray.com/c/<code>` URL. Build guides live in `src/mcp/guides/*.md` and are exposed as `list_build_guides`, `get_build_guide`, and `aegis://guides/<id>`. The Vue origin proxies `/mcp` the same way it proxies `/auth`. Connect instructions: site page `/docs/mcp`.
+Read-only MCP lives at `/mcp` on this same process (Streamable HTTP). Catalog tools are anonymous. Collection tools take a share code or `https://aegisarray.com/c/<code>` URL. Build guides live in `src/mcp/guides/*.md` and are exposed as `list_build_guides`, `get_build_guide`, and `aegis://guides/<id>`. STOBetter intro-build references live in `src/mcp/referenceBuilds.json` and are returned with those tools and at `aegis://reference-builds`. The Vue origin proxies `/mcp` the same way it proxies `/auth`. Connect instructions: site page `/docs/mcp`.
 
 ## Site sign-in
 

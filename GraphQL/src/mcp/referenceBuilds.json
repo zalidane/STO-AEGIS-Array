@@ -1,0 +1,1469 @@
+{
+  "source": "https://www.stobetter.com/intro-builds/",
+  "accessed": "2027-01-01",
+  "note": "STOBetter intro builds are newer Elite-capable baselines. Older r/stobuilds internal-build posts from Seasons 11.5-13 are historical. Summaries are AEGIS wording, not copied loadouts. Adapt a matching baseline to the player's collection, three-pillar balance, and shopping list.",
+  "unreachable": [
+    "The intro-builds index loaded, but its Detailed Build Table is an Airtable embed whose rows did not appear in static HTML or markdown fetch.",
+    "Airtable CSV export redirected to a login page.",
+    "Jay's Compendium is an ideas page, not a finished build, and is omitted."
+  ],
+  "budgetSources": {
+    "eph289": "Author page Price Tier, accessed 2027-01-01. Some individual pages still use older signature/premium boilerplate.",
+    "jay": "Author page budget sections, accessed 2027-01-01. Jay lists support builds as Signature because of the costing model.",
+    "tilor": "Individual build pages, 'This is a <tier> build', accessed 2027-01-01. Tilor's author page does not list price tiers."
+  },
+  "builds": [
+    {
+      "id": "eph289-arbiter",
+      "title": "FAW - Arbiter",
+      "author": "eph289",
+      "ship": "Arbiter (Fleet Avenger) Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Arbiter",
+      "buildType": "energy-beam",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Fire at Will Phaser battlecruiser that stays sturdy enough to tank on Advanced while still posting Elite-caliber damage.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-chronos",
+      "title": "HvyTank - Chronos",
+      "author": "eph289",
+      "ship": "Chronos Temporal Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Chronos",
+      "buildType": "tank",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium plasma Fire at Will heavy tank built to draw fire on punishing TFOs, using Temporal Operative abilities.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "eph289-dranuur",
+      "title": "Exotic - Dranuur",
+      "author": "eph289",
+      "ship": "Lukari Dranuur Scout Ship",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Dranuur",
+      "buildType": "exotic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium exotic scout that leans on anomalies and science seating for high area damage.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "eph289-earhart",
+      "title": "Kinetic - Earhart",
+      "author": "eph289",
+      "ship": "Fleet Engle Strike Wing Escort",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Earhart",
+      "buildType": "kinetic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium quantum-focused torpedo boat on a strike-wing escort, using Command seating rather than a mixed kinetic loadout.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "eph289-equinox",
+      "title": "Exotic - Fleet Nova",
+      "author": "eph289",
+      "ship": "Fleet Nova Pilot Scout Ship",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Equinox",
+      "buildType": "exotic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium close-range exotic build that mixes Pilot abilities and point-blank area effects with Gravity Well fundamentals.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "eph289-eternal",
+      "title": "DEWSci - Eternal",
+      "author": "eph289",
+      "ship": "Eternal Temporal Multi-Mission Science Vessel",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Eternal",
+      "buildType": "dewSci",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange DEWSci ship that splits damage between disruptor cannons and science abilities such as Gravity Well.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "eph289-exotic-lolah",
+      "title": "Exotic - Lo'LaH",
+      "author": "eph289",
+      "ship": "Lo'laH Intel Science Destroyer",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Exotic-LoLaH",
+      "buildType": "exotic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium exotic destroyer that leans more tactical, using Intel and Command seating on a budget-conscious science platform.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "eph289-inquiry",
+      "title": "FAW - Legendary Inquiry",
+      "author": "eph289",
+      "ship": "Legendary Inquiry Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Inquiry",
+      "buildType": "energy-beam",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Fire at Will Phaser battlecruiser used as a survivable area-damage platform and Eph289's highest DPS build.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-presidio",
+      "title": "SupTank - Presidio",
+      "author": "eph289",
+      "ship": "Presidio Tactical Command Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Presidio",
+      "buildType": "support-tank",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium support tank that draws fire and adds Suppression Barrage debuffs while still surviving heavy incoming damage.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "eph289-projectile-scimitar",
+      "title": "Kinetic - Scimitar",
+      "author": "eph289",
+      "ship": "Legendary Scimitar Intel Dreadnought Warbird",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Projectile-Scimitar",
+      "buildType": "kinetic",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange mixed kinetic Scimitar using torpedoes, mines, and exotic projectile tools as an entry into high-end torpedo play.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "eph289-quark",
+      "title": "BO - Quark",
+      "author": "eph289",
+      "ship": "Ferengi Quark Marauder",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Quark",
+      "buildType": "energy-beam",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Tetryon Beam Overload build that stacks shield-weakening effects for high single-target damage.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-surgical-scimitar",
+      "title": "SS - Scimitar",
+      "author": "eph289",
+      "ship": "Legendary Scimitar Intel Dreadnought Warbird",
+      "url": "https://www.stobetter.com/intro-builds/eph289/Surgical-Scimitar",
+      "buildType": "energy-mode",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium plasma Surgical Strikes build on the Legendary Scimitar, using Intel seating for high energy DPS.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-bo-gagarin",
+      "title": "BO - Gagarin",
+      "author": "eph289",
+      "ship": "Fleet Shepard Miracle Worker Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/bo-gagarin",
+      "buildType": "energy-beam",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy beam build that shows the step from a free-to-play hull into the first C-store purchases and Mk XV gear.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-bo-noble",
+      "title": "BO - Noble",
+      "author": "eph289",
+      "ship": "Noble Intel Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/bo-noble",
+      "buildType": "energy-beam",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Beam Overload Phaser battlecruiser with a canon-style beam and torpedo layout and an affordable Sovereign-like platform.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-bo-t5-sovereign",
+      "title": "BO - T5 Sovereign",
+      "author": "eph289",
+      "ship": "T5 Sovereign Assault Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/bo-t5-sovereign",
+      "buildType": "energy-beam",
+      "budget": "starter",
+      "gearTier": "new",
+      "summary": "Starter Beam Overload Phaser cruiser for beginning or free-to-play players, survivable through Advanced.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "eph289-bo-world-razer",
+      "title": "BO - World Razer",
+      "author": "eph289",
+      "ship": "World Razer Temporal Juggernaut",
+      "url": "https://www.stobetter.com/intro-builds/eph289/bo-world-razer",
+      "buildType": "energy-beam",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature single-target Beam Overload build that uses Temporal and Command seating instead of Miracle Worker, Pilot, or Intel.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-carrier-blackguard",
+      "title": "Carrier - Blackguard",
+      "author": "eph289",
+      "ship": "Fleet Orion Blackguard Assault Carrier",
+      "url": "https://www.stobetter.com/intro-builds/eph289/carrier-blackguard",
+      "buildType": "carrier",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange carrier that aims past 1M DPS without relying on SAD or Scramble Fighters.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-carrier-karfi",
+      "title": "Carrier - Kar'Fi",
+      "author": "eph289",
+      "ship": "Fek'Ihri Kar'Fi Battle Carrier",
+      "url": "https://www.stobetter.com/intro-builds/eph289/carrier-karfi",
+      "buildType": "carrier",
+      "budget": "starter",
+      "gearTier": "new",
+      "summary": "Starter two-bay carrier that introduces hangar-focused play with disruptor cannons and almost no extra spend.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-carrier-vonph",
+      "title": "Carrier - Vonph",
+      "author": "eph289",
+      "ship": "Herald Vonph Dreadnought Carrier",
+      "url": "https://www.stobetter.com/intro-builds/eph289/carrier-vonph",
+      "buildType": "carrier",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium carrier that puts more than half its damage into hangar pets while the ship still contributes Fire at Will.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-crf-atlantis",
+      "title": "CRF - Atlantis",
+      "author": "eph289",
+      "ship": "Atlantis Temporal Destroyer",
+      "url": "https://www.stobetter.com/intro-builds/eph289/crf-atlantis",
+      "buildType": "energy-cannon",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium polaron Cannon Rapid Fire destroyer that adds Gravity Well and Recursive Shearing for extra amplification.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-csv-chimesh",
+      "title": "CSV - Chimesh",
+      "author": "eph289",
+      "ship": "Andorian Chimesh Pilot Escort",
+      "url": "https://www.stobetter.com/intro-builds/eph289/csv-chimesh",
+      "buildType": "energy-cannon",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium antiproton Cannon Scatter Volley escort focused on area energy damage and Pilot abilities.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-csv-constitution-mw-fdc",
+      "title": "CSV - Constitution MW FDC",
+      "author": "eph289",
+      "ship": "Constitution Miracle Worker Flight Deck Carrier",
+      "url": "https://www.stobetter.com/intro-builds/eph289/csv-constitution-mw-fdc",
+      "buildType": "energy-cannon",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium phaser Cannon Scatter Volley flight-deck carrier with two fighter bays, Unconventional Systems, and Miracle Worker tools.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-csv-earhart",
+      "title": "CSV - Earhart",
+      "author": "eph289",
+      "ship": "Fleet Engle (Earhart) Strike Wing Escort",
+      "url": "https://www.stobetter.com/intro-builds/eph289/csv-earhart",
+      "buildType": "energy-cannon",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy phaser Cannon Scatter Volley strike-wing escort with an experimental weapon and hangar, built as a first 1M DPS budget ship.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-csv-mchla",
+      "title": "CSV - M'Chla",
+      "author": "eph289",
+      "ship": "M'Chla Bird-of-Prey Refit",
+      "url": "https://www.stobetter.com/intro-builds/eph289/csv-mchla",
+      "buildType": "energy-cannon",
+      "budget": "starter",
+      "gearTier": "new",
+      "summary": "Starter disruptor Cannon Scatter Volley bird-of-prey for Klingon recruits, with almost no extra cost.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-csv-nagus",
+      "title": "CSV - Nagus",
+      "author": "eph289",
+      "ship": "Ferengi Nagus Marauder",
+      "url": "https://www.stobetter.com/intro-builds/eph289/csv-nagus",
+      "buildType": "energy-cannon",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange rainbow energy build that mixes weapon flavors with Cannon Scatter Volley and Beam Overload after Twinkling Lights.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-dewsci-lamarr",
+      "title": "DEWSci - Lamarr",
+      "author": "eph289",
+      "ship": "Lamarr Temporal Science Dreadnought",
+      "url": "https://www.stobetter.com/intro-builds/eph289/dewsci-lamarr",
+      "buildType": "dewSci",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium DEWSci dreadnought that pairs high-end Fire at Will phaser damage with exotic science abilities.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "eph289-erl-achilles",
+      "title": "ERL - Achilles",
+      "author": "eph289",
+      "ship": "Achilles Miracle Worker Heavy Destroyer",
+      "url": "https://www.stobetter.com/intro-builds/eph289/erl-achilles",
+      "buildType": "energy-mode",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Exceed Rated Limits experiment that mixes beams, cannons, and Miracle Worker seating for fast energy damage.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-exotic-ark-royal",
+      "title": "Exotic - Ark Royal",
+      "author": "eph289",
+      "ship": "Ark Royal Intel Science Carrier",
+      "url": "https://www.stobetter.com/intro-builds/eph289/exotic-ark-royal",
+      "buildType": "exotic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium exotic science carrier with a secondary deflector and two hangar bays, built around Gravity Well area damage.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "eph289-exotic-palatine",
+      "title": "Exotic - Palatine",
+      "author": "eph289",
+      "ship": "Palatine Multi-Mission Reconnaissance Explorer",
+      "url": "https://www.stobetter.com/intro-builds/eph289/exotic-palatine",
+      "buildType": "exotic",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy exotic explorer that uses transferable science staples and Gravity Well to stay Elite-capable on a low spend.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "eph289-faw-legendary-neghvar",
+      "title": "FAW - Legendary Negh'Var",
+      "author": "eph289",
+      "ship": "Legendary Negh'Var Intel Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/faw-legendary-neghvar",
+      "buildType": "energy-beam",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium disruptor Fire at Will battlecruiser that uses Unconventional Systems, Miracle Worker, and Intel seating.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-kinetic-eagle",
+      "title": "Kinetic - Eagle",
+      "author": "eph289",
+      "ship": "Terran Eagle Pilot Raider",
+      "url": "https://www.stobetter.com/intro-builds/eph289/kinetic-eagle",
+      "buildType": "kinetic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium mixed torpedo boat that uses the Eagle Covert Warhead Module and Pilot seating to push the kinetic DPS ceiling.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "eph289-kinetic-garrett",
+      "title": "Kinetic - Garrett",
+      "author": "eph289",
+      "ship": "Garrett Command Alliance Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/kinetic-garrett",
+      "buildType": "kinetic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium mixed kinetic dreadnought that pairs Recursive Shearing with high-rank Command powers for single-target torpedo damage.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "eph289-kinetic-lexington",
+      "title": "Kinetic - Lexington",
+      "author": "eph289",
+      "ship": "Terran Lexington Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/kinetic-lexington",
+      "buildType": "kinetic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium dedicated minelayer on the Terran Lexington, treating mines as the main damage source.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "eph289-rrtw-legendary-jhas",
+      "title": "RRTW - Legendary JHAS",
+      "author": "eph289",
+      "ship": "Legendary Jem'Hadar Attack Ship",
+      "url": "https://www.stobetter.com/intro-builds/eph289/rrtw-legendary-jhas",
+      "buildType": "energy-mode",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy Reroute Reserves to Weapons starter for Pilot builds, using disruptors on the Legendary Jem'Hadar attack ship.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-rrtw-predator",
+      "title": "RRTW - Predator",
+      "author": "eph289",
+      "ship": "Hirogen Predator Heavy Escort",
+      "url": "https://www.stobetter.com/intro-builds/eph289/rrtw-predator",
+      "buildType": "energy-mode",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium disruptor Reroute Reserves to Weapons escort that uses the Pilot overhaul for high energy DPS.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "eph289-support-ahwahnee",
+      "title": "Support - Ahwahnee",
+      "author": "eph289",
+      "ship": "Ahwahnee Command Carrier",
+      "url": "https://www.stobetter.com/intro-builds/eph289/support-ahwahnee",
+      "buildType": "support",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Gravity Well III support carrier with two bays, Miracle Worker powers, and Attack Pattern Omega.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "eph289-support-valdres",
+      "title": "Support - Valdres",
+      "author": "eph289",
+      "ship": "Fleet Norway Command Strike Wing Escort",
+      "url": "https://www.stobetter.com/intro-builds/eph289/support-valdres",
+      "buildType": "support",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Fire at Will support escort focused on high-rank tactical and Command debuffs.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "eph289-suptank-styx",
+      "title": "SupTank - Styx",
+      "author": "eph289",
+      "ship": "Styx Terran Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/eph289/suptank-styx",
+      "buildType": "support-tank",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium antiproton support tank that draws fire and adds team debuffs while using Suppression Barrage.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "eph289-torpsci-trailblazer",
+      "title": "TorpSci - Trailblazer",
+      "author": "eph289",
+      "ship": "Terran Trailblazer Science Warship",
+      "url": "https://www.stobetter.com/intro-builds/eph289/torpsci-trailblazer",
+      "buildType": "torpSci",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium TorpSci hybrid that mixes kinetic torpedo concepts with exotic science abilities.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "jay-kcs-parallel-lines",
+      "title": "CRF - Fleet Theseus",
+      "author": "jay",
+      "ship": "Fleet Theseus Temporal Escort",
+      "url": "https://www.stobetter.com/intro-builds/jay/KCS-Parallel-Lines",
+      "buildType": "energy-cannon",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Cannon Rapid Fire escort on the Fleet Theseus, a budget-minded tactical platform.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-lexington",
+      "title": "CSV - Lexington",
+      "author": "jay",
+      "ship": "Terran Lexington Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/Lexington",
+      "buildType": "energy-cannon",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Cannon Scatter Volley Lexington that uses Unconventional Systems and controls to cut expensive console cooldowns.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-rhongomiant",
+      "title": "SS - Kelvin Intel BC",
+      "author": "jay",
+      "ship": "Legendary Kelvin Intel Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/Rhongomiant",
+      "buildType": "energy-mode",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Surgical Strikes build on the Legendary Kelvin Intel Cruiser.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-uss-bedivere",
+      "title": "HvyTank - Verity",
+      "author": "jay",
+      "ship": "Legendary Command Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/USS-Bedivere",
+      "buildType": "tank",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature heavy tank on the Legendary Command Dreadnought, tuned to hold about 90% attacks-in on Hive Space Elite.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "jay-uss-penumbra",
+      "title": "DEWSci - Fleet Nova",
+      "author": "jay",
+      "ship": "Fleet Equinox Pilot Scout Ship",
+      "url": "https://www.stobetter.com/intro-builds/jay/USS-Penumbra",
+      "buildType": "dewSci",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium DEWSci Equinox that mixes phaser cannons with exotic abilities on a Pilot scout.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "jay-uss-von-neumann",
+      "title": "CSV - Fleet Saber",
+      "author": "jay",
+      "ship": "Fleet Sabre Miracle Worker Escort",
+      "url": "https://www.stobetter.com/intro-builds/jay/USS-Von-Neumann",
+      "buildType": "energy-cannon",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Cannon Scatter Volley escort on the Fleet Sabre, a simple Miracle Worker tactical platform.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-bo-atlantis",
+      "title": "BO - Atlantis",
+      "author": "jay",
+      "ship": "Atlantis Temporal Destroyer",
+      "url": "https://www.stobetter.com/intro-builds/jay/bo-atlantis",
+      "buildType": "energy-beam",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Beam Overload destroyer on the Atlantis Temporal Destroyer.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-bo-t5-vorcha-retrofit",
+      "title": "BO - T5 Vor'cha Retrofit",
+      "author": "jay",
+      "ship": "Vor'cha Battle Cruiser Retrofit",
+      "url": "https://www.stobetter.com/intro-builds/jay/bo-t5-vorcha-retrofit",
+      "buildType": "energy-beam",
+      "budget": "starter",
+      "gearTier": "new",
+      "summary": "Starter Beam Overload and Cannon Rapid Fire cruiser on the Vor'cha retrofit, built as a low-barrier budget ship.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-carrier-friendship",
+      "title": "Carrier - Friendship",
+      "author": "jay",
+      "ship": "Friendship Command Flight Deck Carrier",
+      "url": "https://www.stobetter.com/intro-builds/jay/carrier-friendship",
+      "buildType": "carrier",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature carrier on the Friendship Command flight-deck carrier, built as a high-budget hangar and broadside platform.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-csv-achilles",
+      "title": "CSV - Achilles",
+      "author": "jay",
+      "ship": "Achilles Miracle Worker Heavy Destroyer",
+      "url": "https://www.stobetter.com/intro-builds/jay/csv-achilles",
+      "buildType": "energy-cannon",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Cannon Scatter Volley destroyer on the Achilles Miracle Worker heavy destroyer.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-csv-fleet-nova",
+      "title": "CSV - Fleet Nova",
+      "author": "jay",
+      "ship": "Fleet Nova Pilot Scout Ship",
+      "url": "https://www.stobetter.com/intro-builds/jay/csv-fleet-nova",
+      "buildType": "energy-cannon",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Cannon Scatter Volley build on the Fleet Nova scout, paired with Jay's DEWSci take on the same hull.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-csv-inquiry",
+      "title": "CSV - Inquiry",
+      "author": "jay",
+      "ship": "Inquiry Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/csv-inquiry",
+      "buildType": "energy-cannon",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature Cannon Scatter Volley Inquiry, Jay's highest-parsing energy ship and a high-cost Lexington alternative.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-csv-legendary-inquiry",
+      "title": "CSV - Legendary Inquiry",
+      "author": "jay",
+      "ship": "Legendary Avenger Miracle Worker Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/csv-legendary-inquiry",
+      "buildType": "energy-cannon",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature Cannon Scatter Volley plasma build on the Legendary Avenger Miracle Worker battlecruiser.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-dewsci-chekov",
+      "title": "DEWSci - Chekov",
+      "author": "jay",
+      "ship": "Chekov Intel Science Warship",
+      "url": "https://www.stobetter.com/intro-builds/jay/dewsci-chekov",
+      "buildType": "dewSci",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium DEWSci Surgical Strikes science warship that mixes energy weapons with exotic tools.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "jay-dewsci-fleet-scryer",
+      "title": "DEWSci - Fleet Scryer",
+      "author": "jay",
+      "ship": "Fleet Scryer Intel Science Vessel",
+      "url": "https://www.stobetter.com/intro-builds/jay/dewsci-fleet-scryer",
+      "buildType": "dewSci",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy DEWSci Surgical Strikes build on the Fleet Scryer, aimed at a first T6 science ship.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "jay-dewsci-vengeance",
+      "title": "DEWSci - Vengeance",
+      "author": "jay",
+      "ship": "Kelvin Timeline Intel Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/dewsci-vengeance",
+      "buildType": "dewSci",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature DEWSci dreadnought on the Kelvin Timeline Intel Dreadnought Cruiser.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "jay-erl-crossfield-refit",
+      "title": "ERL - Crossfield Refit",
+      "author": "jay",
+      "ship": "Crossfield Science Spearhead Refit",
+      "url": "https://www.stobetter.com/intro-builds/jay/erl-crossfield-refit",
+      "buildType": "energy-mode",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium DEWSci Exceed Rated Limits build on the Crossfield Spearhead Refit.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-erl-empersa",
+      "title": "ERL - Empersa",
+      "author": "jay",
+      "ship": "Empersa Alliance Miracle Worker Juggernaut",
+      "url": "https://www.stobetter.com/intro-builds/jay/erl-empersa",
+      "buildType": "energy-mode",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Exceed Rated Limits juggernaut on the Empersa Alliance Miracle Worker Juggernaut.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-exotic-annorax",
+      "title": "Exotic - Annorax",
+      "author": "jay",
+      "ship": "Krenim Annorax Science Dreadnought",
+      "url": "https://www.stobetter.com/intro-builds/jay/exotic-annorax",
+      "buildType": "exotic",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature exotic science dreadnought that stacks EPG anomalies, exotic torpedoes, and high-end clicky consoles, with Aux2SIF on the spam bar.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "jay-exotic-t5-intrepid",
+      "title": "Exotic - T5 Intrepid",
+      "author": "jay",
+      "ship": "Long Range Science Vessel Retrofit",
+      "url": "https://www.stobetter.com/intro-builds/jay/exotic-t5-intrepid",
+      "buildType": "exotic",
+      "budget": "starter",
+      "gearTier": "new",
+      "summary": "Starter exotic build on the free T5 Long Range Science Vessel Retrofit, using transferable science staples.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "jay-exotic-verne",
+      "title": "Exotic - Verne",
+      "author": "jay",
+      "ship": "Verne Temporal Science Vessel",
+      "url": "https://www.stobetter.com/intro-builds/jay/exotic-verne",
+      "buildType": "exotic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium exotic build on the Verne Temporal Science Vessel, treated as a meta exotic platform.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "jay-faw-fleet-arbiter",
+      "title": "FAW - Fleet Arbiter",
+      "author": "jay",
+      "ship": "Fleet Arbiter Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/faw-fleet-arbiter",
+      "buildType": "energy-beam",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy Fire at Will Fleet Arbiter, a long-standing low-investment community staple.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-hvytank-sirius",
+      "title": "HvyTank - Sirius",
+      "author": "jay",
+      "ship": "Sirius Command Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/hvytank-sirius",
+      "buildType": "tank",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium heavy tank on the Sirius Command Dreadnought, sitting between the Bedivere damage tank and the Verity support tank.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "jay-kinetic-durgath",
+      "title": "Kinetic - Durgath",
+      "author": "jay",
+      "ship": "Durgath Temporal Dreadnought",
+      "url": "https://www.stobetter.com/intro-builds/jay/kinetic-durgath",
+      "buildType": "kinetic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium mixed kinetic and carrier hybrid on the Durgath Temporal Dreadnought.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "jay-kinetic-shvhal",
+      "title": "Kinetic - Sh'vhal",
+      "author": "jay",
+      "ship": "Sh'vhal Temporal Science Spearhead",
+      "url": "https://www.stobetter.com/intro-builds/jay/kinetic-shvhal",
+      "buildType": "kinetic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium mixed kinetic spearhead that was Jay's first torpedo build past 1M DPS.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "jay-rrtw-khaiell",
+      "title": "RRtW - Khaiell",
+      "author": "jay",
+      "ship": "Khaiell Engineering Pilot Warbird",
+      "url": "https://www.stobetter.com/intro-builds/jay/rrtw-khaiell",
+      "buildType": "energy-mode",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Reroute Reserves to Weapons warbird on the Khaiell Engineering Pilot platform.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-ss-fleet-cyclone",
+      "title": "SS - Fleet Cyclone",
+      "author": "jay",
+      "ship": "Fleet Cyclone Intel Escort",
+      "url": "https://www.stobetter.com/intro-builds/jay/ss-fleet-cyclone",
+      "buildType": "energy-mode",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy Surgical Strikes escort on the Fleet Cyclone, a budget heavy hitter.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-ss-hydra",
+      "title": "SS - Hydra",
+      "author": "jay",
+      "ship": "Hydra Intel Destroyer",
+      "url": "https://www.stobetter.com/intro-builds/jay/ss-hydra",
+      "buildType": "energy-mode",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature phaser Surgical Strikes destroyer on the Hydra Intel Destroyer.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-ss-noble-intel-bc",
+      "title": "SS - Noble Intel BC",
+      "author": "jay",
+      "ship": "Noble Intel Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/ss-noble-intel-bc",
+      "buildType": "energy-mode",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Surgical Strikes battlecruiser on the Noble Intel Battlecruiser.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-ss-salcombe",
+      "title": "SS - Salcombe",
+      "author": "jay",
+      "ship": "Salcombe Intel Escort",
+      "url": "https://www.stobetter.com/intro-builds/jay/ss-salcombe",
+      "buildType": "energy-mode",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Surgical Strikes escort that copies the Hydra layout on a more economical Salcombe.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "jay-support-glenn",
+      "title": "Support - Glenn",
+      "author": "jay",
+      "ship": "Legendary Temporal Operative Science Vessel",
+      "url": "https://www.stobetter.com/intro-builds/jay/support-glenn",
+      "buildType": "support",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature science support that stacks resistance debuffs, with Gravity Well III as the control anchor.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "jay-support-typhon",
+      "title": "Support - Typhon",
+      "author": "jay",
+      "ship": "Typhon Command Escort Carrier",
+      "url": "https://www.stobetter.com/intro-builds/jay/support-typhon",
+      "buildType": "support",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature support escort carrier on the Typhon, built to amplify team damage.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "jay-support-vonph",
+      "title": "Support - Vonph",
+      "author": "jay",
+      "ship": "Herald Vonph Dreadnought Carrier",
+      "url": "https://www.stobetter.com/intro-builds/jay/support-vonph",
+      "buildType": "support",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature support carrier on the Vonph, using that hull's unusual support seating.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "jay-suptank-verity",
+      "title": "SupTank - Verity",
+      "author": "jay",
+      "ship": "Legendary Command Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/jay/suptank-verity",
+      "buildType": "support-tank",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature support tank on the same Legendary Command Dreadnought as the Bedivere, adding energy-weapon support to tanking.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "tilor-bo-typhoon",
+      "title": "BO - Typhoon",
+      "author": "tilor",
+      "ship": "Typhoon",
+      "url": "https://www.stobetter.com/intro-builds/tilor/bo-typhoon",
+      "buildType": "energy-beam",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Beam Overload build on the Typhoon, close in role to Tilor's Legendary Excelsior beam boat.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-bwinomer-iktomi-exotic",
+      "title": "Exotic - Iktomi",
+      "author": "tilor",
+      "ship": "Tholian Iktomi",
+      "url": "https://www.stobetter.com/intro-builds/tilor/bwinomer-iktomi-exotic",
+      "buildType": "exotic",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature exotic Iktomi focused on Tholian universal consoles, including the Web Cannon, collected over many years.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "tilor-carrier-fleet-akira",
+      "title": "Carrier - Fleet Akira",
+      "author": "tilor",
+      "ship": "Fleet Akira Heavy Strike Wing Escort",
+      "url": "https://www.stobetter.com/intro-builds/tilor/carrier-fleet-akira",
+      "buildType": "carrier",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Fleet Akira that mixes hangar pets, energy weapons, and support tools such as Feel the Weight of Our Presence.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-carrier-ghemor",
+      "title": "Carrier - Ghemor",
+      "author": "tilor",
+      "ship": "Ghemor Intel Flight Deck Carrier",
+      "url": "https://www.stobetter.com/intro-builds/tilor/carrier-ghemor",
+      "buildType": "carrier",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature full carrier on the Ghemor, built to fill space with damaging pets.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-crf-kvort",
+      "title": "CRF - K'vort",
+      "author": "tilor",
+      "ship": "K'vort Temporal Flight Deck Raptor",
+      "url": "https://www.stobetter.com/intro-builds/tilor/crf-kvort",
+      "buildType": "energy-cannon",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Cannon Rapid Fire raptor with a theme twist that skips the usual Go for the Kill extender.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-crf-t5-jemhadar-escort",
+      "title": "CRF - T5 Jem'Hadar Escort",
+      "author": "tilor",
+      "ship": "T5 Jem'Hadar Escort",
+      "url": "https://www.stobetter.com/intro-builds/tilor/crf-t5-jemhadar-escort",
+      "buildType": "energy-cannon",
+      "budget": "starter",
+      "gearTier": "new",
+      "summary": "Starter Cannon Rapid Fire build on the T5 Jem'Hadar escort, reusing much of the starter gear.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-csv-fleet-cyclone",
+      "title": "CSV - Fleet Cyclone",
+      "author": "tilor",
+      "ship": "Fleet Cyclone Intel Escort",
+      "url": "https://www.stobetter.com/intro-builds/tilor/csv-fleet-cyclone",
+      "buildType": "energy-cannon",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy Cannon Scatter Volley escort on the Fleet Cyclone, one of STOBetter's economy cannon baselines.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-csv-hydra",
+      "title": "CSV - Hydra",
+      "author": "tilor",
+      "ship": "Hydra Intel Destroyer",
+      "url": "https://www.stobetter.com/intro-builds/tilor/csv-hydra",
+      "buildType": "energy-cannon",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Cannon Scatter Volley Hydra that keeps a lower budget than Jay's record Hydra.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-csv-trafalgar",
+      "title": "CSV - Trafalgar",
+      "author": "tilor",
+      "ship": "Trafalgar Command Juggernaut",
+      "url": "https://www.stobetter.com/intro-builds/tilor/csv-trafalgar",
+      "buildType": "energy-cannon",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature Cannon Scatter Volley Trafalgar, Tilor's generalist high-DPS ship that still keeps maneuverability and survivability.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-dewsci-rallus",
+      "title": "DEWSci - Rallus",
+      "author": "tilor",
+      "ship": "Rallus Temporal Dyson Science Destroyer",
+      "url": "https://www.stobetter.com/intro-builds/tilor/dewsci-rallus",
+      "buildType": "dewSci",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium plasma DEWSci theme build on the Rallus, using Complex Plasma Fires and Romulan/Gorn flavor.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "tilor-erl-legendary-dderidex",
+      "title": "ERL - Legendary D'Deridex",
+      "author": "tilor",
+      "ship": "Legendary D'Deridex Miracle Worker Warbird Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/tilor/erl-legendary-dderidex",
+      "buildType": "energy-mode",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium plasma Exceed Rated Limits warbird that also uses Singularity Overcharge and Recursive Shearing.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-exotic-fleet-olympic",
+      "title": "Exotic - Fleet Olympic",
+      "author": "tilor",
+      "ship": "Fleet Olympic Research Science Vessel",
+      "url": "https://www.stobetter.com/intro-builds/tilor/exotic-fleet-olympic",
+      "buildType": "exotic",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange exotic Olympic built around the Dragonsblood console and its fire damage.",
+      "guideIds": [
+        "damage-mechanics",
+        "radiation"
+      ]
+    },
+    {
+      "id": "tilor-faw-legendary-excelsior",
+      "title": "FAW - Legendary Excelsior",
+      "author": "tilor",
+      "ship": "Legendary Excelsior",
+      "url": "https://www.stobetter.com/intro-builds/tilor/faw-legendary-excelsior",
+      "buildType": "energy-beam",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature Fire at Will Legendary Excelsior, an all-expenses energy build that can also be adapted to other Excelsiors.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-fleet-excelsior-projectile-dps",
+      "title": "Kinetic - Fleet Excelsior",
+      "author": "tilor",
+      "ship": "Fleet Advanced Heavy Cruiser (Excelsior)",
+      "url": "https://www.stobetter.com/intro-builds/tilor/fleet-excelsior-projectile-dps",
+      "buildType": "kinetic",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange kinetic Fleet Excelsior that copies a Tzen-tar torpedo plan onto a widely disliked but familiar cruiser.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "tilor-hvytank-fleet-buran",
+      "title": "HvyTank - Fleet Buran",
+      "author": "tilor",
+      "ship": "Fleet Buran Command Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/tilor/hvytank-fleet-buran",
+      "buildType": "tank",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy heavy tank on the Fleet Buran, a low-cost platform that can tank general content.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "tilor-hvytank-kumari",
+      "title": "HvyTank - Kumari",
+      "author": "tilor",
+      "ship": "Kumari Pilot Light Battlecruiser",
+      "url": "https://www.stobetter.com/intro-builds/tilor/hvytank-kumari",
+      "buildType": "tank",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange speed tank on the Kumari, trading some bulk for mobility while keeping tank tools.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "tilor-hvytank-tarantula",
+      "title": "HvyTank - Tarantula",
+      "author": "tilor",
+      "ship": "Tholian Tarantula Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/tilor/hvytank-tarantula",
+      "buildType": "tank",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Tholian Tarantula heavy tank that also aims to keep respectable DPS.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "tilor-kinetic-eagle",
+      "title": "Kinetic - Eagle",
+      "author": "tilor",
+      "ship": "Terran Eagle Pilot Raider",
+      "url": "https://www.stobetter.com/intro-builds/tilor/kinetic-eagle",
+      "buildType": "kinetic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium cloaked torpedo Eagle that leans on Enhanced Battle Cloak and She's a Predator.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "tilor-kinetic-fleet-justiciar",
+      "title": "Kinetic - Fleet Justiciar",
+      "author": "tilor",
+      "ship": "Fleet Justiciar Command Star Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/tilor/kinetic-fleet-justiciar",
+      "buildType": "kinetic",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium kinetic off-tank built around one hull-burn console, aimed at experienced pilots.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "tilor-kinetic-shangri-la",
+      "title": "Kinetic - Shangri-la",
+      "author": "tilor",
+      "ship": "Shangri-la Command Warship",
+      "url": "https://www.stobetter.com/intro-builds/tilor/kinetic-shangri-la",
+      "buildType": "kinetic",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy kinetic Shangri-la that mixes torpedoes on the C-store Constitution and broke 800k on that budget.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "tilor-kinetic-t5-tvaro-refit",
+      "title": "Kinetic - T5 T'Varo Refit",
+      "author": "tilor",
+      "ship": "T5 T'Varo Refit",
+      "url": "https://www.stobetter.com/intro-builds/tilor/kinetic-t5-tvaro-refit",
+      "buildType": "kinetic",
+      "budget": "starter",
+      "gearTier": "new",
+      "summary": "Starter projectile T5 T'Varo that needs no C-store ship and only a modest EC spend.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "tilor-kinetic-typhon",
+      "title": "Kinetic - Typhon",
+      "author": "tilor",
+      "ship": "Typhon Command Escort Carrier",
+      "url": "https://www.stobetter.com/intro-builds/tilor/kinetic-typhon",
+      "buildType": "kinetic",
+      "budget": "economy",
+      "gearTier": "mid",
+      "summary": "Economy kinetic Typhon that mixes torpedoes and a hangar on a tight budget.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes"
+      ]
+    },
+    {
+      "id": "tilor-kinetic-tzen-tar",
+      "title": "Kinetic - Tzen-tar",
+      "author": "tilor",
+      "ship": "Tzen-tar Dreadnought Carrier",
+      "url": "https://www.stobetter.com/intro-builds/tilor/kinetic-tzen-tar",
+      "buildType": "kinetic",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature mixed kinetic Tzen-tar that posts over 1M ISE DPS and spends almost nothing on survivability.",
+      "guideIds": [
+        "damage-mechanics",
+        "torpedoes",
+        "survivability"
+      ]
+    },
+    {
+      "id": "tilor-kzizzlk-tholian-jorogumo-energy-support",
+      "title": "Support - Jorogumo",
+      "author": "tilor",
+      "ship": "Tholian Jorogumo Carrier",
+      "url": "https://www.stobetter.com/intro-builds/tilor/kzizzlk-tholian-jorogumo-energy-support",
+      "buildType": "support",
+      "budget": "signature",
+      "gearTier": "whale",
+      "summary": "Signature energy support carrier that stacks Attack Pattern Beta sources, including Meshweaver pets.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "tilor-ss-shrike",
+      "title": "SS - Shrike",
+      "author": "tilor",
+      "ship": "Shrike Intel Juggernaut",
+      "url": "https://www.stobetter.com/intro-builds/tilor/ss-shrike",
+      "buildType": "energy-mode",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Surgical Strikes juggernaut, Tilor's first Surgical Strikes build.",
+      "guideIds": [
+        "damage-mechanics"
+      ]
+    },
+    {
+      "id": "tilor-suptank-kiwavi",
+      "title": "SupTank - Kiwavi",
+      "author": "tilor",
+      "ship": "Kiwavi Bio-Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/tilor/suptank-kiwavi",
+      "buildType": "support-tank",
+      "budget": "premium",
+      "gearTier": "endgame",
+      "summary": "Premium Kiwavi support tank with a hull-regeneration theme.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    },
+    {
+      "id": "tilor-uss-dragonscale-tank",
+      "title": "HvyTank - Lexington",
+      "author": "tilor",
+      "ship": "Terran Lexington Dreadnought Cruiser",
+      "url": "https://www.stobetter.com/intro-builds/tilor/uss-dragonscale-tank",
+      "buildType": "tank",
+      "budget": "midrange",
+      "gearTier": "mid",
+      "summary": "Midrange Lexington heavy tank that holds about 90% attacks-in, with several C-store trait ships but otherwise modest spend.",
+      "guideIds": [
+        "damage-mechanics",
+        "survivability"
+      ]
+    }
+  ]
+}

@@ -349,6 +349,31 @@ Promo, lockbox, and other very rare pieces are optional. They are never required
 
 If the share does not own these, stay on the Endgame substitutes.
 
+## Reference builds
+
+STOBetter intro builds are the newer high-damage and budget baselines. Older r/stobuilds internal-build posts from Seasons 11.5-13 are historical. Prefer STOBetter when they disagree. Summaries below are in AEGIS wording. Do not copy a loadout wholesale. Point the player at the matching baseline, then adapt it to owned gear, the three-pillar balance in `survivability`, and the shopping list. `list_build_guides` and `get_build_guide` return the machine-readable list. ([intro-builds, accessed 2027-01-01](https://www.stobetter.com/intro-builds/))
+
+### New / free-to-play
+
+- [Exotic - T5 Intrepid](https://www.stobetter.com/intro-builds/jay/exotic-t5-intrepid) (Jay, starter): exotic science on the free T5 Long Range Science Vessel Retrofit, using transferable science staples rather than promo gear.
+
+### Mid
+
+- [Exotic - Palatine](https://www.stobetter.com/intro-builds/eph289/exotic-palatine) (Eph289, economy): Elite-capable Gravity Well exotic explorer on a low spend, with transferable science concepts.
+- [DEWSci - Fleet Scryer](https://www.stobetter.com/intro-builds/jay/dewsci-fleet-scryer) (Jay, economy): first-T6 DEWSci mix of Surgical Strikes energy weapons and science abilities.
+- [Exotic - Fleet Olympic](https://www.stobetter.com/intro-builds/tilor/exotic-fleet-olympic) (Tilor, midrange): exotic Olympic built around the Dragonsblood console.
+
+### Endgame
+
+- [Exotic - Verne](https://www.stobetter.com/intro-builds/jay/exotic-verne) (Jay, premium): meta exotic platform on the Verne Temporal Science Vessel.
+- [Exotic - Ark Royal](https://www.stobetter.com/intro-builds/eph289/exotic-ark-royal) (Eph289, premium): science carrier with a secondary deflector and two hangar bays, built around Gravity Well area damage.
+- [TorpSci - Trailblazer](https://www.stobetter.com/intro-builds/eph289/torpsci-trailblazer) (Eph289, premium): hybrid that mixes kinetic torpedo concepts with exotic science abilities.
+
+### Whale (optional)
+
+- [Exotic - Annorax](https://www.stobetter.com/intro-builds/jay/exotic-annorax) (Jay, signature): high-budget exotic dreadnought that stacks EPG anomalies, exotic torpedoes, and clicky consoles, and keeps Aux2SIF on the spam bar.
+- [Exotic - Iktomi](https://www.stobetter.com/intro-builds/tilor/bwinomer-iktomi-exotic) (Tilor, signature): Tholian exotic focused on universal consoles such as the Web Cannon, collected over many years.
+
 ## Shopping list
 
 Owned items stay in the main build. If a worthwhile item is not owned, and `get_item` shows `shipGranted: false`, put it on the shopping list. Do not drop it just because it is not granted by a ship. Rank entries by impact for the inferred tier. Each entry needs the item, slot or role, why it helps, obtain, and tier.
@@ -449,6 +474,7 @@ Accessed 2026-12-31 unless a revision date is given.
 - [exotics](https://www.stobetter.com/guides/revisiting-exotics) — live repository, accessed 2026-12-31; some sections older than others
 - [mech](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt) — October 2025
 - [exotic-basics](https://www.stobetter.com/new-f2p/exotic-basics) — December 2025
+- [intro-builds](https://www.stobetter.com/intro-builds/) — accessed 2027-01-01; newer than r/stobuilds Season 11.5-13 posts
 - [w_drb](https://sto.fandom.com/wiki/Ability:_Destabilizing_Resonance_Beam) — last revision 2019-06-30; older page
 - [w_sic](https://sto.fandom.com/wiki/Ability:_Structural_Integrity_Collapse) — last revision 2018-08-25; older page
 - [w_ddr](https://sto.fandom.com/wiki/Console_-_Universal_-_Destabilized_Dimensional_Rip) — last revision 2022-12-21

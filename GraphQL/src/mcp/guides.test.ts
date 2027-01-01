@@ -21,6 +21,9 @@ describe("build guides", () => {
     assert.match(radiation?.body ?? "", /run high Aux for the Rift/);
     assert.match(radiation?.body ?? "", /compare builds in the same mode/);
     assert.match(radiation?.body ?? "", /## Gear tiers/);
+    assert.match(radiation?.body ?? "", /## Reference builds/);
+    assert.match(radiation?.body ?? "", /stobetter.com\/intro-builds\/jay\/exotic-annorax/);
+    assert.match(radiation?.body ?? "", /Seasons 11.5-13/);
     assert.match(radiation?.body ?? "", /### New \/ free-to-play/);
     assert.match(radiation?.body ?? "", /### Mid/);
     assert.match(radiation?.body ?? "", /### Endgame/);
@@ -45,12 +48,17 @@ describe("build guides", () => {
     assert.match(survivability?.body ?? "", /Auxiliary Power to the Structural Integrity Field/);
     assert.match(survivability?.body ?? "", /Photonic Officer/);
     assert.match(survivability?.body ?? "", /stowiki\.net/);
+    assert.match(survivability?.body ?? "", /Rank III of Reverse Shield Polarity/);
+    assert.match(survivability?.body ?? "", /needs a Commander seat/);
+    assert.match(survivability?.body ?? "", /## Reference builds/);
     assert.match(radiation?.body ?? "", /survivability/);
     const mechanics = getBuildGuide("damage-mechanics");
     assert.match(mechanics?.body ?? "", /1 \+ CrtC/);
     assert.match(mechanics?.body ?? "", /## Sources/);
     assert.match(mechanics?.body ?? "", /same mode/);
     assert.match(mechanics?.body ?? "", /survivability/);
+    assert.match(mechanics?.body ?? "", /## Reference builds/);
+    assert.match(mechanics?.body ?? "", /intro-builds/);
     assert.equal(mechanics?.status, "draft");
   });
 
