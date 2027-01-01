@@ -30,15 +30,31 @@ export const PUBLIC_BUILD_GUIDES: PublicBuildGuide[] = [
     status: "draft",
     aliases: ["mechanics", "damage categories", "crit"],
     summary:
-      "Bonuses add inside a category and multiply across categories. Use this when comparing two items, including crit chance and severity, accuracy overflow, armor penetration, and the one energy-type rule for type-specific consoles.",
+      "Bonuses add inside a category and multiply across categories. Use this when comparing two items, including the damage formula, [Dmg] versus [CrtD], crit chance and severity, accuracy overflow, armor penetration, and the one energy-type rule for type-specific consoles.",
+  },
+  {
+    id: "energy-weapons",
+    title: "Directed energy weapons",
+    status: "draft",
+    aliases: ["dew", "beams", "cannons"],
+    summary:
+      "Energy builds pick one weapon family and one firing mode, keep weapons power at 100, and use Locators or Isomags rather than both. Gear tiers keep those priorities and swap in substitutes the player can obtain. STOBetter intro builds are the newer energy baselines by budget.",
+  },
+  {
+    id: "dew-sci",
+    title: "DEWSci",
+    status: "draft",
+    aliases: ["dew-sci", "dew sci", "hybrid"],
+    summary:
+      "DEWSci mixes energy weapons with exotic science, so weapon power and Auxiliary both matter. Science Destroyer Tactical mode helps the guns and costs Aux, Sensor Analysis, and the secondary deflector. Compare builds in the same mode.",
   },
   {
     id: "torpedoes",
     title: "Torpedoes",
     status: "draft",
-    aliases: ["torpedo", "projectile"],
+    aliases: ["torpedo", "projectile", "kinetic"],
     summary:
-      "Torpedo secondary effects differ more than standard energy weapons. Radiation-proc torpedoes are thematic. Exotic science guidance prefers Gravimetric and Particle Emission Plasma launchers, whose secondary effects scale with Exotic Particle Generator.",
+      "Kinetic builds need Concentrate Firepower III in a Lt. Commander Command seat and keep a separate Tactical seat for High Yield. Torpedo secondary effects differ more than standard energy weapons. Radiation-proc torpedoes are thematic. Exotic science guidance prefers Gravimetric and Particle Emission Plasma launchers, whose secondary effects scale with Exotic Particle Generator. Gear tiers keep those priorities and swap in substitutes the player can obtain.",
   },
   {
     id: "survivability",

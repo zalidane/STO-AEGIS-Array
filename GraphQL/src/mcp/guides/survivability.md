@@ -72,7 +72,7 @@ catalogRefs:
 
 Status: draft. Summaries are in AEGIS wording. This is the site owner's recommendation: a build balances three pillars, survivability, damage, and cooldown reduction. Others may disagree. Higher-end players often skew toward damage and cooldown reduction, using recharge tools to keep defensive and offensive abilities available and relying on skill to stay alive. The default suggestion is still a balanced build. Never ignore cooldown reduction.
 
-Read `radiation` or `torpedoes` for those playstyles, and `damage-mechanics` before comparing two damage items.
+Read `energy-weapons`, `dew-sci`, `radiation`, or `torpedoes` for those playstyles, and `damage-mechanics` before comparing two damage items.
 
 ## Three pillars
 
@@ -89,6 +89,8 @@ When suggesting a build, state which pillar balance it uses: balanced, solo-safe
 Ask or infer solo versus group, and Normal, Advanced, or Elite. Solo and higher difficulty need more survival tools. Group play can share some heals, but `Extend Shields` cannot target self, so it is a poor solo pick. Rank I is Lieutenant and Rank III needs a Commander seat. ([extend, accessed 2027-01-01](https://stowiki.net/wiki/Extend_Shields_(ability)))
 
 Baseline: keep at least two heal or resist bridge officer tools. Solo, Advanced, and Elite need more than that baseline.
+
+A November 2026 STO Academy ship-picking post says an escort still needs survivability, because a dead ship deals no damage, and a tank should survive first. A December 2026 cruiser post judges tanks on shield modifier, hull, and tactical consoles. Those posts do not change the heal kit above. ([blog-pick, 2026-11-07](https://www.stoacademy.com/blog/ship_picking_101_how_to_choose_your_next_ride); [blog-cruisers, 2026-11-21](https://www.stoacademy.com/blog/best_ships_cruisers))
 
 ## Baseline survival kit
 
@@ -187,5 +189,7 @@ Accessed 2027-01-01.
 - [ipo](https://stowiki.net/wiki/Trait:_Improved_Photonic_Officer)
 - [calm](https://stowiki.net/wiki/Calm_Before_the_Storm_(starship_trait))
 - [intro-builds](https://www.stobetter.com/intro-builds/) — accessed 2027-01-01; newer than r/stobuilds Season 11.5-13 posts
+- [blog-pick](https://www.stoacademy.com/blog/ship_picking_101_how_to_choose_your_next_ride) — 2026-11-07
+- [blog-cruisers](https://www.stoacademy.com/blog/best_ships_cruisers) — 2026-11-21
 - AEGIS Extractor JSON, local commit dated 2026-11-22
 - In-game testing by the site owner: Advanced patrol deaths on a radiation Science Tester tray with almost no self-heals

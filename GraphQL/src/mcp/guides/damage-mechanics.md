@@ -16,6 +16,9 @@ keywords:
   - critical
   - armor penetration
   - one damage type
+  - damage formula
+  - dmg
+  - crtd
 damageTypes: []
 shipRoles:
   - any
@@ -28,7 +31,60 @@ catalogRefs: []
 
 # Damage mechanics
 
-Status: draft. Use this guide when comparing two items or explaining why a smaller bonus can beat a larger one. Summaries are in AEGIS wording. Read `radiation` or `torpedoes` for those playstyles. Read `survivability` before treating a build as finished. The site owner's default is a balance of survivability, damage, and cooldown reduction. Others may disagree.
+Status: draft. Use this guide when comparing two items or explaining why a smaller bonus can beat a larger one. Summaries are in AEGIS wording. Read `energy-weapons`, `dew-sci`, `radiation`, or `torpedoes` for those playstyles. Read `survivability` before treating a build as finished. The site owner's default is a balance of survivability, damage, and cooldown reduction. Others may disagree.
+
+## Damage formula
+
+This section is the weapon-damage model. Exotic and some console effects can use a different formula. Say so when a tooltip does not fit this model. ([qapla, accessed 2027-01-01](https://sto.qapla.org/dmg_formula/); [league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/))
+
+Outgoing weapon damage, before resistance, is base damage times the weapon-power multiplier, times Cat1, times expected Cat2, times final multipliers, times range falloff. Cat1 bonuses add with each other. Cat2 bonuses add with each other. Final multipliers multiply. Weapon power uses `(power + 100) / 200`. Torpedoes treat weapon power as 100, so that term drops out. Range falloff is 1 inside 2 km and for non-energy weapons. ([qapla, accessed 2027-01-01](https://sto.qapla.org/dmg_formula/))
+
+Expected Cat2 includes critical hits: `(CrtH × (1 + Cat2 + CrtD)) + ((1 − CrtH) × (1 + Cat2))`, which is the same as `1 + Cat2 + CrtH × CrtD`. Critical severity sits in Cat2 on a critical hit. `[Dmg]` is a final multiplier of about 1.03. `[CrtD]` is +20% severity, which is Cat2 and only applies on a critical hit. ([qapla, accessed 2027-01-01](https://sto.qapla.org/dmg_formula/); [league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/); [mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt))
+
+After that, damage splits by shield bleedthrough. The hull share uses the hull resistance multiplier. The shield share uses the shield resistance multiplier. The qapla page leaves the shield term unfinished. Kinetic weapon damage still takes the separate 75% shield penalty from the October 2025 notes. Hull resistance on that page uses damage-resistance rating reductions, rating increases, and rating bonuses. **verify:** open question 16, because the exotic repository writes resistance differently. ([qapla, accessed 2027-01-01](https://sto.qapla.org/dmg_formula/); [mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt))
+
+The combined formula on the qapla page has two typesetting problems: one copy writes `(WpnPwr + 100 / 200)` and `(1 − R)`. Use the outgoing formula, which writes `(WpnPwr + 100) / 200` and multiplies by range. **verify:** open question 21.
+
+Worked example, using fractions:
+
+- Base 1,000, weapon power 100, so the power multiplier is 1.
+- Cat1 +80%, so Cat1 is 1.80.
+- Cat2 +40%, CrtH 25%, CrtD +100%. Expected Cat2 is `1 + 0.40 + 0.25 × 1.00 = 1.65`.
+- One `[Dmg]` makes the final multiplier 1.03. Range is 1.
+- Pre-resistance damage is `1000 × 1 × 1.80 × 1.65 × 1.03 = 3,059.1`. Without that `[Dmg]` it is 2,970.
+
+If the target is unshielded, bleedthrough is 0 and the hull resistance multiplier applies to the whole hit. This example does not invent a resistance rating.
+
+## `[Dmg]` versus `[CrtD]`
+
+Compare current CrtH, CrtD, and Cat2. Base damage, Cat1, and other final multipliers do not change which of these two mods wins. For one pair of mods, `[Dmg]` beats `[CrtD]` when `(1 + CrtH × CrtD + Cat2) / CrtH` is greater than `0.20 / 0.03`, about 6.667. Higher CrtD and higher Cat2 favor `[Dmg]`. Higher CrtH favors `[CrtD]`, until severity and Cat2 are already high. ([league-dmg, 2019-05-01](https://www.sto-league.com/comparing-dmg-and-crtd/))
+
+Rule of thumb for agents:
+
+- If CrtH is low, `[Dmg]` often wins, because `[CrtD]` only pays on a critical hit.
+- If CrtH is already high and CrtD or Cat2 is still modest, `[CrtD]` can win.
+- If CrtH is 100% and CrtD plus Cat2 is above about 567% for one mod, 557% for two, 547% for three, or 537% for four, `[Dmg]` wins regardless of chance.
+- Do not use a career rule. Plug in the current stats.
+- The 2019 post assumes `[Dmg]` is +3% and `[CrtD]` is +20%. **verify:** open question 22 if a current tooltip differs.
+
+Worked comparison, one mod:
+
+- CrtH 25%, CrtD 150%, Cat2 50%: `(1 + 0.25 × 1.50 + 0.50) / 0.25 = 7.5`, which is above 6.667, so `[Dmg]` wins.
+- CrtH 40%, CrtD 100%, Cat2 20%: `(1 + 0.40 × 1.00 + 0.20) / 0.40 = 4.0`, which is below 6.667, so `[CrtD]` wins.
+
+Energy and DEWSci guides use this rule for weapon mods. Exotic anomalies use exotic crit, not weapon `[CrtD]`.
+
+## Dec 31 2026 tooltip check
+
+In-game testing by the site owner, Dec 31 2026, recorded Rallus tooltips in Science mode, out of combat. The weapon formula above does not include Auxiliary Power, so it cannot explain Aux scaling by itself.
+
+Destabilized Dimensional Rift forward hits: Aux 55 gave 19,320.5, about 351 per Aux point; Aux 101 gave 34,687.4, about 343 per point; Aux 130 gave 43,138.9, about 332 per point. Damage rises with Aux, with slightly fewer extra points at higher Aux. A linear Aux term, or the weapon-power shape `(Aux + 100) / 200`, does not match those three readings. Exotic Aux scaling is a different formula. **verify:** open question 23.
+
+EPG sweeps at Aux 130:
+
+- Focused Particle Cannon: 2,376.1 / 2,613.9 / 2,912.7 at EPG 143 / 195 / 257. If EPG were the only Cat1 at 0.5% per point, the later readings would rise faster than they did. The smaller rise fits extra Cat1 already present, which is the same Cat1 idea as the weapon formula. The exact other bonuses were not isolated. **verify:** open question 4 in `radiation`.
+- Genesis Seed damage over time and detonation also rise with EPG, a bit slower than an EPG-only 0.5% Cat1 factor. STOBetter says Genesis EPG is a separate multiplier, not ordinary Cat1. The weapon formula does not settle that. **verify:** open question 4 in `radiation`.
+- Radiation Bombardment Matrix pulses rise only from 1,955.2 to 2,046.2 to 2,168.7. That is much weaker than a 0.5% Cat1 EPG factor. The weapon formula does not explain those pulses. **verify:** open question 4 in `radiation`.
 
 ## Categories
 
@@ -63,6 +119,10 @@ Base critical chance is 2.5%. Base critical severity is +50%, so a base critical
 
 STO Academy's simplified comparison model is average critical multiplier = `1 + CrtC × CrtD`. At base values that is 1.0125. In its example, raising 30% chance and +100% severity by 10 points of chance is worth more than 10 points of severity. The better choice depends on the current stats. This model is for rough comparison only. ([academy, September 2026](http://stoacademy.com/guides/build-planner-dps))
 
+A November 2026 STO Academy blog post still tells new players that critical chance and critical severity help DPS. It does not replace the current-stat comparison above. ([blog-pick, 2026-11-07](https://www.stoacademy.com/blog/ship_picking_101_how_to_choose_your_next_ride))
+
+The same winter-event coverage names Cryogenic Modifications as a cold damage-over-time trait. That is cold damage, not radiation, and it is not a change to energy, torpedo, or exotic formulas. ([blog-winter, 2026-12-09](https://www.stoacademy.com/blog/q_s_winter_wonderland_2026_don_t_miss_this_one))
+
 STOBetter places CrtH × CrtD additively inside Cat2. Use that model when comparing a crit bonus with another Cat2 bonus. **verify:** open question 18, whether agents should keep the Academy model only as a rough check. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt); [academy, September 2026](http://stoacademy.com/guides/build-planner-dps))
 
 Weapon-only critical bonuses do not directly affect exotic damage. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt))
@@ -93,10 +153,9 @@ Begin with one weapon class, beams or cannons, unless a trait or Intel Surgical 
 
 STOBetter intro builds cover energy, exotic, projectile, carrier, support, and tank types across starter through signature budgets. Use them as high-damage and budget baselines, then adapt to the collection. Older r/stobuilds posts from Seasons 11.5-13 are historical. Summaries are in AEGIS wording; do not copy loadouts wholesale. The machine-readable list is on `list_build_guides` and `get_build_guide`. ([intro-builds, accessed 2027-01-01](https://www.stobetter.com/intro-builds/))
 
-- Energy beams: [BO - T5 Sovereign](https://www.stobetter.com/intro-builds/eph289/bo-t5-sovereign) (starter) is a free-to-play Phaser Beam Overload cruiser. [BO - Gagarin](https://www.stobetter.com/intro-builds/eph289/bo-gagarin) (economy) is the first C-store step up. [FAW - Legendary Inquiry](https://www.stobetter.com/intro-builds/eph289/Inquiry) (premium) is a survivable Fire at Will platform.
-- Energy cannons: [CSV - M'Chla](https://www.stobetter.com/intro-builds/eph289/csv-mchla) (starter) is a no-frills Klingon Scatter Volley bird-of-prey. [CSV - Earhart](https://www.stobetter.com/intro-builds/eph289/csv-earhart) (economy) adds a hangar and experimental weapon. [CSV - Inquiry](https://www.stobetter.com/intro-builds/jay/csv-inquiry) (signature) is a high-cost Scatter Volley battlecruiser.
-- Other energy modes: [RRTW - Legendary JHAS](https://www.stobetter.com/intro-builds/eph289/rrtw-legendary-jhas) (economy) is an entry Reroute Reserves to Weapons build. [SS - Hydra](https://www.stobetter.com/intro-builds/jay/ss-hydra) (signature) is a high-end Surgical Strikes destroyer.
-- Exotic and DEWSci: see `radiation`. Starter [Exotic - T5 Intrepid](https://www.stobetter.com/intro-builds/jay/exotic-t5-intrepid), economy [Exotic - Palatine](https://www.stobetter.com/intro-builds/eph289/exotic-palatine), premium [Exotic - Verne](https://www.stobetter.com/intro-builds/jay/exotic-verne), signature [Exotic - Annorax](https://www.stobetter.com/intro-builds/jay/exotic-annorax).
+- Energy beams, cannons, and firing modes: see `energy-weapons`. Starter [BO - T5 Sovereign](https://www.stobetter.com/intro-builds/eph289/bo-t5-sovereign), [CSV - M'Chla](https://www.stobetter.com/intro-builds/eph289/csv-mchla). Economy [BO - Gagarin](https://www.stobetter.com/intro-builds/eph289/bo-gagarin), [CSV - Earhart](https://www.stobetter.com/intro-builds/eph289/csv-earhart). Premium [FAW - Legendary Inquiry](https://www.stobetter.com/intro-builds/eph289/Inquiry). Signature [CSV - Inquiry](https://www.stobetter.com/intro-builds/jay/csv-inquiry), [SS - Hydra](https://www.stobetter.com/intro-builds/jay/ss-hydra).
+- DEWSci: see `dew-sci`. Economy [DEWSci - Fleet Scryer](https://www.stobetter.com/intro-builds/jay/dewsci-fleet-scryer), premium [DEWSci - Eternal](https://www.stobetter.com/intro-builds/eph289/Eternal).
+- Exotic: see `radiation`. Starter [Exotic - T5 Intrepid](https://www.stobetter.com/intro-builds/jay/exotic-t5-intrepid), economy [Exotic - Palatine](https://www.stobetter.com/intro-builds/eph289/exotic-palatine), premium [Exotic - Verne](https://www.stobetter.com/intro-builds/jay/exotic-verne), signature [Exotic - Annorax](https://www.stobetter.com/intro-builds/jay/exotic-annorax).
 - Kinetic and torpedoes: see `torpedoes`. Starter [Kinetic - T5 T'Varo Refit](https://www.stobetter.com/intro-builds/tilor/kinetic-t5-tvaro-refit), economy [Kinetic - Shangri-la](https://www.stobetter.com/intro-builds/tilor/kinetic-shangri-la), premium [Kinetic - Eagle](https://www.stobetter.com/intro-builds/eph289/kinetic-eagle).
 - Carriers: [Carrier - Kar'Fi](https://www.stobetter.com/intro-builds/eph289/carrier-karfi) (starter) is an entry two-bay carrier. [Carrier - Vonph](https://www.stobetter.com/intro-builds/eph289/carrier-vonph) (premium) puts more than half its damage into hangar pets.
 
@@ -110,6 +169,9 @@ A higher damage number does not win if the ship dies. Keep a baseline survival k
 
 16. Which resistance formula a calculator should use.
 18. Whether the Academy `1 + CrtC × CrtD` model should stay a rough comparison only.
+21. Whether the live qapla combined formula still has the `(WpnPwr + 100 / 200)` and `(1 − R)` typesetting, and whether the unfinished shield term has been filled in.
+22. Whether current `[Dmg]` and `[CrtD]` weapon mods are still +3% final and +20% severity.
+23. Which Aux formula matches the Dec 31 2026 Rift forward readings.
 
 ## Sources
 
@@ -125,4 +187,8 @@ Accessed 2026-12-31 unless a revision date is given.
 - [energy-basics](https://www.stobetter.com/new-f2p/energy-basics) — March 2026
 - [intro-builds](https://www.stobetter.com/intro-builds/) — accessed 2027-01-01; newer than r/stobuilds Season 11.5-13 posts
 - [endgame](https://www.stobetter.com/new-f2p) — undated
+- [blog-pick](https://www.stoacademy.com/blog/ship_picking_101_how_to_choose_your_next_ride) — 2026-11-07
+- [blog-winter](https://www.stoacademy.com/blog/q_s_winter_wonderland_2026_don_t_miss_this_one) — 2026-12-09; event post, used only for the cold-trait note
+- [qapla](https://sto.qapla.org/dmg_formula/) — accessed 2027-01-01; page footer year 2027; shield term unfinished
+- [league-dmg](https://www.sto-league.com/comparing-dmg-and-crtd/) — 2019-05-01
 - In-game testing by the site owner, Dec 31 2026: Rallus tooltips, Science mode, out of combat

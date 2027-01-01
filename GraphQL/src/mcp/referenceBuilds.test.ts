@@ -42,10 +42,16 @@ describe("reference builds", () => {
     const torpedoes = referenceBuildsForGuide("torpedoes");
     const survivability = referenceBuildsForGuide("survivability");
     const mechanics = referenceBuildsForGuide("damage-mechanics");
+    const energy = referenceBuildsForGuide("energy-weapons");
+    const dewSci = referenceBuildsForGuide("dew-sci");
     assert.equal(radiation.some((build) => build.id === "jay-exotic-annorax"), true);
     assert.equal(radiation.some((build) => build.id === "jay-exotic-t5-intrepid"), true);
     assert.equal(radiation.some((build) => build.id === "eph289-exotic-palatine"), true);
     assert.equal(torpedoes.some((build) => build.buildType === "kinetic"), true);
+    assert.equal(energy.length, 45);
+    assert.equal(energy.every((build) => build.buildType.startsWith("energy-")), true);
+    assert.equal(dewSci.some((build) => build.id === "jay-dewsci-fleet-scryer"), true);
+    assert.equal(dewSci.some((build) => build.buildType === "dewSci"), true);
     assert.equal(survivability.some((build) => build.buildType === "tank"), true);
     assert.equal(mechanics.length, 100);
     const payload = listReferenceBuildPayload();

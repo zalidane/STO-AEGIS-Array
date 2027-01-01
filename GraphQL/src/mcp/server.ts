@@ -23,7 +23,7 @@ export const MCP_SERVER_INSTRUCTIONS = [
   "AEGIS Array MCP supplies catalog lookups and, with a share code, a site user's saved collection. The agent does the build reasoning.",
   "Get the collection first with get_collection.",
   "When the site user asks to review or improve an existing build, call list_builds and get_build first.",
-  "If the request names a damage type or playstyle, call get_build_guide before picking gear. 'radiation' resolves to the radiation guide.",
+  "If the request names a damage type or playstyle, call get_build_guide before picking gear. 'radiation' resolves to the radiation guide. 'dew', 'beams', or 'cannons' resolve to the energy-weapons guide. 'dew-sci' or 'dew sci' resolve to the dew-sci guide. 'torpedo' or 'kinetic' resolve to the torpedoes guide.",
   "Use the STOBetter intro-build references from list_build_guides or get_build_guide as high-damage and budget baselines. Point the player to a matching baseline for their damage type and budget, then adapt it to the collection with the three-pillar balance and the shopping list. Do not copy a STOBetter loadout wholesale. Older r/stobuilds posts from Seasons 11.5-13 are historical; prefer STOBetter when they disagree.",
   "Call get_build_guide with 'survivability' before finishing a tray. Default to a balance of survivability, damage, and cooldown reduction.",
   "Ask or infer play context: solo or group, and Normal, Advanced, or Elite. Solo and higher difficulty need more survival tools.",
@@ -235,7 +235,7 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
     {
       title: "Get build guide",
       description:
-        "Read one build guide by id or by free-text match on aliases and keywords. 'radiation' resolves to the radiation guide. Returns the guide body, search_catalog hints, catalog names, and matching STOBetter intro-build references.",
+        "Read one build guide by id or by free-text match on aliases and keywords. 'radiation' resolves to the radiation guide. 'dew' resolves to energy-weapons. 'dew-sci' resolves to dew-sci. 'torpedo' resolves to torpedoes. Returns the guide body, search_catalog hints, catalog names, and matching STOBetter intro-build references.",
       inputSchema: z.object({
         query: z.string().describe("Guide id or free text such as radiation, rad, or exotic radiation."),
       }),
@@ -317,7 +317,7 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
               "Steps:",
               "1. Call get_collection with the share. List captains, then page the starships tab.",
               "2. If the goal is to review or improve an existing build, call list_builds and get_build first.",
-              "3. If the goal names a damage type or playstyle, call get_build_guide with that text before picking gear. 'radiation' should resolve.",
+              "3. If the goal names a damage type or playstyle, call get_build_guide with that text before picking gear. 'radiation' should resolve. Energy weapons, beams, or cannons should resolve to energy-weapons. DEWSci or energy-science hybrids should resolve to dew-sci. Torpedoes or kinetic should resolve to torpedoes.",
               "4. Call get_build_guide with 'damage-mechanics' before comparing two items or explaining categories, crit, or accuracy.",
               "5. Call get_build_guide with 'survivability'. Ask or infer solo versus group and Normal, Advanced, or Elite. Default to a balance of survivability, damage, and cooldown reduction.",
               "6. Infer the player's gear tier from get_collection. If there is no share, ask. Suggest from the matching guide tier, using owned items first.",
