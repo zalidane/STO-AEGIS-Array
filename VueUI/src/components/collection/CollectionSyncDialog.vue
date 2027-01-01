@@ -13,6 +13,7 @@ import {
 } from "@/logic/collection/siteCollectionClient";
 import {
   createCollectionSyncSession,
+  describeCollectionDifferences,
   describeCollectionForSync,
   syncPromptCopy,
   type SyncPrompt,
@@ -58,6 +59,11 @@ const copy = computed(() => (prompt.value ? syncPromptCopy(prompt.value) : null)
 const localSummary = computed(() => describeCollectionForSync(state.value));
 const serverSummary = computed(() =>
   prompt.value?.kind === "choose" ? describeCollectionForSync(prompt.value.server) : "",
+);
+const differences = computed(() =>
+  prompt.value?.kind === "choose"
+    ? describeCollectionDifferences(state.value, prompt.value.server)
+    : [],
 );
 
 watch(
@@ -112,7 +118,7 @@ function downloadServer() {
 </script>
 
 <template>
-  <v-dialog :model-value="choiceOpen" max-width="560" persistent>
+  <v-dialog :model-value="choiceOpen" max-width="640" persistent>
     <v-card v-if="copy" data-testid="collection-sync-dialog">
       <v-card-title>{{ copy.title }}</v-card-title>
       <v-card-text>
@@ -121,6 +127,13 @@ function downloadServer() {
         <p v-if="prompt?.kind === 'choose'" data-testid="collection-sync-server">
           Saved for your sign-in: {{ serverSummary }}
         </p>
+        <ul
+          v-if="differences.length > 0"
+          class="collection-sync__diffs"
+          data-testid="collection-sync-diffs"
+        >
+          <li v-for="line in differences" :key="line">{{ line }}</li>
+        </ul>
         <p v-if="error" class="collection-sync__error" role="status">{{ error }}</p>
         <p class="collection-sync__legal">
           <RouterLink to="/privacy">Privacy</RouterLink>
@@ -177,6 +190,11 @@ function downloadServer() {
 <style scoped>
 .collection-sync__error {
   color: #ffb74d;
+}
+
+.collection-sync__diffs {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
 }
 
 .collection-sync__legal {

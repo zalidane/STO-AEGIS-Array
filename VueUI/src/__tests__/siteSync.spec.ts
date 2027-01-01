@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COLLECTION_BACKUP_FORMAT } from "@/logic/collection/backup";
 import { needsLegacyCatalogRemap } from "@/logic/collection/legacyCatalogRemap";
 import type { SaveSiteCollectionResult, SiteCollectionBody } from "@/logic/collection/siteCollectionClient";
+import { hydrateCollectionState } from "@/logic/collection/state";
 import { saveSiteCollection } from "@/logic/collection/siteCollectionClient";
 import {
   collectionFingerprint,
@@ -17,6 +18,7 @@ import {
   type CollectionState,
 } from "@/logic/collection/types";
 import { CSRF_HEADER } from "@/logic/siteSignIn/client";
+import { jsonbOrder } from "./mocks/jsonbOrder";
 
 const CSRF = "csrf-token-value-0001";
 const BEFORE = "2026-11-01T00:00:00.000Z";
@@ -71,6 +73,10 @@ function unmappedShip(): CollectionState {
       },
     ],
   };
+}
+
+function hydrateLikeJsonb(state: CollectionState): CollectionState {
+  return hydrateCollectionState(jsonbOrder(JSON.parse(JSON.stringify(state))));
 }
 
 function bodyOf(state: CollectionState, version: number): SiteCollectionBody {
@@ -181,6 +187,18 @@ describe("collection sync decisions", () => {
     expect(collectionFingerprint(local)).toBe(collectionFingerprint(local));
   });
 
+  it("links equivalent copies whose JSON keys or row order differ", () => {
+    const local = localWith("PC");
+    const server = hydrateLikeJsonb(local);
+    expect(JSON.stringify(local)).not.toBe(JSON.stringify(server));
+    expect(
+      decideInitialSync({
+        local,
+        server: { state: server, version: 8, formatVersion: 2, rawNonEmpty: true },
+      }),
+    ).toEqual({ type: "linked", version: 8 });
+  });
+
   it("blocks upload while the pre-2026-11-22 remap is still pending", () => {
     expect(needsLegacyCatalogRemap(pendingShip())).toBe(true);
     expect(needsLegacyCatalogRemap(unmappedShip())).toBe(false);
@@ -264,6 +282,37 @@ describe("collection sync session", () => {
     expect(box.local().accounts[0]?.name).toBe("PC");
     expect(box.local().entries[0]?.bind).toBe("unknown");
     expect(box.latest()?.prompt).toBeNull();
+  });
+
+  it("silently links a JSONB-reordered saved copy and does not write", async () => {
+    const local = localWith("PC");
+    const box = harness({
+      local,
+      fetch: async () => ({ ok: true, collection: bodyOf(hydrateLikeJsonb(local), 6) }),
+    });
+    await box.session.start({ signedIn: true, csrfToken: CSRF });
+    expect(box.latest()?.prompt).toBeNull();
+    expect(box.saves).toHaveLength(0);
+    expect(box.local().accounts[0]?.name).toBe("PC");
+  });
+
+  it("links a version conflict when the saved copy is equivalent and does not overwrite", async () => {
+    const local = localWith("PC");
+    const box = harness({
+      local,
+      fetch: async () => ({ ok: true, collection: bodyOf(local, 2) }),
+      save: async () => ({
+        ok: false,
+        error: "conflict",
+        collection: bodyOf(hydrateLikeJsonb(localWith("Edited")), 5),
+      }),
+    });
+    await box.session.start({ signedIn: true, csrfToken: CSRF });
+    box.setLocal(localWith("Edited"));
+    await box.session.flush();
+    expect(box.latest()?.prompt).toBeNull();
+    expect(box.local().accounts[0]?.name).toBe("Edited");
+    expect(box.saves).toHaveLength(1);
   });
 
   it("keeps the chosen copy when both exist", async () => {
