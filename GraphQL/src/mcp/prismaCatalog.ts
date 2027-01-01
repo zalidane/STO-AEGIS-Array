@@ -215,6 +215,18 @@ export function createPrismaMcpCatalog(prisma: PrismaClient): McpCatalog {
         : null;
     },
 
+    async resolveTraySkill(query) {
+      const skill =
+        query.id != null
+          ? await prisma.traySkill.findUnique({ where: { id: query.id } })
+          : query.name
+            ? await prisma.traySkill.findFirst({
+                where: { name: { equals: query.name, mode: "insensitive" } },
+              })
+            : null;
+      return skill ? { kind: "item", id: skill.id, name: skill.name, type: skill.type } : null;
+    },
+
     async resolveStarshipTrait(query) {
       const trait =
         query.id != null

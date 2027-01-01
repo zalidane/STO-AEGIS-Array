@@ -71,18 +71,21 @@ describe("MCP HTTP", () => {
       assert.equal(serverInfo.name, "aegis-array");
       assert.match(String(initialized.result.instructions ?? ""), /get_build_guide/);
       assert.match(String(initialized.result.instructions ?? ""), /damage-mechanics/);
+      assert.match(String(initialized.result.instructions ?? ""), /list_builds/);
 
       const tools = await mcpRpc(base, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
       const toolBody = await readRpc(tools);
       const names = (toolBody.result.tools as Array<{ name: string }>).map((tool) => tool.name);
       assert.deepEqual(names.sort(), [
         "check_build",
+        "get_build",
         "get_build_guide",
         "get_collection",
         "get_item",
         "get_set_bonus",
         "get_ship",
         "list_build_guides",
+        "list_builds",
         "search_catalog",
       ]);
 

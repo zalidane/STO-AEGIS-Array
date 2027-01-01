@@ -19,7 +19,8 @@ describe("privacy policy", () => {
 
   it("describes only the data this version of the site stores", () => {
     expect(PRIVACY_TITLE).toBe("Privacy Policy");
-    expect(LEGAL_UPDATED_LABEL).toBe("December 31, 2026");
+    expect(LEGAL_UPDATED_LABEL).toBe("January 1, 2027");
+    expect(text).toMatch(/saved builds/);
     expect(text).toContain(LEGAL_UPDATED_LABEL);
     expect(text).toMatch(/Discord/);
     expect(text).toMatch(/Google/);

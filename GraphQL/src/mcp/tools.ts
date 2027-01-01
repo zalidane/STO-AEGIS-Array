@@ -16,6 +16,12 @@ import {
 import { derivedHullGrantsForShips, grantSourceLabel } from "./hullGrants.js";
 import { clampPage, clampPageSize, paginate } from "./limits.js";
 import { parseShareRef } from "./shareRef.js";
+import {
+  describeSavedBuild,
+  findSavedBuild,
+  hullFillsFromBuild,
+  listSavedBuilds,
+} from "./savedBuilds.js";
 import { buildHullSlots, itemFitsSlot, type HullSlotKind } from "./slots.js";
 import type { CatalogKind, McpCatalog, SearchCatalogInput } from "./types.js";
 
@@ -171,21 +177,74 @@ export async function getCollectionTool(
   };
 }
 
+export async function listBuildsTool(
+  deps: McpToolDeps,
+  input: { share: string; captain?: string | undefined },
+): Promise<ToolResult<unknown>> {
+  const loaded = await loadSharedPayload(deps, input.share);
+  if (!loaded.ok) return loaded;
+  return {
+    ok: true,
+    data: {
+      builds: listSavedBuilds(loaded.data.payload, input.captain),
+    },
+  };
+}
+
+export async function getBuildTool(
+  deps: McpToolDeps,
+  input: {
+    share: string;
+    id?: string | undefined;
+    name?: string | undefined;
+    captain?: string | undefined;
+  },
+): Promise<ToolResult<unknown>> {
+  const loaded = await loadSharedPayload(deps, input.share);
+  if (!loaded.ok) return loaded;
+  const loadout = findSavedBuild(loaded.data.payload, input);
+  if (!loadout) return { ok: false, error: "Saved build was not found." };
+  return { ok: true, data: await describeSavedBuild(deps.catalog, loaded.data.payload, loadout) };
+}
+
 export async function checkBuildTool(
   deps: McpToolDeps,
   input: {
-    ship: string;
+    ship?: string | undefined;
     share?: string | undefined;
     captain?: string | undefined;
-    slots: Array<{
-      slot: string;
-      name: string;
-      type?: string | undefined;
-      kind?: "item" | "starshipTrait" | undefined;
-    }>;
+    buildId?: string | undefined;
+    buildName?: string | undefined;
+    slots?:
+      | Array<{
+          slot: string;
+          name: string;
+          type?: string | undefined;
+          kind?: "item" | "starshipTrait" | undefined;
+        }>
+      | undefined;
   },
 ): Promise<ToolResult<unknown>> {
-  const shipRow = await deps.catalog.resolveShip({ name: input.ship });
+  let shipName = input.ship;
+  let slots = input.slots ?? [];
+  let captain = input.captain;
+  if (input.buildId || input.buildName) {
+    if (!input.share) return { ok: false, error: "Share code was not found." };
+    const loaded = await loadSharedPayload(deps, input.share);
+    if (!loaded.ok) return loaded;
+    const loadout = findSavedBuild(loaded.data.payload, {
+      id: input.buildId,
+      name: input.buildName,
+      captain: input.captain,
+    });
+    if (!loadout) return { ok: false, error: "Saved build was not found." };
+    const detail = await describeSavedBuild(deps.catalog, loaded.data.payload, loadout);
+    shipName = detail.ship ?? shipName;
+    captain = detail.captain ?? captain;
+    slots = hullFillsFromBuild(detail);
+  }
+  if (!shipName) return { ok: false, error: "Ship was not found." };
+  const shipRow = await deps.catalog.resolveShip({ name: shipName });
   if (!shipRow) return { ok: false, error: "Ship was not found." };
   const ship = await deps.catalog.getShip({ id: shipRow.id });
   if (!ship) return { ok: false, error: "Ship was not found." };
@@ -208,17 +267,25 @@ export async function checkBuildTool(
 
   let owned: Awaited<ReturnType<typeof loadOwnedIndex>> | null = null;
   if (input.share) {
-    owned = await loadOwnedIndex(deps, input.share, input.captain);
+    owned = await loadOwnedIndex(deps, input.share, captain);
     if (!owned.ok) return owned;
   }
 
   const fills = [];
-  for (const fill of input.slots) {
-    const slot =
-      slotById.get(fill.slot) ??
-      slotByLabel.get(fill.slot.trim().toLowerCase()) ??
-      hull.find((entry) => entry.kind === fill.slot);
-    const kind = fill.kind ?? (slot?.kind === "starshipTrait" ? "starshipTrait" : "item");
+  for (const fill of slots) {
+    const savedSlot = /^(captainStarship|personalSpace|spaceReputation|activeSpaceReputation|boff)-/.test(
+      fill.slot,
+    );
+    const slot = savedSlot
+      ? null
+      : slotById.get(fill.slot) ??
+        slotByLabel.get(fill.slot.trim().toLowerCase()) ??
+        hull.find((entry) => entry.kind === fill.slot);
+    const kind =
+      fill.kind ??
+      (slot?.kind === "starshipTrait" || fill.slot.startsWith("captainStarship")
+        ? "starshipTrait"
+        : "item");
     const resolved =
       kind === "starshipTrait"
         ? await deps.catalog.resolveStarshipTrait({ name: fill.name })
@@ -228,7 +295,7 @@ export async function checkBuildTool(
           });
 
     const issues: string[] = [];
-    if (!slot) issues.push("unknown-slot");
+    if (!slot && !savedSlot) issues.push("unknown-slot");
     if (!resolved) issues.push("unknown-item");
     if (slot && resolved && kind === "item" && !itemFitsSlot(resolved.type, slot.kind as HullSlotKind)) {
       issues.push("does-not-fit");
@@ -265,6 +332,18 @@ export async function checkBuildTool(
       problemCount: fills.filter((fill) => fill.issues.length > 0).length,
     },
   };
+}
+
+async function loadSharedPayload(
+  deps: McpToolDeps,
+  share: string | undefined,
+): Promise<ToolResult<{ payload: unknown }>> {
+  const code = parseShareRef(share);
+  if (!code) return { ok: false, error: NOT_FOUND };
+  const view = await loadSharedCollection(deps.shares, deps.collections, code);
+  if (!view) return { ok: false, error: NOT_FOUND };
+  if (payloadLeaksIdentity(view.payload)) return { ok: false, error: NOT_FOUND };
+  return { ok: true, data: { payload: view.payload } };
 }
 
 async function loadCollection(

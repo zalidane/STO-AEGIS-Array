@@ -1,0 +1,431 @@
+{
+  "id": "06c9747b-7c23-411e-b353-eee2f2601851",
+  "name": "Science Tester",
+  "characterId": "cba48ebc-dd57-4a04-9a7d-d258b4708ae1",
+  "shipId": 634,
+  "shipKey": "Rallus Temporal Dyson Science Destroyer",
+  "createdAt": "2027-01-01T02:23:16.067Z",
+  "updatedAt": "2027-01-01T02:40:05.470Z",
+  "slots": [
+    {
+      "itemId": 327,
+      "slotId": "captainStarship-0",
+      "catalogKey": {
+        "name": "Temporal Anchor"
+      },
+      "catalogKind": "starshipTrait"
+    },
+    {
+      "itemId": 115,
+      "slotId": "captainStarship-1",
+      "catalogKey": {
+        "name": "Five Magicks"
+      },
+      "catalogKind": "starshipTrait"
+    },
+    {
+      "itemId": 151,
+      "slotId": "captainStarship-2",
+      "catalogKey": {
+        "name": "Improved Gravity Well"
+      },
+      "catalogKind": "starshipTrait"
+    },
+    {
+      "itemId": 291,
+      "slotId": "captainStarship-3",
+      "catalogKey": {
+        "name": "Spore-Infused Anomalies"
+      },
+      "catalogKind": "starshipTrait"
+    },
+    {
+      "itemId": 363,
+      "slotId": "spaceReputation-0",
+      "catalogKey": {
+        "name": "Radiant Detonation Matrix",
+        "type": "reputation",
+        "environment": "space"
+      },
+      "catalogKind": "trait"
+    },
+    {
+      "mark": "XV",
+      "itemId": 1372,
+      "slotId": "foreWeapon-0",
+      "quality": "Epic",
+      "modifiers": [
+        "[Dmg]",
+        "[Dmg]",
+        "[Dmg]",
+        "[Acc]",
+        "[Ac/Dm]"
+      ],
+      "catalogKey": {
+        "name": "Dark Matter Quantum Torpedo Launcher Mk XII [CrtH]x2 [Dmg]",
+        "type": "Ship Weapon"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 398,
+      "slotId": "foreWeapon-1",
+      "quality": "Epic",
+      "modifiers": [
+        "[CrtD]",
+        "[CrtD]",
+        "[CrtD]",
+        "[Dmg]",
+        "[Ac/Dm]"
+      ],
+      "catalogKey": {
+        "name": "Ba'ul Antiproton Beam Array",
+        "type": "Ship Weapon"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 400,
+      "slotId": "foreWeapon-2",
+      "quality": "Epic",
+      "modifiers": [
+        "[CrtD]",
+        "[Dmg]",
+        "[Dmg]",
+        "[Acc]",
+        "[Ac/Dm]"
+      ],
+      "catalogKey": {
+        "name": "Ba'ul Antiproton Dual Beam Bank",
+        "type": "Ship Fore Weapon"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 1810,
+      "slotId": "foreWeapon-3",
+      "quality": "Epic",
+      "catalogKey": {
+        "name": "Enhanced Bio-Molecular Photon Torpedo Launcher Mk XII",
+        "type": "Ship Weapon"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 3546,
+      "slotId": "deflector",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Sol Defense Deflector Array Mk XII",
+        "type": "Ship Deflector Dish"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 1424,
+      "slotId": "secondaryDeflector",
+      "quality": "Common",
+      "catalogKey": {
+        "name": "Deteriorating Secondary Deflector",
+        "type": "Ship Secondary Deflector"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 3156,
+      "slotId": "impulse",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Prevailing Innervated Impulse Engines Mk XII",
+        "type": "Impulse Engine"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 3975,
+      "slotId": "core",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Tholian Nucleating Warp Core",
+        "type": "Warp Engine"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 3545,
+      "slotId": "shields",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Sol Defense Covariant Shield Array Mk XII",
+        "type": "Ship Shields"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 2887,
+      "slotId": "aftWeapon-0",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Omni-Directional Ba'ul Linked Sentry Antiproton Beam Array",
+        "type": "Ship Weapon"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 2897,
+      "slotId": "aftWeapon-1",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Omni-Directional Herald Antiproton Beam Array [Arc] [Dmg]x2",
+        "type": "Ship Weapon"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 2345,
+      "slotId": "aftWeapon-2",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Heavy Bio-Molecular Disruptor Turret Mk XII",
+        "type": "Ship Weapon"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 1949,
+      "slotId": "experimental",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Focused Particle Cannon",
+        "type": "Experimental Weapon"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "\u221e",
+      "itemId": 765,
+      "slotId": "universalConsole-0",
+      "quality": "Epic",
+      "catalogKey": {
+        "name": "Console - Science - Shield Refrequencer",
+        "type": "Ship Science Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "\u221e",
+      "itemId": 900,
+      "slotId": "engineeringConsole-0",
+      "quality": "Epic",
+      "catalogKey": {
+        "name": "Console - Universal - Destabilized Dimensional Rip",
+        "type": "Universal Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "\u221e",
+      "itemId": 962,
+      "slotId": "engineeringConsole-1",
+      "quality": "Epic",
+      "catalogKey": {
+        "name": "Console - Universal - Entangled Quantum Bombardment",
+        "type": "Universal Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "\u221e",
+      "itemId": 976,
+      "slotId": "engineeringConsole-2",
+      "quality": "Epic",
+      "catalogKey": {
+        "name": "Console - Universal - Fleet Power Network Array",
+        "type": "Universal Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 744,
+      "slotId": "scienceConsole-0",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Console - Science - Exotic Particle Field Exciter",
+        "type": "Ship Science Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 754,
+      "slotId": "scienceConsole-1",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Console - Science - Particle Generator",
+        "type": "Ship Science Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 990,
+      "slotId": "scienceConsole-2",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Console - Universal - Genesis Seed",
+        "type": "Universal Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 1143,
+      "slotId": "scienceConsole-3",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Console - Universal - Radiation Bombardment Matrix",
+        "type": "Universal Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "XV",
+      "itemId": 770,
+      "slotId": "scienceConsole-4",
+      "quality": "Very Rare",
+      "catalogKey": {
+        "name": "Console - Science - Temporally Shielded Datacore",
+        "type": "Ship Science Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "\u221e",
+      "itemId": 1074,
+      "slotId": "tacticalConsole-0",
+      "quality": "Epic",
+      "catalogKey": {
+        "name": "Console - Universal - Neutronic Eddy Generator",
+        "type": "Universal Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "\u221e",
+      "itemId": 917,
+      "slotId": "tacticalConsole-1",
+      "quality": "Epic",
+      "catalogKey": {
+        "name": "Console - Universal - Dragonsblood Flame Reactor",
+        "type": "Universal Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "mark": "\u221e",
+      "itemId": 1147,
+      "slotId": "tacticalConsole-2",
+      "quality": "Epic",
+      "catalogKey": {
+        "name": "Console - Universal - Reactive Radiometric Shielding",
+        "type": "Universal Console"
+      },
+      "catalogKind": "item"
+    },
+    {
+      "itemId": 55,
+      "slotId": "boff-4-ensign",
+      "abilityRank": 0,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 190,
+      "slotId": "boff-2-ensign",
+      "abilityRank": 0,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 138,
+      "slotId": "boff-2-lieutenant",
+      "abilityRank": 1,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 1,
+      "slotId": "boff-2-ltcmdr",
+      "abilityRank": 0,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 60,
+      "slotId": "boff-3-ensign",
+      "abilityRank": 0,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 63,
+      "slotId": "boff-3-lieutenant",
+      "abilityRank": 1,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 112,
+      "slotId": "boff-0-ensign",
+      "abilityRank": 0,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 27,
+      "slotId": "boff-0-lieutenant",
+      "abilityRank": 0,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 51,
+      "slotId": "boff-0-ltcmdr",
+      "abilityRank": 1,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 93,
+      "slotId": "boff-0-commander",
+      "abilityRank": 2,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 221,
+      "slotId": "boff-1-ensign",
+      "abilityRank": 0,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 113,
+      "slotId": "boff-1-lieutenant",
+      "abilityRank": 1,
+      "catalogKind": "traySkill"
+    },
+    {
+      "itemId": 16,
+      "slotId": "boff-1-ltcmdr",
+      "abilityRank": 2,
+      "catalogKind": "traySkill"
+    }
+  ],
+  "boffSeatCareers": {
+    "2": "Engineering",
+    "4": "Tactical"
+  }
+}

@@ -3,7 +3,7 @@ import { DISCLAIMER } from "@/logic/attribution";
 import { COLLECTION_SHARE_VISIBILITY_NOTE } from "@/logic/collection/collectionShareCopy";
 
 /** Shown on the privacy and terms pages. Antonio can change this when he revises the draft. */
-export const LEGAL_UPDATED_LABEL = "December 31, 2026";
+export const LEGAL_UPDATED_LABEL = "January 1, 2027";
 
 export type LegalLink = {
   label: string;
@@ -95,7 +95,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: "collection-shares",
     title: "View-only collection links",
     paragraphs: [
-      "Sharing a collection is off until a signed-in site user turns it on. The site then stores a random public code for that site user. Anyone with the link can open a read-only view of the saved collection: STO game accounts, captains, owned ships, items, and traits, and bind. Captain names are part of that view. The view does not include the site user id, the sign-in provider, the provider user id, the display name, or email.",
+      "Sharing a collection is off until a signed-in site user turns it on. The site then stores a random public code for that site user. Anyone with the link can open a read-only view of the saved collection: STO game accounts, captains, owned ships, items, and traits, bind, and saved builds. Captain names are part of that view. The view does not include the site user id, the sign-in provider, the provider user id, the display name, or email.",
       COLLECTION_SHARE_VISIBILITY_NOTE,
       "Turning sharing off, or making a new link, stops the old code from opening the collection. Opening a collection link does not change the viewer's own collection in this browser or on the server. Delete sign-in removes the site user and, with it, every collection share row.",
     ],
