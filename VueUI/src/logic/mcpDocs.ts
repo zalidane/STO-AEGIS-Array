@@ -94,7 +94,7 @@ export const MCP_DOCS_SECTIONS: McpDocsSection[] = [
     id: "tools",
     title: "What the agent can look up",
     paragraphs: [
-      "search_catalog finds ships, items, traits, starship traits, and set bonuses. get_item, get_ship, and get_set_bonus return details. get_collection reads one captain from a share, grouped like the share page, including hull grants labeled from a ship. check_build reports gear that does not fit or is not owned.",
+      "search_catalog finds ships, items, traits, starship traits, and set bonuses. get_item, get_ship, and get_set_bonus return details. get_collection reads one captain from a share, grouped like the share page, including hull grants labeled from a ship. list_builds and get_build read saved builds on that share. check_build reports gear that does not fit or is not owned, and can validate a saved build by id.",
       "The prompt build_ship walks an agent through those lookups. Responses are paginated so they stay small.",
       "If a request names a damage type or playstyle, the agent can call get_build_guide. For general comparisons, it can ask for the damage-mechanics guide. The public notes are on the Build guides page.",
     ],

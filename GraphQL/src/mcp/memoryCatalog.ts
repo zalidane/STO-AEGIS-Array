@@ -22,12 +22,14 @@ export function createMemoryMcpCatalog(seed: {
   items?: MemoryItem[];
   traits?: MemoryTrait[];
   starshipTraits?: MemoryStarshipTrait[];
+  traySkills?: ResolvedCatalogRow[];
   sets?: SetBonusDetails[];
 }): McpCatalog {
   const ships = seed.ships ?? [];
   const items = seed.items ?? [];
   const traits = seed.traits ?? [];
   const starshipTraits = seed.starshipTraits ?? [];
+  const traySkills = seed.traySkills ?? [];
   const sets = seed.sets ?? [];
 
   return {
@@ -77,6 +79,11 @@ export function createMemoryMcpCatalog(seed: {
       if (query.id != null) return starshipTraits.find((trait) => trait.id === query.id) ?? null;
       if (!query.name) return null;
       return starshipTraits.find((trait) => trait.name.toLowerCase() === query.name!.toLowerCase()) ?? null;
+    },
+    async resolveTraySkill(query) {
+      if (query.id != null) return traySkills.find((skill) => skill.id === query.id) ?? null;
+      if (!query.name) return null;
+      return traySkills.find((skill) => skill.name.toLowerCase() === query.name!.toLowerCase()) ?? null;
     },
     async grantCatalog() {
       return {

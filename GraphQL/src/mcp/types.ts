@@ -112,6 +112,10 @@ export interface McpCatalog {
     id?: number | undefined;
     name?: string | undefined;
   }): Promise<ResolvedCatalogRow | null>;
+  resolveTraySkill(query: {
+    id?: number | undefined;
+    name?: string | undefined;
+  }): Promise<ResolvedCatalogRow | null>;
   grantCatalog(): Promise<HullGrantCatalog>;
   listTraits(): Promise<ResolvedCatalogRow[]>;
 }

@@ -55,6 +55,19 @@ describe("public collection payload", () => {
     assert.equal("email" in payload, false);
     assert.equal("displayName" in payload, false);
   });
+
+  it("keeps saved builds on the public share payload", () => {
+    const payload = publicCollectionPayload({
+      version: 5,
+      accounts: [],
+      characters: [{ id: "c1", name: "Antonel Darksky", accountId: "a1" }],
+      entries: [],
+      loadouts: [{ id: "b1", name: "Science Tester", characterId: "c1", shipKey: "Rallus Temporal Dyson Science Destroyer", slots: [] }],
+    });
+    assert.ok(payload);
+    assert.equal((payload.loadouts as { name: string }[])[0]?.name, "Science Tester");
+    assert.equal(payloadLeaksIdentity(payload), false);
+  });
 });
 
 describe("shared collection lookup", () => {

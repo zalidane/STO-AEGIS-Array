@@ -88,6 +88,18 @@ const accounts = computed(() => snapshot.value?.state.accounts ?? []);
 const captains = computed(() =>
   snapshot.value ? captainsForAccount(snapshot.value.state, selectedAccountId.value) : [],
 );
+const captainBuilds = computed(() => {
+  const state = snapshot.value?.state;
+  if (!state || !selectedCharacterId.value) return [];
+  return state.loadouts
+    .filter((loadout) => loadout.characterId === selectedCharacterId.value)
+    .map((loadout) => ({
+      id: loadout.id,
+      name: loadout.name,
+      ship: loadout.shipKey ?? `Ship #${loadout.shipId}`,
+      updatedAt: loadout.updatedAt,
+    }));
+});
 
 watch(selectedAccountId, (accountId) => {
   if (!snapshot.value) return;
@@ -296,7 +308,7 @@ function selectCaptain(id: string) {
       <h1 class="shared-collection__title">View-only collection</h1>
       <p class="shared-collection__lede">
         This link shows STO game accounts, captains, owned ships, items, traits,
-        and bind. It cannot change the collection, and opening it does not
+        bind, and saved builds. It cannot change the collection, and opening it does not
         replace the collection in this browser.
       </p>
     </header>
@@ -342,6 +354,15 @@ function selectCaptain(id: string) {
           </div>
         </div>
       </div>
+
+      <section v-if="captainBuilds.length" class="shared-collection__builds" aria-labelledby="shared-builds-heading">
+        <h2 id="shared-builds-heading" class="shared-collection__label">Builds</h2>
+        <ul class="shared-collection__build-list">
+          <li v-for="build in captainBuilds" :key="build.id">
+            {{ build.name }} · {{ build.ship }}
+          </li>
+        </ul>
+      </section>
 
       <p v-if="tabs.length === 0" class="shared-collection__empty">Nothing collected.</p>
       <template v-else>
@@ -434,6 +455,16 @@ function selectCaptain(id: string) {
   display: grid;
   gap: 1rem;
   margin-bottom: 1.2rem;
+}
+
+.shared-collection__builds {
+  margin: 0 0 1.2rem;
+}
+
+.shared-collection__build-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .shared-collection__label {
