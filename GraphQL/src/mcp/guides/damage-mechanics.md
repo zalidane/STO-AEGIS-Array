@@ -9,6 +9,7 @@ aliases:
   - crit
   - accuracy
   - comparing items
+  - survivability
 keywords:
   - cat1
   - cat2
@@ -27,7 +28,7 @@ catalogRefs: []
 
 # Damage mechanics
 
-Status: draft. Use this guide when comparing two items or explaining why a smaller bonus can beat a larger one. Summaries are in AEGIS wording. Read `radiation` or `torpedoes` for those playstyles.
+Status: draft. Use this guide when comparing two items or explaining why a smaller bonus can beat a larger one. Summaries are in AEGIS wording. Read `radiation` or `torpedoes` for those playstyles. Read `survivability` before treating a build as finished. The site owner's default is a balance of survivability, damage, and cooldown reduction. Others may disagree.
 
 ## Categories
 
@@ -87,6 +88,10 @@ Kinetic weapon damage takes a 75% penalty against shields. Extra torpedo effects
 Use the same energy element across energy weapons so type-specific consoles benefit the whole loadout. Fleet Spire Vulnerability Locators and Exploiters are examples. Mixing is more acceptable on exotic or kinetic builds whose weapons are there for set bonuses. March 2026 STOBetter guidance still prefers one element for newer players, while noting that Twinkling Lights makes mixed elements more viable. ([academy, September 2026](http://stoacademy.com/guides/build-planner-dps); [energy-basics, March 2026](https://www.stobetter.com/new-f2p/energy-basics); [endgame, undated](https://www.stobetter.com/new-f2p))
 
 Begin with one weapon class, beams or cannons, unless a trait or Intel Surgical Strikes specifically supports mixing. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt); [energy-basics, March 2026](https://www.stobetter.com/new-f2p/energy-basics))
+
+## Survivability is not a damage comparison
+
+A higher damage number does not win if the ship dies. Keep a baseline survival kit and some cooldown reduction even on a damage-focused tray. Solo and Advanced or Elite need more heals than a supported group run. Details, ability ranks, and sources are in `survivability`.
 
 ## Open questions
 

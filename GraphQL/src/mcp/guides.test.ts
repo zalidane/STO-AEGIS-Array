@@ -35,10 +35,22 @@ describe("build guides", () => {
     assert.equal(radiation?.status, "draft");
     assert.equal(getBuildGuide("mechanics")?.id, "damage-mechanics");
     assert.equal(getBuildGuide("torpedo")?.id, "torpedoes");
+    assert.equal(getBuildGuide("survivability")?.id, "survivability");
+    assert.equal(getBuildGuide("cdr")?.id, "survivability");
+    const survivability = getBuildGuide("survivability");
+    assert.equal(survivability?.status, "draft");
+    assert.match(survivability?.body ?? "", /three pillars/);
+    assert.match(survivability?.body ?? "", /site owner's recommendation/);
+    assert.match(survivability?.body ?? "", /Hazard Emitters/);
+    assert.match(survivability?.body ?? "", /Auxiliary Power to the Structural Integrity Field/);
+    assert.match(survivability?.body ?? "", /Photonic Officer/);
+    assert.match(survivability?.body ?? "", /stowiki\.net/);
+    assert.match(radiation?.body ?? "", /survivability/);
     const mechanics = getBuildGuide("damage-mechanics");
     assert.match(mechanics?.body ?? "", /1 \+ CrtC/);
     assert.match(mechanics?.body ?? "", /## Sources/);
     assert.match(mechanics?.body ?? "", /same mode/);
+    assert.match(mechanics?.body ?? "", /survivability/);
     assert.equal(mechanics?.status, "draft");
   });
 

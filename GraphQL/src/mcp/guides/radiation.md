@@ -193,6 +193,8 @@ Read `damage-mechanics` before comparing two radiation pieces. Radiation is an e
 
 ## What this build is
 
+Read `survivability` before seating a tray. The site owner's default is a balance of survivability, damage, and cooldown reduction. A radiation tray with almost no self-heals is not finished, especially solo or on Advanced. Others may disagree.
+
 A radiation build tries to deal Radiation damage. That damage can be exotic or non-exotic depending on the source. Exotic radiation is increased by Exotic Particle Generator. Non-exotic radiation, including many weapon procs, is not. A `+Radiation` bonus can raise both, if the bonus is not limited to weapons or to exotics. ([w_rad, last revision 2024-02-26](https://sto.fandom.com/wiki/Radiation_Damage))
 
 EPG normally adds Category 1 damage on exotic effects: about 0.5% Cat1 per point. EPG, `+Exotic`, matching `+Radiation`, and applicable `+All` share Cat1. `+Bonus Exotic` shares Cat2 with critical hits. ([exotics, accessed 2026-12-31](https://www.stobetter.com/guides/revisiting-exotics); [mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt))
@@ -402,6 +404,7 @@ Radiation-proc examples in the catalog: `Neutronic Torpedo Launcher Mk XII`, `Te
 - Do not use conflicted EPG coefficients from published console formulas in a calculator.
 - Do not invent how an item is obtained. Use `obtain` from `get_item` or `search_catalog`. If that value is check in-game, write check in-game.
 - Do not treat whale or promo gear as required. Keep those pieces off the shopping list unless the player asks, or mark them optional.
+- Do not drop every heal for damage. Keep at least two heal or resist tools, more for solo or Advanced and Elite. Read `survivability`.
 
 ## search_catalog hints
 
