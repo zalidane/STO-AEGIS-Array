@@ -3,9 +3,10 @@ import {
   type LoadoutBoardPrefs,
 } from "@/logic/loadout/boardPrefs";
 import {
-  BOFF_RANK_ABBREV,
+  boffPowerDisplayName,
   buildBoffStations,
   isPlayableCareer,
+  matchingPowerRankIndexes,
   parseBoffStationSlotId,
   powerFitsBoffSlot,
   powerProfessionAllowed,
@@ -38,7 +39,7 @@ import type {
   LoadoutItem,
   LoadoutSlotFill,
 } from "@/logic/loadout/types";
-import { boffRankIndex } from "@/utils/parsers/boffSeat";
+import { BOFF_RANK_ORDER, boffRankIndex } from "@/utils/parsers/boffSeat";
 
 export type MigrateShip = HullSlotSource &
   HangarShip & {
@@ -57,6 +58,7 @@ export type MigratePreviewRow = {
 
 export type MigrateBuildPreview = {
   moved: MigratePreviewRow[];
+  changed: MigratePreviewRow[];
   flagged: MigratePreviewRow[];
   didntFit: MigratePreviewRow[];
 };
@@ -100,7 +102,12 @@ export function defaultMigratedBuildName(
 
 export function migrateBuild(input: MigrateBuildInput): MigrateBuildResult {
   const itemsByKey = indexItems(input.items);
-  const preview: MigrateBuildPreview = { moved: [], flagged: [], didntFit: [] };
+  const preview: MigrateBuildPreview = {
+    moved: [],
+    changed: [],
+    flagged: [],
+    didntFit: [],
+  };
   const targetSlots = targetHullSlots(input.targetShip);
   const sourceSlots = sourceHullSlots(input.sourceShip, input.source.boardPrefs);
   const nextFills: LoadoutSlotFill[] = [];
@@ -495,15 +502,25 @@ function mapBoffAbilities(input: {
       });
       continue;
     }
+    const sourceAbilityRank = resolvedAbilityRank(power, rank, fill.abilityRank);
     const pick = bestAbilitySlot(
       power,
       rank,
-      fill.abilityRank,
+      sourceAbilityRank,
       targetStations,
       occupied,
       sourceStation,
     );
-    if (!pick) {
+    const placed =
+      pick ??
+      downshiftedAbilitySlot(
+        power,
+        rank,
+        targetStations,
+        occupied,
+        sourceStation,
+      );
+    if (!placed) {
       input.preview.flagged.push({
         section: "Bridge officers",
         name,
@@ -517,16 +534,32 @@ function mapBoffAbilities(input: {
       });
       continue;
     }
-    if (pick.station.needsCareerChoice && isPlayableCareer(power.type)) {
-      careers[String(pick.station.index)] = power.type;
-      pick.station.careerChoice = power.type;
+    if (placed.station.needsCareerChoice && isPlayableCareer(power.type)) {
+      careers[String(placed.station.index)] = power.type;
+      placed.station.careerChoice = power.type;
     }
-    occupied.set(pick.slot.id, name);
-    input.nextFills.push(copySlotFill(fill, pick.slot.id));
+    occupied.set(placed.slot.id, name);
+    const nextFill = copySlotFill(fill, placed.slot.id);
+    if (placed.abilityRank != null) nextFill.abilityRank = placed.abilityRank;
+    input.nextFills.push(nextFill);
+    const placedName = boffPowerDisplayName(
+      power,
+      placed.slot.rank,
+      placed.abilityRank,
+    );
+    const sourceName = boffPowerDisplayName(power, rank, sourceAbilityRank);
+    if (placed.slot.rank !== rank || placed.abilityRank !== sourceAbilityRank) {
+      input.preview.changed.push({
+        section: "Bridge officers",
+        name,
+        detail: `${sourceName} → ${placedName} (${placed.station.raw})`,
+      });
+      continue;
+    }
     input.preview.moved.push({
       section: "Bridge officers",
       name,
-      detail: `${pick.station.raw} · ${pick.slot.rankLabel}`,
+      detail: `${placed.station.raw} · ${officerRankLabel(placed.slot.rank)}`,
     });
   }
 
@@ -559,12 +592,16 @@ function compareAbilityPlacement(
 function bestAbilitySlot(
   power: BoffPowerSource,
   rank: BoffOfficerRank,
-  abilityRank: number | undefined,
+  abilityRank: number | null | undefined,
   stations: BoffStation[],
   occupied: Map<string, string>,
   sourceStation: BoffStation | undefined,
-): { station: BoffStation; slot: BoffStationSlot } | null {
-  const candidates: Array<{ station: BoffStation; slot: BoffStationSlot; score: number }> = [];
+): { station: BoffStation; slot: BoffStationSlot; abilityRank: number | null } | null {
+  const candidates: Array<{
+    station: BoffStation;
+    slot: BoffStationSlot;
+    score: number;
+  }> = [];
   for (const station of stations) {
     if (!stationAcceptsPower(station, power)) continue;
     if (!specializationSeatRankFits(power, station, sourceStation)) continue;
@@ -578,7 +615,88 @@ function bestAbilitySlot(
     });
   }
   candidates.sort((left, right) => left.score - right.score || left.station.index - right.station.index);
-  return candidates[0] ?? null;
+  const chosen = candidates[0];
+  if (!chosen) return null;
+  return {
+    station: chosen.station,
+    slot: chosen.slot,
+    abilityRank: abilityRank ?? highestAbilityRankIndex(power, rank),
+  };
+}
+
+/**
+ * When the source rank cannot be seated, place the highest lower rank of the
+ * same ability that still has a free compatible socket.
+ */
+function downshiftedAbilitySlot(
+  power: BoffPowerSource,
+  rank: BoffOfficerRank,
+  stations: BoffStation[],
+  occupied: Map<string, string>,
+  sourceStation: BoffStation | undefined,
+): { station: BoffStation; slot: BoffStationSlot; abilityRank: number | null } | null {
+  for (const lower of lowerOfficerRanks(rank)) {
+    const abilityRank = highestAbilityRankIndex(power, lower);
+    if (abilityRank == null) continue;
+    const pick = bestAbilitySlot(
+      power,
+      lower,
+      abilityRank,
+      stations,
+      occupied,
+      sourceStation,
+    );
+    if (pick) return pick;
+  }
+  return null;
+}
+
+function compatibleRankSockets(
+  power: BoffPowerSource,
+  rank: BoffOfficerRank,
+  stations: BoffStation[],
+  sourceStation: BoffStation | undefined,
+): Array<{ station: BoffStation; slot: BoffStationSlot }> {
+  if (matchingPowerRankIndexes(power, rank).length === 0) return [];
+  return stations.flatMap((station) => {
+    if (!stationAcceptsPower(station, power)) return [];
+    if (!specializationSeatRankFits(power, station, sourceStation)) return [];
+    return station.slots
+      .filter((slot) => slot.rank === rank && slotFitsPower(power, slot, station, undefined))
+      .map((slot) => ({ station, slot }));
+  });
+}
+
+function lowerOfficerRanks(rank: BoffOfficerRank): BoffOfficerRank[] {
+  return BOFF_RANK_ORDER.filter(
+    (candidate) => boffRankIndex(candidate) > boffRankIndex(rank),
+  );
+}
+
+function highestAbilityRankIndex(
+  power: BoffPowerSource,
+  rank: BoffOfficerRank,
+): number | null {
+  const indexes = matchingPowerRankIndexes(power, rank);
+  return indexes.length > 0 ? indexes[indexes.length - 1]! : null;
+}
+
+function resolvedAbilityRank(
+  power: BoffPowerSource,
+  rank: BoffOfficerRank,
+  abilityRank: number | undefined,
+): number | null {
+  if (abilityRank != null && matchingPowerRankIndexes(power, rank).includes(abilityRank)) {
+    return abilityRank;
+  }
+  return highestAbilityRankIndex(power, rank);
+}
+
+function officerRankLabel(rank: BoffOfficerRank): string {
+  if (rank === "commander") return "Commander";
+  if (rank === "lieutenant commander") return "Lieutenant Commander";
+  if (rank === "lieutenant") return "Lieutenant";
+  return "Ensign";
 }
 
 function stationAcceptsPower(station: BoffStation, power: BoffPowerSource): boolean {
@@ -594,7 +712,7 @@ function slotFitsPower(
   power: BoffPowerSource,
   slot: BoffStationSlot,
   station: BoffStation,
-  abilityRank: number | undefined,
+  abilityRank: number | null | undefined,
 ): boolean {
   if (powerFitsBoffSlot(power, slot, station, abilityRank)) return true;
   if (
@@ -636,7 +754,6 @@ function abilityFlagReason(
   occupied: Map<string, string>,
   sourceStation: BoffStation | undefined,
 ): string {
-  const rankLabel = BOFF_RANK_ABBREV[rank] ?? rank;
   if (!isPlayableCareer(power.type)) {
     return specializationFlagReason(power, stations, sourceStation);
   }
@@ -644,22 +761,23 @@ function abilityFlagReason(
   if (compatible.length === 0) {
     return `needs a ${power.type ?? "compatible"} seat; no target seat accepts that ability`;
   }
-  const rankSlots = compatible.flatMap((station) =>
-    station.slots
-      .filter((slot) => slot.rank === rank)
-      .map((slot) => ({ station, slot })),
+  const ranksToCheck = [rank, ...lowerOfficerRanks(rank)].filter(
+    (candidate) => matchingPowerRankIndexes(power, candidate).length > 0,
   );
-  if (rankSlots.length === 0) {
-    const best = compatible
-      .map((station) => station.seat.rank)
-      .sort((left, right) => boffRankIndex(left) - boffRankIndex(right))[0];
-    return `needs ${rankLabel} rank; best compatible seat is ${best ?? "none"}`;
+  for (const candidate of ranksToCheck) {
+    const rankSlots = compatibleRankSockets(power, candidate, stations, sourceStation);
+    if (rankSlots.length === 0) continue;
+    const taken = rankSlots.find((row) => occupied.has(row.slot.id));
+    const free = rankSlots.find((row) => !occupied.has(row.slot.id));
+    if (!free && taken) {
+      const rankLabel = officerRankLabel(candidate);
+      return `needs ${rankLabel} rank; ${taken.station.raw} ${rankLabel} slot used by ${occupied.get(taken.slot.id)}`;
+    }
   }
-  const taken = rankSlots.find((row) => occupied.has(row.slot.id));
-  if (taken) {
-    return `needs ${rankLabel} rank; ${taken.station.raw} ${rankLabel} slot used by ${occupied.get(taken.slot.id)}`;
-  }
-  return `needs ${rankLabel} rank on a compatible seat`;
+  const best = compatible
+    .map((station) => station.seat.rank)
+    .sort((left, right) => boffRankIndex(left) - boffRankIndex(right))[0];
+  return `needs ${officerRankLabel(rank)} rank; best compatible seat is ${seatRankLabel(best)}`;
 }
 
 function specializationFlagReason(
@@ -692,7 +810,7 @@ function specializationLabel(type: string | null | undefined): string {
 function seatRankLabel(rank: string | undefined): string {
   const text = (rank ?? "").trim().toLowerCase();
   if (text === "commander") return "Commander";
-  if (text === "lieutenant commander") return "Lt Commander";
+  if (text === "lieutenant commander") return "Lieutenant Commander";
   if (text === "lieutenant") return "Lieutenant";
   if (text === "ensign") return "Ensign";
   return rank?.trim() || "matching";

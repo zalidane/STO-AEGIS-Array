@@ -280,7 +280,7 @@ describe("migrateBuild", () => {
       section: "Bridge officers",
       name: "Override Subsystem Safeties",
       detail:
-        "Intelligence ability needs a Commander Intelligence seat; target's Intelligence seat is Lt Commander",
+        "Intelligence ability needs a Commander Intelligence seat; target's Intelligence seat is Lieutenant Commander",
     });
   });
 
@@ -320,6 +320,176 @@ describe("migrateBuild", () => {
     const gravityWell = result.slots.find((slot) => slot.itemId === 106);
     expect(gravityWell?.slotId.endsWith("-ltcmdr")).toBe(true);
     expect(result.preview.moved.some((row) => row.name === "Gravity Well")).toBe(true);
+  });
+
+  it("downshifts Gravity Well III from the Rallus to Gravity Well I on the Tarellian", () => {
+    const source = loadout(
+      [
+        {
+          slotId: "boff-0-commander",
+          itemId: 106,
+          catalogKind: "traySkill",
+          abilityRank: 2,
+        },
+        {
+          slotId: "boff-0-ltcmdr",
+          itemId: 109,
+          catalogKind: "traySkill",
+          abilityRank: 1,
+        },
+        {
+          slotId: "boff-2-ltcmdr",
+          itemId: 107,
+          catalogKind: "traySkill",
+          abilityRank: 2,
+        },
+      ],
+      { boffSeatCareers: { "2": "Science" } },
+    );
+    const result = migrateBuild({
+      source,
+      sourceShip: rallus,
+      targetShip: tarellian,
+      items: catalog,
+      traySkills: [
+        power(106, "Gravity Well", "Science", [
+          "Lieutenant Commander",
+          "Commander",
+          "Commander",
+          null,
+          null,
+        ]),
+        power(109, "Destabilizing Resonance Beam", "Science", [
+          "Lieutenant",
+          "Lieutenant Commander",
+          "Commander",
+          null,
+          null,
+        ]),
+        power(107, "Override Subsystem Safeties", "Intelligence", [
+          "Ensign",
+          "Lieutenant",
+          "Lt. Commander",
+          null,
+          null,
+        ]),
+      ],
+    });
+
+    const gravityWell = result.slots.find((slot) => slot.itemId === 106);
+    const resonanceBeam = result.slots.find((slot) => slot.itemId === 109);
+    const overrideSafeties = result.slots.find((slot) => slot.itemId === 107);
+
+    expect(gravityWell).toMatchObject({
+      slotId: "boff-2-ltcmdr",
+      abilityRank: 0,
+    });
+    expect(result.boffSeatCareers?.["2"]).toBe("Science");
+    expect(result.preview.changed).toContainEqual({
+      section: "Bridge officers",
+      name: "Gravity Well",
+      detail: "Gravity Well III → Gravity Well I (Lieutenant Commander Universal)",
+    });
+    expect(result.preview.flagged.some((row) => row.name === "Gravity Well")).toBe(false);
+
+    expect(resonanceBeam?.slotId).toBe("boff-2-lieutenant");
+    expect(resonanceBeam?.abilityRank).toBe(0);
+    expect(result.preview.changed).toContainEqual({
+      section: "Bridge officers",
+      name: "Destabilizing Resonance Beam",
+      detail:
+        "Destabilizing Resonance Beam II → Destabilizing Resonance Beam I (Lieutenant Commander Universal)",
+    });
+
+    expect(overrideSafeties).toMatchObject({
+      slotId: "boff-1-ltcmdr",
+      abilityRank: 2,
+    });
+    expect(result.preview.moved).toContainEqual({
+      section: "Bridge officers",
+      name: "Override Subsystem Safeties",
+      detail: "Lieutenant Commander Tactical-Intelligence · Lieutenant Commander",
+    });
+    expect(result.preview.changed.some((row) => row.name === "Override Subsystem Safeties")).toBe(
+      false,
+    );
+    expect(result.preview.flagged.some((row) => row.name === "Override Subsystem Safeties")).toBe(
+      false,
+    );
+  });
+
+  it("uses full rank names when no Gravity Well rank fits the target seats", () => {
+    const source = loadout([
+      {
+        slotId: "boff-0-commander",
+        itemId: 106,
+        catalogKind: "traySkill",
+        abilityRank: 2,
+      },
+    ]);
+    const result = migrateBuild({
+      source,
+      sourceShip: rallus,
+      targetShip: tarellian,
+      items: catalog,
+      traySkills: [
+        power(106, "Gravity Well", "Science", [null, null, "Commander", null, null]),
+      ],
+    });
+    expect(result.preview.flagged).toContainEqual({
+      section: "Bridge officers",
+      name: "Gravity Well",
+      detail: "needs Commander rank; best compatible seat is Lieutenant Commander",
+    });
+  });
+
+  it("lets Gravity Well take the Lieutenant Commander socket before a lower source-rank science ability", () => {
+    const source = loadout([
+      {
+        slotId: "boff-0-commander",
+        itemId: 106,
+        catalogKind: "traySkill",
+        abilityRank: 2,
+      },
+      {
+        slotId: "boff-0-ltcmdr",
+        itemId: 110,
+        catalogKind: "traySkill",
+        abilityRank: 0,
+      },
+    ]);
+    const result = migrateBuild({
+      source,
+      sourceShip: rallus,
+      targetShip: {
+        ...tarellian,
+        boffs: "Lieutenant Commander Universal,Lieutenant Universal,Ensign Universal",
+      },
+      items: catalog,
+      traySkills: [
+        power(106, "Gravity Well", "Science", [
+          "Lieutenant Commander",
+          "Commander",
+          "Commander",
+          null,
+          null,
+        ]),
+        power(110, "Tyken's Rift", "Science", [
+          "Lieutenant Commander",
+          null,
+          null,
+          null,
+          null,
+        ]),
+      ],
+    });
+    expect(result.slots.find((slot) => slot.itemId === 106)?.slotId).toBe("boff-0-ltcmdr");
+    expect(result.preview.flagged).toContainEqual({
+      section: "Bridge officers",
+      name: "Tyken's Rift",
+      detail:
+        "needs Lieutenant Commander rank; Lieutenant Commander Universal Lieutenant Commander slot used by Gravity Well",
+    });
   });
 
   it("copies mark, quality, modifiers, and BOff ability ranks onto the migrated build", () => {

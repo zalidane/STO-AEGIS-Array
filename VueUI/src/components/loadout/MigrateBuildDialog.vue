@@ -264,6 +264,15 @@ function save() {
             <p v-if="preview.preview.moved.length === 0">Nothing moved.</p>
           </section>
           <section>
+            <h3>Moved with changes</h3>
+            <ul>
+              <li v-for="(row, index) in preview.preview.changed" :key="`changed-${index}`">
+                {{ row.section }}: {{ row.name }} — {{ row.detail }}
+              </li>
+            </ul>
+            <p v-if="preview.preview.changed.length === 0">Nothing changed rank or socket.</p>
+          </section>
+          <section>
             <h3>Flagged</h3>
             <ul>
               <li v-for="(row, index) in preview.preview.flagged" :key="`flagged-${index}`">
