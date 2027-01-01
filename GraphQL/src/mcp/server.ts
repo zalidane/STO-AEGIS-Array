@@ -2,6 +2,11 @@ import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { getBuildGuide, listBuildGuides, loadBuildGuides } from "./guides.js";
 import {
+  listReferenceBuildPayload,
+  referenceBuildsForGuide,
+  referenceBuildsUri,
+} from "./referenceBuilds.js";
+import {
   checkBuildTool,
   getCollectionTool,
   getItemTool,
@@ -19,6 +24,7 @@ export const MCP_SERVER_INSTRUCTIONS = [
   "Get the collection first with get_collection.",
   "When the site user asks to review or improve an existing build, call list_builds and get_build first.",
   "If the request names a damage type or playstyle, call get_build_guide before picking gear. 'radiation' resolves to the radiation guide.",
+  "Use the STOBetter intro-build references from list_build_guides or get_build_guide as high-damage and budget baselines. Point the player to a matching baseline for their damage type and budget, then adapt it to the collection with the three-pillar balance and the shopping list. Do not copy a STOBetter loadout wholesale. Older r/stobuilds posts from Seasons 11.5-13 are historical; prefer STOBetter when they disagree.",
   "Call get_build_guide with 'survivability' before finishing a tray. Default to a balance of survivability, damage, and cooldown reduction.",
   "Ask or infer play context: solo or group, and Normal, Advanced, or Elite. Solo and higher difficulty need more survival tools.",
   "Always include at least two heal or resist tools, more for solo or Advanced and Elite. Do not give up every heal for damage.",
@@ -214,10 +220,14 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
     {
       title: "List build guides",
       description:
-        "List STO build guides: id, title, aliases, damage types, ship roles, career fit, and draft or reviewed status. Use this when a request names a damage type or playstyle.",
+        "List STO build guides: id, title, aliases, damage types, ship roles, career fit, and draft or reviewed status. Also returns STOBetter intro-build references with damage type, budget, gear tier, URL, and a short summary. Use this when a request names a damage type or playstyle.",
       inputSchema: z.object({}),
     },
-    async () => toolResult({ ok: true, data: { guides: listBuildGuides() } }),
+    async () =>
+      toolResult({
+        ok: true,
+        data: { guides: listBuildGuides(), referenceBuilds: listReferenceBuildPayload() },
+      }),
   );
 
   server.registerTool(
@@ -225,7 +235,7 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
     {
       title: "Get build guide",
       description:
-        "Read one build guide by id or by free-text match on aliases and keywords. 'radiation' resolves to the radiation guide. Returns the guide body, search_catalog hints, and catalog names.",
+        "Read one build guide by id or by free-text match on aliases and keywords. 'radiation' resolves to the radiation guide. Returns the guide body, search_catalog hints, catalog names, and matching STOBetter intro-build references.",
       inputSchema: z.object({
         query: z.string().describe("Guide id or free text such as radiation, rad, or exotic radiation."),
       }),
@@ -235,7 +245,10 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
       if (!guide) {
         return toolResult({ ok: false, error: "Build guide was not found." });
       }
-      return toolResult({ ok: true, data: guide });
+      return toolResult({
+        ok: true,
+        data: { ...guide, referenceBuilds: referenceBuildsForGuide(guide.id) },
+      });
     },
   );
 
@@ -253,6 +266,26 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
       }),
     );
   }
+
+  server.registerResource(
+    "reference-builds",
+    referenceBuildsUri(),
+    {
+      title: "STOBetter intro-build references",
+      description:
+        "Machine-readable STOBetter intro builds by damage type and budget. Summaries only; adapt to the collection.",
+      mimeType: "application/json",
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: "application/json",
+          text: JSON.stringify(listReferenceBuildPayload()),
+        },
+      ],
+    }),
+  );
 
   server.registerPrompt(
     "build_ship",
@@ -288,6 +321,7 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
               "4. Call get_build_guide with 'damage-mechanics' before comparing two items or explaining categories, crit, or accuracy.",
               "5. Call get_build_guide with 'survivability'. Ask or infer solo versus group and Normal, Advanced, or Elite. Default to a balance of survivability, damage, and cooldown reduction.",
               "6. Infer the player's gear tier from get_collection. If there is no share, ask. Suggest from the matching guide tier, using owned items first.",
+              "6b. From the guide's referenceBuilds, pick a STOBetter intro build that matches the damage type and budget. Link it as a baseline, summarize its approach in one or two sentences, then adapt it to owned gear, the three-pillar balance, and the shopping list. Do not copy the loadout wholesale. Prefer STOBetter over older r/stobuilds Season 11.5-13 posts.",
               "7. Pick a hull that matches the guide, the inferred tier, and the goal. Call get_ship. Note seating, console counts, weapons, hangars, secondary deflector, unique console, abilities, starship traits, and cost.",
               "8. Follow the guide search hints with search_catalog, ownedOnly true, and the same share.",
               "9. Call get_item on the strongest owned candidates. Prefer pieces whose stats mention the goal damage type. Check get_set_bonus when an item lists a set.",

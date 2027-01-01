@@ -69,6 +69,15 @@ December 2025 STOBetter guidance for exotic science builds prefers `Gravimetric 
 
 On an energy build, use at most one torpedo and do not dedicate consoles or traits to it. ([energy-basics, March 2026](https://www.stobetter.com/new-f2p/energy-basics))
 
+## Reference builds
+
+STOBetter kinetic and TorpSci intro builds are the newer projectile baselines. Older r/stobuilds torpedo rankings from 2020 and Season 11.5-13 posts are historical. Summaries are in AEGIS wording; adapt the matching baseline to owned launchers, the three-pillar balance, and the shopping list. ([intro-builds, accessed 2027-01-01](https://www.stobetter.com/intro-builds/))
+
+- New / free-to-play: [Kinetic - T5 T'Varo Refit](https://www.stobetter.com/intro-builds/tilor/kinetic-t5-tvaro-refit) (Tilor, starter) is a T5 projectile boat with no C-store ship and a modest EC spend. The hull is glassy.
+- Mid: [Kinetic - Shangri-la](https://www.stobetter.com/intro-builds/tilor/kinetic-shangri-la) (Tilor, economy) is a C-store Constitution torpedo boat. [Kinetic - Scimitar](https://www.stobetter.com/intro-builds/eph289/Projectile-Scimitar) (Eph289, midrange) is a mixed torpedo, mine, and projectile hybrid.
+- Endgame: [Kinetic - Eagle](https://www.stobetter.com/intro-builds/eph289/kinetic-eagle) (Eph289, premium) uses the Covert Warhead Module and Pilot seating. [TorpSci - Trailblazer](https://www.stobetter.com/intro-builds/eph289/torpsci-trailblazer) mixes kinetic torpedoes with exotic science.
+- Whale (optional): [Kinetic - Tzen-tar](https://www.stobetter.com/intro-builds/tilor/kinetic-tzen-tar) (Tilor, signature) is a high-DPS mixed projectile carrier that spends almost nothing on survivability. Pair it with `survivability` before treating it as a finished tray.
+
 ## search_catalog hints
 
 1. `{ "kind": "item", "text": "Torpedo Launcher", "ownedOnly": true }`
@@ -88,4 +97,5 @@ Accessed 2026-12-31 unless a revision date is given.
 - [w_rad](https://sto.fandom.com/wiki/Radiation_Damage) — last revision 2024-02-26
 - [exotic-basics](https://www.stobetter.com/new-f2p/exotic-basics) — December 2025
 - [energy-basics](https://www.stobetter.com/new-f2p/energy-basics) — March 2026
+- [intro-builds](https://www.stobetter.com/intro-builds/) — accessed 2027-01-01; newer than r/stobuilds Season 11.5-13 posts
 - AEGIS Extractor JSON, local commit dated 2026-11-22

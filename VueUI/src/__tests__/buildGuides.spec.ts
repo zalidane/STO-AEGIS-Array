@@ -20,6 +20,7 @@ describe("build guides page copy", () => {
     expect(PUBLIC_BUILD_GUIDES[0]?.aliases).toContain("radiation");
     expect(PUBLIC_BUILD_GUIDES[0]?.summary).toMatch(/Radiation/);
     expect(PUBLIC_BUILD_GUIDES[0]?.summary).toMatch(/Gear tiers/);
+    expect(PUBLIC_BUILD_GUIDES[0]?.summary).toMatch(/STOBetter/);
     expect(PUBLIC_BUILD_GUIDES[1]?.summary).toMatch(/category/i);
     expect(PUBLIC_BUILD_GUIDES[3]?.summary).toMatch(/cooldown reduction/);
   });

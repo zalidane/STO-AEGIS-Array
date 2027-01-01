@@ -22,7 +22,7 @@ export const PUBLIC_BUILD_GUIDES: PublicBuildGuide[] = [
     status: "draft",
     aliases: ["radiation", "rad", "exotic radiation"],
     summary:
-      "Radiation can be exotic or non-exotic depending on the source. Exotic radiation gains Category 1 damage from Exotic Particle Generator. Tyken's Rift and Gravity Well are kinetic exotic powers, not radiation. Prefer a science hull with a secondary deflector, then read item stats, because a Radiation text match is not a damage-type tag. Gear tiers keep the same Aux, EPG, and Control Expertise priorities and swap in substitutes the player can actually obtain.",
+      "Radiation can be exotic or non-exotic depending on the source. Exotic radiation gains Category 1 damage from Exotic Particle Generator. Tyken's Rift and Gravity Well are kinetic exotic powers, not radiation. Prefer a science hull with a secondary deflector, then read item stats, because a Radiation text match is not a damage-type tag. Gear tiers keep the same Aux, EPG, and Control Expertise priorities and swap in substitutes the player can actually obtain. STOBetter intro builds are the newer exotic baselines by budget.",
   },
   {
     id: "damage-mechanics",
