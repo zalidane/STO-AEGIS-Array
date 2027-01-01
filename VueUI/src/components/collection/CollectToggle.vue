@@ -213,7 +213,7 @@ const dialogPrompt = computed(() => {
       <span v-if="grantLabel && !status.ownedByActive" class="collect-toggle__others">{{ grantLabel }}</span>
     </div>
 
-    <v-dialog v-model="createOpen" max-width="460" persistent>
+    <v-dialog v-if="createOpen" v-model="createOpen" max-width="460" persistent>
       <v-card>
         <v-card-title>Create a captain first</v-card-title>
         <v-card-text>
@@ -237,7 +237,7 @@ const dialogPrompt = computed(() => {
       </v-card>
     </v-dialog>
 
-    <v-dialog v-model="bindOpen" max-width="460">
+    <v-dialog v-if="bindOpen" v-model="bindOpen" max-width="460">
       <v-card>
         <v-card-title>How did you unlock this?</v-card-title>
         <v-card-text>{{ dialogPrompt }}</v-card-text>

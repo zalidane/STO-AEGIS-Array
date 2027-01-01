@@ -48,15 +48,38 @@ const preferredSelectedId = computed(() => {
   return Number.isFinite(id) ? id : null;
 });
 
+const bindSources = computed(() => ({
+  ships: shipsResult.value?.ships ?? EMPTY_SHIPS,
+  starshipTraits: EMPTY_TRAITS,
+  items: equipment.value,
+}));
+
 const bindById = computed(() => {
   const map = new Map<number, BindScope>();
-  const sources = {
-    ships: shipsResult.value?.ships ?? EMPTY_SHIPS,
-    starshipTraits: EMPTY_TRAITS,
-    items: equipment.value,
-  };
   for (const item of equipment.value) {
-    map.set(item.id, bindScopeFromCatalog(sources, "item", item.id));
+    map.set(item.id, bindScopeFromCatalog(bindSources.value, "item", item.id));
+  }
+  return map;
+});
+
+const accountUnlockById = computed(() => {
+  const map = new Map<number, boolean>();
+  for (const item of equipment.value) {
+    map.set(
+      item.id,
+      allowsAccountUnlockFromCatalog(bindSources.value, "item", item.id),
+    );
+  }
+  return map;
+});
+
+const bindChoicePromptById = computed(() => {
+  const map = new Map<number, string>();
+  for (const item of equipment.value) {
+    map.set(
+      item.id,
+      bindChoicePromptFromCatalog(bindSources.value, "item", item.id),
+    );
   }
   return map;
 });
@@ -70,27 +93,11 @@ function collectBindFor(item: TraitBrowserItem): BindScope {
 }
 
 function collectAccountUnlockFor(item: TraitBrowserItem): boolean {
-  return allowsAccountUnlockFromCatalog(
-    {
-      ships: shipsResult.value?.ships ?? EMPTY_SHIPS,
-      starshipTraits: EMPTY_TRAITS,
-      items: equipment.value,
-    },
-    "item",
-    item.id,
-  );
+  return accountUnlockById.value.get(item.id) ?? false;
 }
 
 function collectBindChoicePromptFor(item: TraitBrowserItem): string {
-  return bindChoicePromptFromCatalog(
-    {
-      ships: shipsResult.value?.ships ?? EMPTY_SHIPS,
-      starshipTraits: EMPTY_TRAITS,
-      items: equipment.value,
-    },
-    "item",
-    item.id,
-  );
+  return bindChoicePromptById.value.get(item.id) ?? "";
 }
 </script>
 

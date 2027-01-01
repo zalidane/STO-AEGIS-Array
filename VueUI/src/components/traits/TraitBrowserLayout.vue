@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import LoadingPanel from "@/components/shared/LoadingPanel.vue";
 import TraitDetailCard from "@/components/traits/TraitDetailCard.vue";
 import CollectToggle from "@/components/collection/CollectToggle.vue";
@@ -216,6 +216,78 @@ const filteredItems = computed(() =>
   }),
 );
 
+const listPane = ref<HTMLElement | null>(null);
+const listScrollTop = ref(0);
+const listViewport = ref(0);
+const rowStride = ref(64);
+let listResize: ResizeObserver | null = null;
+
+const visibleRange = computed(() => {
+  const total = filteredItems.value.length;
+  const height = listViewport.value;
+  if (height <= 0 || total === 0) return { start: 0, end: total };
+  const stride = Math.max(1, rowStride.value);
+  const overscan = 8;
+  const start = Math.max(0, Math.floor(listScrollTop.value / stride) - overscan);
+  const count = Math.ceil(height / stride) + overscan * 2;
+  return { start, end: Math.min(total, start + count) };
+});
+
+const visibleItems = computed(() =>
+  filteredItems.value.slice(visibleRange.value.start, visibleRange.value.end),
+);
+
+const listPadTop = computed(() => visibleRange.value.start * rowStride.value);
+const listPadBottom = computed(
+  () =>
+    Math.max(0, filteredItems.value.length - visibleRange.value.end) *
+    rowStride.value,
+);
+
+function measureList() {
+  const pane = listPane.value;
+  if (!pane) return;
+  listViewport.value = pane.clientHeight;
+  listScrollTop.value = pane.scrollTop;
+  const row = pane.querySelector(".trait-browser__list-item");
+  if (row instanceof HTMLElement && row.offsetHeight > 0) {
+    const gap = Number.parseFloat(getComputedStyle(pane).rowGap || "0") || 0;
+    rowStride.value = row.offsetHeight + gap;
+  }
+}
+
+function onListScroll() {
+  listScrollTop.value = listPane.value?.scrollTop ?? 0;
+}
+
+async function scrollSelectedIntoView() {
+  const pane = listPane.value;
+  const id = selectedId.value;
+  if (!pane || id == null || listViewport.value <= 0) return;
+  const index = filteredItems.value.findIndex((item) => item.id === id);
+  if (index < 0) return;
+  const top = index * rowStride.value;
+  const bottom = top + rowStride.value;
+  if (top < pane.scrollTop) pane.scrollTop = top;
+  else if (bottom > pane.scrollTop + pane.clientHeight) {
+    pane.scrollTop = bottom - pane.clientHeight;
+  }
+  listScrollTop.value = pane.scrollTop;
+}
+
+onMounted(() => {
+  measureList();
+  if (typeof ResizeObserver !== "undefined" && listPane.value) {
+    listResize = new ResizeObserver(() => measureList());
+    listResize.observe(listPane.value);
+  }
+});
+
+onBeforeUnmount(() => {
+  listResize?.disconnect();
+  listResize = null;
+});
+
 const emptyListMessage = computed(() => {
   if (!props.tabFacets) {
     return "No results match the current search and filters.";
@@ -281,6 +353,22 @@ watch(
 function selectItem(id: number) {
   selectedId.value = id;
 }
+
+watch(
+  [search, selectedTypeKey, selectedRegionKey, hideCollected],
+  async () => {
+    await nextTick();
+    if (listPane.value) listPane.value.scrollTop = 0;
+    listScrollTop.value = 0;
+    measureList();
+  },
+);
+
+watch(selectedId, async () => {
+  await nextTick();
+  measureList();
+  await scrollSelectedIntoView();
+});
 
 function toggleType(type: string) {
   selectedTypes.value = toggleInclusiveValue(selectedTypes.value, type);
@@ -459,13 +547,23 @@ const selectedCollectBindChoicePrompt = computed(() => {
       />
 
       <div class="trait-browser__layout">
-        <aside class="trait-browser__list-pane">
+        <aside
+          ref="listPane"
+          class="trait-browser__list-pane"
+          @scroll.passive="onListScroll"
+        >
           <div v-if="filteredItems.length === 0" class="trait-browser__empty">
             {{ emptyListMessage }}
           </div>
 
           <div
-            v-for="item in filteredItems"
+            v-if="listPadTop > 0"
+            class="trait-browser__list-spacer"
+            :style="{ height: `${listPadTop}px` }"
+            aria-hidden="true"
+          />
+          <div
+            v-for="item in visibleItems"
             :key="item.id"
             role="button"
             tabindex="0"
@@ -499,6 +597,12 @@ const selectedCollectBindChoicePrompt = computed(() => {
               />
             </div>
           </div>
+          <div
+            v-if="listPadBottom > 0"
+            class="trait-browser__list-spacer"
+            :style="{ height: `${listPadBottom}px` }"
+            aria-hidden="true"
+          />
         </aside>
 
         <section class="trait-browser__card-pane">
@@ -602,6 +706,11 @@ const selectedCollectBindChoicePrompt = computed(() => {
   overflow: auto;
   padding-right: 0.25rem;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.trait-browser__list-spacer {
+  flex: 0 0 auto;
+  pointer-events: none;
 }
 
 .trait-browser__list-item {
