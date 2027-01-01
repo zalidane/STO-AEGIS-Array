@@ -30,6 +30,7 @@ import Attributions from "@/views/Attributions.vue";
 import About from "@/views/About.vue";
 import Docs from "@/views/Docs.vue";
 import McpDocs from "@/views/McpDocs.vue";
+import BuildGuides from "@/views/BuildGuides.vue";
 import Privacy from "@/views/Privacy.vue";
 import Terms from "@/views/Terms.vue";
 import PackSimulator from "@/views/PackSimulator.vue";
@@ -252,6 +253,12 @@ const router = createRouter({
       name: "docs-mcp",
       component: McpDocs,
       meta: { breadcrumb: "Connect an AI agent", parent: "/docs" },
+    },
+    {
+      path: "/docs/guides",
+      name: "docs-guides",
+      component: BuildGuides,
+      meta: { breadcrumb: "Build guides", parent: "/docs" },
     },
     {
       path: "/attributions",

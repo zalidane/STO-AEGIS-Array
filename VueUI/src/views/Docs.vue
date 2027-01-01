@@ -23,6 +23,9 @@ import AppBreadcrumbs from "@/components/shared/AppBreadcrumbs.vue";
       <p>
         <RouterLink to="/docs/mcp">Connect an AI agent</RouterLink>
       </p>
+      <p>
+        <RouterLink to="/docs/guides">Build guides</RouterLink>
+      </p>
     </section>
   </v-container>
 </template>

@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
+import { getBuildGuide, listBuildGuides, loadBuildGuides } from "./guides.js";
 import {
   checkBuildTool,
   getCollectionTool,
@@ -11,13 +12,27 @@ import {
   type ToolResult,
 } from "./tools.js";
 
+export const MCP_SERVER_INSTRUCTIONS = [
+  "AEGIS Array MCP supplies catalog lookups and, with a share code, a site user's saved collection. The agent does the build reasoning.",
+  "Get the collection first with get_collection.",
+  "If the request names a damage type or playstyle, call get_build_guide before picking gear. 'radiation' resolves to the radiation guide.",
+  "For general build comparisons, categories, crit, accuracy, or choosing between two items, call get_build_guide with 'damage-mechanics' or 'mechanics'.",
+  "Use the guide's search hints with search_catalog and ownedOnly true.",
+  "Check the ship's seating and slots with get_ship.",
+  "Finish with check_build.",
+  "Do not recommend unowned gear unless asked. When you do mention unowned gear, label it unowned.",
+].join(" ");
+
 const kindSchema = z.enum(["ship", "item", "trait", "starshipTrait", "setBonus"]);
 
 export function createAegisMcpServer(deps: McpToolDeps): McpServer {
-  const server = new McpServer({
-    name: "aegis-array",
-    version: "1.0.0",
-  });
+  const server = new McpServer(
+    {
+      name: "aegis-array",
+      version: "1.0.0",
+    },
+    { instructions: MCP_SERVER_INSTRUCTIONS },
+  );
 
   server.registerTool(
     "search_catalog",
@@ -146,6 +161,51 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
     async (input) => toolResult(await checkBuildTool(deps, input), Boolean(input.share)),
   );
 
+  server.registerTool(
+    "list_build_guides",
+    {
+      title: "List build guides",
+      description:
+        "List STO build guides: id, title, aliases, damage types, ship roles, career fit, and draft or reviewed status. Use this when a request names a damage type or playstyle.",
+      inputSchema: z.object({}),
+    },
+    async () => toolResult({ ok: true, data: { guides: listBuildGuides() } }),
+  );
+
+  server.registerTool(
+    "get_build_guide",
+    {
+      title: "Get build guide",
+      description:
+        "Read one build guide by id or by free-text match on aliases and keywords. 'radiation' resolves to the radiation guide. Returns the guide body, search_catalog hints, and catalog names.",
+      inputSchema: z.object({
+        query: z.string().describe("Guide id or free text such as radiation, rad, or exotic radiation."),
+      }),
+    },
+    async ({ query }) => {
+      const guide = getBuildGuide(query);
+      if (!guide) {
+        return toolResult({ ok: false, error: "Build guide was not found." });
+      }
+      return toolResult({ ok: true, data: guide });
+    },
+  );
+
+  for (const guide of loadBuildGuides()) {
+    server.registerResource(
+      guide.id,
+      guide.uri,
+      {
+        title: guide.title,
+        description: `${guide.title} build guide (${guide.status}).`,
+        mimeType: "text/markdown",
+      },
+      async (uri) => ({
+        contents: [{ uri: uri.href, mimeType: "text/markdown", text: guide.body }],
+      }),
+    );
+  }
+
   server.registerPrompt(
     "build_ship",
     {
@@ -172,13 +232,16 @@ export function createAegisMcpServer(deps: McpToolDeps): McpServer {
               `Collection share: ${share}`,
               captain ? `Captain: ${captain}` : "Captain: use the active captain unless the share has a better fit.",
               "Use only MCP tool results. Do not invent gear, slots, or ownership.",
+              "Do not recommend unowned gear unless asked. When you mention unowned gear, label it unowned.",
               "Steps:",
-              "1. Call get_collection with the share. List captains, then page the starships tab and pick a hull that matches the goal.",
-              "2. Call get_ship for that hull. Note seating, console counts, weapons, hangars, secondary deflector, unique console, and starship traits.",
-              "3. Call search_catalog with ownedOnly true, the same share, and filters for the goal: ship type, console or slot type, and damageType when the goal names a damage type such as Radiation.",
-              "4. Call get_item on the strongest owned candidates. Prefer pieces whose stats mention the goal damage type. Check get_set_bonus when an item lists a set.",
-              "5. Propose a loadout that fits the ship's slots. Call check_build with the share so unowned or illegal fills are reported.",
-              "6. Return the ship, captain, seated gear by slot, starship traits, and any catalog gaps that blocked a better answer, such as missing damage-type tags or missing modifiers.",
+              "1. Call get_collection with the share. List captains, then page the starships tab.",
+              "2. If the goal names a damage type or playstyle, call get_build_guide with that text before picking gear. 'radiation' should resolve.",
+              "3. Call get_build_guide with 'damage-mechanics' before comparing two items or explaining categories, crit, or accuracy.",
+              "4. Pick a hull that matches the guide and the goal. Call get_ship. Note seating, console counts, weapons, hangars, secondary deflector, unique console, abilities, and starship traits.",
+              "5. Follow the guide search hints with search_catalog, ownedOnly true, and the same share.",
+              "6. Call get_item on the strongest owned candidates. Prefer pieces whose stats mention the goal damage type. Check get_set_bonus when an item lists a set.",
+              "7. Propose a loadout that fits the ship's slots. Call check_build with the share so unowned or illegal fills are reported.",
+              "8. Return the ship, captain, seated gear by slot, starship traits, and any catalog gaps that blocked a better answer, such as missing damage-type tags or missing modifiers.",
             ].join("\n"),
           },
         },
