@@ -31,6 +31,10 @@ describe("stringifyCargoValue", () => {
     assert.equal(stringifyCargoValue(["Vulcan", ""]), "Vulcan,");
   });
 
+  it("stringifies a nested list the same way as a flat list", () => {
+    assert.equal(stringifyCargoValue([["Vulcan", "Andorian"], "Human"]), "Vulcan,Andorian,Human");
+  });
+
   it("treats empty lists as null", () => {
     assert.equal(stringifyCargoValue([]), null);
     assert.equal(stringifyCargoValue([""]), null);

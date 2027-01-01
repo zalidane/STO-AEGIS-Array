@@ -47,7 +47,7 @@ export function stringifyCargoValue(value: CargoValue): string | null {
   if (Array.isArray(value)) {
     if (value.every((item) => item === null || item === "")) return null;
     return value
-      .map((item) => (item === null ? "" : stringifyScalar(item)))
+      .map((item) => stringifyCargoValue(item) ?? "")
       .join(CARGO_LIST_DELIMITER);
   }
   return stringifyScalar(value);
