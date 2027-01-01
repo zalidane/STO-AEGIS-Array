@@ -52,6 +52,7 @@ When comparing two catalog items:
 3. Check whether the bonus matches the damage the build actually deals. A `+Phaser` console does not help a Disruptor beam.
 4. Prefer the owned item that improves the less crowded applicable category, unless a set, slot, or unique effect changes the plan.
 5. If a claim is marked verify in another guide, say so instead of inventing a winner.
+6. On a Science Destroyer, compare tooltips in the same mode. In-game testing by the site owner, Dec 31 2026, on the Rallus Temporal Dyson Science Destroyer found Tactical mode versus Science mode changes Auxiliary Power and EPG enough to move tooltips. Tactical mode's −15 Aux costs some Focused Particle Cannon and Destabilized Dimensional Rift damage.
 
 `[Dmg]` is a final multiplier, about ×1.03 each, and several multiply. An Epic damage modifier such as `[CrtD/Dmg]` is about ×1.06. ([mech, October 2025](https://docs.google.com/presentation/d/1r_ycW1TDQPdRaU8Uh7bo5eUT1D1N9KbxgfFqHSFoVwI/export/txt))
 
@@ -105,3 +106,4 @@ Accessed 2026-12-31 unless a revision date is given.
 - [powerdrain](https://www.reddit.com/r/stobuilds/wiki/math/powerdrain) — 2016 review with Season 13 notes; outdated except for the Season 13 change
 - [energy-basics](https://www.stobetter.com/new-f2p/energy-basics) — March 2026
 - [endgame](https://www.stobetter.com/new-f2p) — undated
+- In-game testing by the site owner, Dec 31 2026: Rallus tooltips, Science mode, out of combat
