@@ -246,6 +246,79 @@ describe("migrateBuild", () => {
     expect(sourceSlots.length).toBeGreaterThan(0);
   });
 
+  it("flags Override Subsystem Safeties when the target Intelligence seat is below the source seat rank", () => {
+    const sourceShip: MigrateShip = {
+      ...rallus,
+      boffs:
+        "Commander Universal-Intelligence,Lieutenant Commander Tactical,Lieutenant Engineering,Ensign Science",
+    };
+    const source = loadout(
+      [fill("boff-0-lieutenant", 107, "traySkill")],
+      { shipId: sourceShip.id },
+    );
+    const result = migrateBuild({
+      source,
+      sourceShip,
+      targetShip: tarellian,
+      items: catalog,
+      traySkills: [
+        ...traySkills,
+        power(107, "Override Subsystem Safeties", "Intelligence", [
+          "Ensign",
+          "Lieutenant",
+          "Lt. Commander",
+          null,
+          null,
+        ]),
+      ],
+    });
+    expect(result.slots.some((slot) => slot.itemId === 107)).toBe(false);
+    expect(result.preview.flagged).toContainEqual({
+      section: "Bridge officers",
+      name: "Override Subsystem Safeties",
+      detail:
+        "Intelligence ability needs a Commander Intelligence seat; target's Intelligence seat is Lt Commander",
+    });
+  });
+
+  it("places a Lieutenant Commander science ability on a free science seat before a lower-rank science ability", () => {
+    const source = loadout([
+      fill("boff-0-ltcmdr", 106, "traySkill"),
+      fill("boff-0-lieutenant", 109, "traySkill"),
+    ]);
+    const result = migrateBuild({
+      source,
+      sourceShip: {
+        ...rallus,
+        boffs: "Commander Science,Lieutenant Commander Science,Ensign Science",
+      },
+      targetShip: {
+        ...tarellian,
+        boffs: "Lieutenant Commander Universal,Lieutenant Universal,Ensign Universal",
+      },
+      items: catalog,
+      traySkills: [
+        power(106, "Gravity Well", "Science", [
+          "Lieutenant Commander",
+          "Commander",
+          "Commander",
+          null,
+          null,
+        ]),
+        power(109, "Destabilizing Resonance Beam", "Science", [
+          "Lieutenant",
+          "Lieutenant Commander",
+          "Commander",
+          null,
+          null,
+        ]),
+      ],
+    });
+    const gravityWell = result.slots.find((slot) => slot.itemId === 106);
+    expect(gravityWell?.slotId.endsWith("-ltcmdr")).toBe(true);
+    expect(result.preview.moved.some((row) => row.name === "Gravity Well")).toBe(true);
+  });
+
   it("puts overflow gear on a smaller ship into Didn't fit", () => {
     const source = loadout([
       fill("foreWeapon-0", 1),

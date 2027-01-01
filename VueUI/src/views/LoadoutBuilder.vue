@@ -42,6 +42,7 @@ import {
   decideLoadoutPresence,
   deleteLoadoutConfirmText,
   loadoutsAfterDeleteChoice,
+  migratedBuildLocation,
 } from "@/logic/loadout/ensureLoadout";
 import {
   equippedItemsForLoadout,
@@ -333,14 +334,24 @@ function captainShipKey() {
 }
 
 watch(
-  [ship, activeCharacter, shipLoadouts],
+  () => route.query.loadout,
+  (loadoutId) => {
+    if (typeof loadoutId === "string" && loadoutId) selectedId.value = loadoutId;
+  },
+);
+
+watch(
+  [ship, activeCharacter, shipLoadouts, () => route.query.loadout],
   () => {
+    const preferredId =
+      typeof route.query.loadout === "string" ? route.query.loadout : null;
     const decision = decideLoadoutPresence({
       hasShip: Boolean(ship.value),
       hasCharacter: Boolean(activeCharacter.value),
       loadoutIds: shipLoadouts.value.map((loadout) => loadout.id),
       selectedId: selectedId.value,
       suppressCreate: suppressCreateKey.value === captainShipKey(),
+      preferredId,
     });
     if (decision.action === "create" && ship.value) {
       const created = store.addLoadout(ship.value.id, undefined, ship.value.name);
@@ -691,11 +702,8 @@ function createAnother() {
 }
 
 function onMigrated(payload: { shipId: number; loadoutId: string }) {
-  void router.push({
-    name: "ship-loadout",
-    params: { id: String(payload.shipId) },
-    query: { loadout: payload.loadoutId },
-  });
+  selectedId.value = payload.loadoutId;
+  void router.push(migratedBuildLocation(payload.shipId, payload.loadoutId));
 }
 
 function renameActive() {

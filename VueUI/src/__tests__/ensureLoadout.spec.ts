@@ -54,6 +54,19 @@ describe("decideLoadoutPresence", () => {
     ).toEqual({ action: "select", selectedId: "bravo" });
   });
 
+  it("opens the newly migrated build instead of the first build already on that hull", () => {
+    expect(
+      decideLoadoutPresence({
+        hasShip: true,
+        hasCharacter: true,
+        loadoutIds: ["tarellian-tester", "science-tester-migrated"],
+        selectedId: "rallus-science-tester",
+        preferredId: "science-tester-migrated",
+        suppressCreate: false,
+      }),
+    ).toEqual({ action: "select", selectedId: "science-tester-migrated" });
+  });
+
   it("waits until a ship and captain are both present", () => {
     expect(
       decideLoadoutPresence({
